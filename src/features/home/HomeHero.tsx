@@ -63,6 +63,9 @@ export function HomeHero({
                   src={image.src}
                   alt={image.alt}
                   fill
+                  width={800}
+                  height={1000}
+                  priority
                   className="object-cover"
                   sizes="(max-width: 1024px) 100vw, 30vw"
                 />

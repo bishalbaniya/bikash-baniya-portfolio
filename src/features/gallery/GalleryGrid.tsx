@@ -58,6 +58,14 @@ export function GalleryGrid({ items }: GalleryGridProps) {
                   : item.aspect === 'wide'
                     ? 'aspect-[16/9]'
                     : 'aspect-[2/3]'
+            const dimensions =
+              item.aspect === 'portrait'
+                ? { width: 600, height: 800 }
+                : item.aspect === 'landscape'
+                  ? { width: 800, height: 600 }
+                  : item.aspect === 'wide'
+                    ? { width: 800, height: 450 }
+                    : { width: 600, height: 900 }
 
             return (
               <Reveal
@@ -79,6 +87,9 @@ export function GalleryGrid({ items }: GalleryGridProps) {
                         src={item.src}
                         alt={item.alt || item.title || item.category}
                         fill
+                        width={dimensions.width}
+                        height={dimensions.height}
+                        loading="lazy"
                         className="object-cover"
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 50vw"
                       />

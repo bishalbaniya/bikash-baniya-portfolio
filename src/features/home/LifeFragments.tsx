@@ -13,31 +13,43 @@ const fragmentLayouts = [
   {
     className: 'col-span-2 lg:col-span-7',
     aspect: 'aspect-[4/3]',
+    width: 800,
+    height: 600,
   },
   {
     className:
       'col-span-1 lg:col-span-4 lg:col-start-9 lg:mt-20',
     aspect: 'aspect-[4/5]',
+    width: 800,
+    height: 1000,
   },
   {
     className:
       'col-span-1 lg:col-span-4',
     aspect: 'aspect-[3/4]',
+    width: 600,
+    height: 800,
   },
   {
     className:
       'col-span-2 lg:col-span-7 lg:col-start-6 lg:mt-8',
     aspect: 'aspect-[16/10]',
+    width: 800,
+    height: 500,
   },
   {
     className:
       'col-span-1 lg:col-span-5',
     aspect: 'aspect-square',
+    width: 600,
+    height: 600,
   },
   {
     className:
       'col-span-1 lg:col-span-5 lg:col-start-8 lg:mt-16',
     aspect: 'aspect-[4/5]',
+    width: 800,
+    height: 1000,
   },
 ]
 
@@ -98,6 +110,9 @@ export function LifeFragments({ fragments }: LifeFragmentsProps) {
                       src={fragment.src}
                       alt={fragment.alt}
                       fill
+                      width={layout.width}
+                      height={layout.height}
+                      loading="lazy"
                       className="object-cover"
                       sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
                     />

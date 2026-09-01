@@ -35,6 +35,9 @@ export function FragmentsPreview({ items }: FragmentsPreviewProps) {
                     src={src}
                     alt={getMediaAlt(fragment.image) || fragment.title || fragment.category}
                     fill
+                    width={800}
+                    height={600}
+                    loading="lazy"
                     className="h-full w-full object-cover"
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   />

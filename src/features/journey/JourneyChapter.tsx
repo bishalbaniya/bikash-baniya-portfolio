@@ -60,7 +60,7 @@ export function JourneyChapter({ entry }: JourneyChapterProps) {
             <>
               <div className="lg:col-span-7">
                 <div className="relative aspect-[4/5] w-full max-h-[60vh] rounded-sm border border-border bg-background-elevated md:max-h-none overflow-hidden">
-                  <Image src={imageUrl} alt={imageAlt || entry.title} fill className="object-cover" sizes="(max-width: 1024px) 100vw, 60vw" />
+                  <Image src={imageUrl} alt={imageAlt || entry.title} fill width={800} height={1000} loading="lazy" className="object-cover" sizes="(max-width: 1024px) 100vw, 60vw" />
                 </div>
               </div>
               <div className="lg:col-span-5 lg:py-8">
@@ -122,7 +122,7 @@ export function JourneyChapter({ entry }: JourneyChapterProps) {
               </div>
               <div className="lg:col-span-7">
                 <div className="relative aspect-[16/9] w-full max-h-[50vh] rounded-sm border border-border bg-background md:max-h-none overflow-hidden">
-                  <Image src={imageUrl} alt={imageAlt || entry.title} fill className="object-cover" sizes="(max-width: 1024px) 100vw, 60vw" />
+                  <Image src={imageUrl} alt={imageAlt || entry.title} fill width={800} height={450} loading="lazy" className="object-cover" sizes="(max-width: 1024px) 100vw, 60vw" />
                 </div>
               </div>
             </>

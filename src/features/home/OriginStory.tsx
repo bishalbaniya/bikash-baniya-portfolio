@@ -24,13 +24,16 @@ export function OriginStory({
             <Reveal className="lg:col-span-5">
               <figure>
                 <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[2px] border border-border bg-background-elevated">
-                  <Image
-                    src={image.src}
-                    alt={image.alt}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 1024px) 100vw, 42vw"
-                  />
+                <Image
+                  src={image.src}
+                  alt={image.alt}
+                  fill
+                  width={800}
+                  height={600}
+                  loading="lazy"
+                  className="object-cover"
+                  sizes="(max-width: 1024px) 100vw, 42vw"
+                />
                 </div>
               </figure>
             </Reveal>

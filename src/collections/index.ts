@@ -17,12 +17,50 @@ export const Users = {
         description: 'Display name for this CMS user.',
       },
     },
+    {
+      name: 'role',
+      type: 'select',
+      required: true,
+      defaultValue: 'admin',
+      label: 'Role',
+      options: [
+        { label: 'Admin', value: 'admin' },
+      ],
+      admin: {
+        description: 'Role determines access level within the CMS.',
+      },
+    },
   ],
 } as const
 
 export const Media = {
   slug: 'media',
-  upload: true,
+  upload: {
+    staticDir: 'media',
+    format: 'optimized',
+    imageSizes: [
+      {
+        name: 'thumbnail',
+        width: 640,
+        height: 480,
+        crop: 'center',
+      },
+      {
+        name: 'medium',
+        width: 1024,
+        height: undefined,
+        crop: 'center',
+      },
+      {
+        name: 'large',
+        width: 1920,
+        height: undefined,
+        crop: 'center',
+      },
+    ],
+    adminThumbnail: 'thumbnail',
+    filesTotalBytes: 5_000_000,
+  },
   admin: {
     group: 'Visual Archive',
   },

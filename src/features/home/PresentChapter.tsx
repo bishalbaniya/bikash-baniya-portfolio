@@ -83,13 +83,16 @@ export function PresentChapter({
             <Reveal className="lg:col-span-4 lg:col-start-9" delay={80}>
               <figure>
                 <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[2px] border border-dark-border bg-dark-background">
-                  <Image
-                    src={image.src}
-                    alt={image.alt}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 1024px) 100vw, 30vw"
-                  />
+                <Image
+                  src={image.src}
+                  alt={image.alt}
+                  fill
+                  width={800}
+                  height={1000}
+                  loading="lazy"
+                  className="object-cover"
+                  sizes="(max-width: 1024px) 100vw, 30vw"
+                />
                 </div>
               </figure>
             </Reveal>

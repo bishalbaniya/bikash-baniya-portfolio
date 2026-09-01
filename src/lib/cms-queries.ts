@@ -109,16 +109,24 @@ export async function getPoems() {
   })
 }
 
-export async function getGalleryItems() {
-  return collectionQuery<GalleryItems>('gallery-items', {
-    sort: 'displayOrder',
-    limit: 100,
-  })
+export async function getNotebookEntryBySlug(slug: string) {
+  const { cms } = await import('./cms')
+  const result = await cms.findBySlug<NotebookEntries>('notebook-entries', slug)
+  if (result) return result
+  if (!features.useDummyContent) return null
+  return dummyNotebookEntries.find((entry) => entry.slug === slug) || null
 }
 
 export async function getNotebookEntries() {
   return collectionQuery<NotebookEntries>('notebook-entries', {
-    sort: 'updatedAt',
+    sort: 'entryDate',
+    limit: 100,
+  })
+}
+
+export async function getGalleryItems() {
+  return collectionQuery<GalleryItems>('gallery-items', {
+    sort: 'displayOrder',
     limit: 100,
   })
 }

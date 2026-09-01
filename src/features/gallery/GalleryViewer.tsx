@@ -69,6 +69,8 @@ export function GalleryViewer({ items, currentIndex, onClose, onPrevious, onNext
               src={item.src}
               alt={item.alt || item.title || item.category}
               fill
+              width={1200}
+              height={800}
               priority
               className="object-contain"
               sizes="90vw"

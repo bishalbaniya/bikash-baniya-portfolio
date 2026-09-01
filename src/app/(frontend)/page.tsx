@@ -14,8 +14,39 @@ import type {
   HomeImage,
 } from '@/features/home/home-types'
 import type { JourneyEntries } from '@/lib/cms-types'
-import { getSiteProfile, getJourneyEntries, getPoems, getGalleryItems } from '@/lib/cms-queries'
+import { getSiteProfile, getJourneyEntries, getPoems, getGalleryItems, getSiteSettings } from '@/lib/cms-queries'
 import { getMediaUrl, getMediaAlt, type MediaLike } from '@/lib/media'
+import { buildMetadata } from '@/lib/seo'
+import { getHomepageStructuredData } from '@/lib/structured-data'
+import { StructuredData } from '@/components/seo/StructuredData'
+import type { Metadata } from 'next'
+
+export const revalidate = 3600
+
+export async function generateMetadata(): Promise<Metadata> {
+  const [profile, settings] = await Promise.all([getSiteProfile(), getSiteSettings()])
+  const heroImage = profile?.heroPortrait
+    ? getMediaUrl(profile.heroPortrait)
+    : undefined
+
+  const description = profile?.shortIntroduction || settings?.seoDefaults?.metaDescription
+
+  return buildMetadata({
+    title: `${profile?.fullName || 'Bikash Baniya'} — Personal Journey, Poetry & Photography`,
+    description,
+    url: '/',
+    image: heroImage
+      ? {
+          url: heroImage,
+          width: 800,
+          height: 1000,
+        }
+      : undefined,
+    type: 'website',
+    authorName: profile?.fullName || 'Bikash Baniya',
+    twitterHandle: 'bikashbaniya',
+  })
+}
 
 function toHomeImage(
   media: MediaLike,
@@ -261,6 +292,8 @@ export default async function Home() {
 
   return (
     <>
+      <StructuredData scripts={getHomepageStructuredData()} />
+
       <HomeHero {...heroData} />
 
       {originData && <OriginStory {...originData} />}

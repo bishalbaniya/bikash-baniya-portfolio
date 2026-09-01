@@ -68,13 +68,16 @@ export function JourneyStory({ milestones }: JourneyStoryProps) {
                       {milestone.image && (
                         <div className="mt-6">
                           <div className="relative aspect-[16/10] w-full max-w-2xl overflow-hidden rounded-[2px] border border-border bg-background">
-                            <Image
-                              src={milestone.image.src}
-                              alt={milestone.image.alt}
-                              fill
-                              className="object-cover"
-                              sizes="(max-width: 1024px) 100vw, 45vw"
-                            />
+                        <Image
+                          src={milestone.image.src}
+                          alt={milestone.image.alt}
+                          fill
+                          width={800}
+                          height={500}
+                          loading="lazy"
+                          className="object-cover"
+                          sizes="(max-width: 1024px) 100vw, 45vw"
+                        />
                           </div>
                         </div>
                       )}

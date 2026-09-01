@@ -3,13 +3,25 @@ import { GalleryIntro } from '@/features/gallery/GalleryIntro'
 import { GalleryGrid } from '@/features/gallery/GalleryGrid'
 import { GalleryViewerClient } from '@/features/gallery/GalleryViewerClient'
 import type { GalleryItem } from '@/features/gallery/GalleryItem'
-import { getGalleryItems } from '@/lib/cms-queries'
+import { getGalleryItems, getSiteSettings } from '@/lib/cms-queries'
 import { getMediaUrl, getMediaAlt, type MediaLike } from '@/lib/media'
 import type { GalleryItems } from '@/lib/cms-types'
+import { buildMetadata } from '@/lib/seo'
+import { getGalleryStructuredData } from '@/lib/structured-data'
+import { StructuredData } from '@/components/seo/StructuredData'
 
-export const metadata: Metadata = {
-  title: 'Fragments | Bikash Baniya',
-  description: 'Places, people and ordinary days from different chapters of my journey.',
+export const revalidate = 3600
+
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings()
+  const description = settings?.siteDescription || 'Places, people and ordinary days from different chapters of my journey.'
+
+  return buildMetadata({
+    title: 'Fragments | Bikash Baniya',
+    description,
+    url: '/gallery',
+    type: 'website',
+  })
 }
 
 function mapGalleryItem(item: GalleryItems): GalleryItem {
@@ -42,8 +54,18 @@ export default async function GalleryPage() {
       ]
     : galleryItems
 
+  const structuredDataPromise = getGalleryStructuredData(
+    'Fragments',
+    '/gallery',
+    orderedGalleryItems.map((item) => ({
+      url: item.src || '',
+      caption: item.caption || item.title || item.category || undefined,
+    })),
+  )
+
   return (
     <>
+      <StructuredData scripts={structuredDataPromise} />
       <GalleryIntro />
       <GalleryGrid items={orderedGalleryItems} />
       <GalleryViewerClient items={orderedGalleryItems} />

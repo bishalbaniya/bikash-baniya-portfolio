@@ -7,6 +7,13 @@ type FeaturedFragmentProps = {
 }
 
 export function FeaturedFragment({ item, onOpen }: FeaturedFragmentProps) {
+  const dimensions =
+    item.aspect === 'portrait'
+      ? { width: 800, height: 1000 }
+      : item.aspect === 'wide'
+        ? { width: 800, height: 450 }
+        : { width: 800, height: 600 }
+
   return (
     <div className="mb-16">
       <a
@@ -33,6 +40,9 @@ export function FeaturedFragment({ item, onOpen }: FeaturedFragmentProps) {
                   src={item.src}
                   alt={item.alt || item.title || item.category}
                   fill
+                  width={dimensions.width}
+                  height={dimensions.height}
+                  loading="lazy"
                   className="object-cover"
                   sizes="(max-width: 1024px) 100vw, 66vw"
                 />

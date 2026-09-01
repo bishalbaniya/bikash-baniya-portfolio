@@ -141,6 +141,10 @@ export interface User {
    * Display name for this CMS user.
    */
   name: string;
+  /**
+   * Role determines access level within the CMS.
+   */
+  role: 'admin';
   updatedAt: string;
   createdAt: string;
   email: string;
