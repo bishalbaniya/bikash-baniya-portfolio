@@ -2,7 +2,7 @@ import { Container } from '@/components/ui/Container'
 import { Section } from '@/components/ui/Section'
 import { TextLink } from '@/components/ui/TextLink'
 import { Reveal } from '@/components/motion/Reveal'
-import Image from 'next/image'
+import { SmartImage } from '@/components/media/SmartImage'
 import type { HomeJourneyMilestone } from './home-types'
 
 type JourneyStoryProps = {
@@ -68,13 +68,10 @@ export function JourneyStory({ milestones }: JourneyStoryProps) {
                       {milestone.image && (
                         <div className="mt-6">
                           <div className="relative aspect-[16/10] w-full max-w-2xl overflow-hidden rounded-[2px] border border-border bg-background">
-                        <Image
+                        <SmartImage
                           src={milestone.image.src}
                           alt={milestone.image.alt}
                           fill
-                          width={800}
-                          height={500}
-                          loading="lazy"
                           className="object-cover"
                           sizes="(max-width: 1024px) 100vw, 45vw"
                         />

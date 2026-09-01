@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState, useRef } from 'react'
-import Image from 'next/image'
+import { SmartImage } from '@/components/media/SmartImage'
 import { UploadCloud, X, Loader2 } from 'lucide-react'
 
 interface ImageUploaderProps {
@@ -84,11 +84,10 @@ export function ImageUploader({
 
       {value ? (
         <div className={`relative overflow-hidden rounded-md border border-neutral-700 bg-neutral-900 ${aspectClasses[aspectRatio]}`}>
-          <Image
+          <SmartImage
             src={value}
             alt={label}
-            width={400}
-            height={300}
+            fill
             className="h-full w-full object-cover"
           />
           <button

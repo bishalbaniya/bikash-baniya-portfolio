@@ -5,19 +5,29 @@
   --background-elevated: var(--bg-elevated);
   --background-cool: var(--bg-cool);
   --background-dark: var(--bg-paper-dark);
+  --background-card: var(--bg-card);
 
   --foreground: var(--text-primary);
   --foreground-muted: var(--text-muted);
   --foreground-faint: var(--text-faint);
+  --foreground-inverse: var(--text-inverse);
 
   --border: var(--border-soft);
   --border-subtle: var(--border-subtle);
+  --border-strong: var(--border-strong);
 
   --accent: var(--accent-sepia);
+  --accent-light: var(--accent-sepia-light);
   --accent-secondary: var(--accent-forest);
   --accent-warm: var(--accent-warm);
 
   --focus: var(--accent-sepia);
+
+  /* Dark mode surface variables */
+  --dark-background: #172130;
+  --dark-foreground: #F4F0E7;
+  --dark-muted: #B8BDC3;
+  --dark-border: #334052;
 }
 
 @theme inline {
@@ -25,17 +35,35 @@
   --color-background-elevated: var(--background-elevated);
   --color-background-cool: var(--background-cool);
   --color-background-dark: var(--background-dark);
+  --color-background-card: var(--background-card);
 
   --color-foreground: var(--foreground);
   --color-foreground-muted: var(--foreground-muted);
   --color-foreground-faint: var(--foreground-faint);
+  --color-foreground-inverse: var(--foreground-inverse);
+
+  /* Semantic aliases */
+  --color-paper: var(--bg-primary);
+  --color-paper-elevated: var(--bg-elevated);
+  --color-paper-dark: var(--bg-paper-dark);
+  --color-ink: var(--text-primary);
+  --color-ink-muted: var(--text-muted);
+  --color-ink-faint: var(--text-faint);
+  --color-sepia: var(--accent-sepia);
 
   --color-border: var(--border);
   --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
 
   --color-accent: var(--accent);
+  --color-accent-light: var(--accent-light);
   --color-accent-secondary: var(--accent-secondary);
   --color-accent-warm: var(--accent-warm);
+
+  --color-dark-background: var(--dark-background);
+  --color-dark-foreground: var(--dark-foreground);
+  --color-dark-muted: var(--dark-muted);
+  --color-dark-border: var(--dark-border);
 
   --font-display:
     var(--font-cormorant-garamond),

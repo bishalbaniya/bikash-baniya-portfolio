@@ -3,7 +3,7 @@ import { Section } from '@/components/ui/Section'
 import { TextLink } from '@/components/ui/TextLink'
 import { Reveal } from '@/components/motion/Reveal'
 import { CMSRichText } from '@/components/cms/CMSRichText'
-import Image from 'next/image'
+import { SmartImage } from '@/components/media/SmartImage'
 import type { HomeOriginModel } from './home-types'
 
 type OriginStoryProps = HomeOriginModel
@@ -24,13 +24,10 @@ export function OriginStory({
             <Reveal className="lg:col-span-5">
               <figure>
                 <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[2px] border border-border bg-background-elevated">
-                <Image
+                <SmartImage
                   src={image.src}
                   alt={image.alt}
                   fill
-                  width={800}
-                  height={600}
-                  loading="lazy"
                   className="object-cover"
                   sizes="(max-width: 1024px) 100vw, 42vw"
                 />

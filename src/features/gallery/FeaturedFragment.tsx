@@ -1,5 +1,8 @@
+'use client'
+
+import React from 'react'
 import type { GalleryItem } from './GalleryItem'
-import Image from 'next/image'
+import { SmartImage } from '@/components/media/SmartImage'
 
 type FeaturedFragmentProps = {
   item: GalleryItem
@@ -7,13 +10,6 @@ type FeaturedFragmentProps = {
 }
 
 export function FeaturedFragment({ item, onOpen }: FeaturedFragmentProps) {
-  const dimensions =
-    item.aspect === 'portrait'
-      ? { width: 800, height: 1000 }
-      : item.aspect === 'wide'
-        ? { width: 800, height: 450 }
-        : { width: 800, height: 600 }
-
   return (
     <div className="mb-16">
       <a
@@ -36,25 +32,23 @@ export function FeaturedFragment({ item, onOpen }: FeaturedFragmentProps) {
               }`}
             >
               {item.src ? (
-                <Image
+                <SmartImage
                   src={item.src}
                   alt={item.alt || item.title || item.category}
                   fill
-                  width={dimensions.width}
-                  height={dimensions.height}
-                  loading="lazy"
                   className="object-cover"
                   sizes="(max-width: 1024px) 100vw, 66vw"
                 />
               ) : (
-                <span className="flex h-full items-center justify-center px-4 text-center text-sm text-foreground-muted">
+                <span className="flex h-full items-center justify-center px-4 text-center text-sm text-foreground-muted font-sans">
                   {item.title || item.category}
                 </span>
               )}
             </div>
           </div>
-          <div className="lg:col-span-4 lg:py-8">
+          <div className="lg:col-span-4 lg:py-8 font-sans">
             <div className="flex flex-col gap-2 text-sm text-foreground-muted">
+              {item.title && <h3 className="font-display text-xl text-foreground font-medium">{item.title}</h3>}
               {item.location && <span>{item.location}</span>}
               {item.capturedAt && <span>{item.capturedAt}</span>}
             </div>

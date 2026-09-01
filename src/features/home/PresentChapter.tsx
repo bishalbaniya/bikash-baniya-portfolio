@@ -3,7 +3,7 @@ import { Section } from '@/components/ui/Section'
 import { TextLink } from '@/components/ui/TextLink'
 import { Reveal } from '@/components/motion/Reveal'
 import { CMSRichText } from '@/components/cms/CMSRichText'
-import Image from 'next/image'
+import { SmartImage } from '@/components/media/SmartImage'
 import type { HomePresentModel } from './home-types'
 
 type PresentChapterProps = HomePresentModel
@@ -83,13 +83,10 @@ export function PresentChapter({
             <Reveal className="lg:col-span-4 lg:col-start-9" delay={80}>
               <figure>
                 <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[2px] border border-dark-border bg-dark-background">
-                <Image
+                <SmartImage
                   src={image.src}
                   alt={image.alt}
                   fill
-                  width={800}
-                  height={1000}
-                  loading="lazy"
                   className="object-cover"
                   sizes="(max-width: 1024px) 100vw, 30vw"
                 />

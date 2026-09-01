@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
-import { PoetryIntro } from '@/features/poetry/PoetryIntro'
-import { PoetryList } from '@/features/poetry/PoetryList'
-import { getPoems, getSiteSettings } from '@/lib/cms-queries'
+import { Container } from '@/components/ui/Container'
+import { Section } from '@/components/ui/Section'
+import { PoemCard } from '@/components/poetry/PoemCard'
+import { getPoems } from '@/lib/queries/poems'
+import { getSiteSettings } from '@/lib/queries/settings'
 import { buildMetadata } from '@/lib/seo'
 import { getPoetryPageStructuredData } from '@/lib/structured-data'
 import { StructuredData } from '@/components/seo/StructuredData'
@@ -21,21 +23,51 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PoetryPage() {
-  const poems = await getPoems()
+  const { docs: poems } = await getPoems()
 
   const structuredDataPromise = getPoetryPageStructuredData(
-    poems.docs.map((poem) => ({
+    poems.map((poem) => ({
       title: poem.title,
       slug: poem.slug,
-      excerpt: poem.excerpt || undefined,
+      excerpt: poem.first_line || undefined,
     })),
   )
 
   return (
     <>
       <StructuredData scripts={structuredDataPromise} />
-      <PoetryIntro />
-      <PoetryList poems={poems.docs} />
+      
+      <Section spacing="chapter" className="bg-background">
+        <Container width="narrow">
+          
+          {/* Header */}
+          <div className="text-center space-y-4 mb-16">
+            <span className="text-[11px] font-medium tracking-[0.2em] uppercase text-accent font-sans">
+              Poetry & Ghazals
+            </span>
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl text-foreground font-normal tracking-tight">
+              Words written along the way.
+            </h1>
+            <p className="text-base sm:text-lg text-foreground-muted leading-relaxed font-sans max-w-lg mx-auto">
+              Some verses remained in the valleys where they were written; others crossed borders and oceans.
+            </p>
+          </div>
+
+          {/* Poetry List Archive */}
+          <div className="space-y-4">
+            {poems.map((poem, index) => (
+              <PoemCard key={poem.id || poem.slug} poem={poem} index={index} />
+            ))}
+          </div>
+
+          {poems.length === 0 && (
+            <div className="text-center py-16 text-foreground-muted text-sm font-sans">
+              No poems found.
+            </div>
+          )}
+
+        </Container>
+      </Section>
     </>
   )
 }

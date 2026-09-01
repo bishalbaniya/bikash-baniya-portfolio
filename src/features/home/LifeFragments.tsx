@@ -2,7 +2,7 @@ import { Container } from '@/components/ui/Container'
 import { Section } from '@/components/ui/Section'
 import { TextLink } from '@/components/ui/TextLink'
 import { Reveal } from '@/components/motion/Reveal'
-import Image from 'next/image'
+import { SmartImage } from '@/components/media/SmartImage'
 import type { HomeFragmentModel } from './home-types'
 
 type LifeFragmentsProps = {
@@ -106,13 +106,10 @@ export function LifeFragments({ fragments }: LifeFragmentsProps) {
               >
                 <figure>
                   <div className={`relative ${layout.aspect} overflow-hidden rounded-[2px] border border-border bg-background`}>
-                    <Image
+                    <SmartImage
                       src={fragment.src}
                       alt={fragment.alt}
                       fill
-                      width={layout.width}
-                      height={layout.height}
-                      loading="lazy"
                       className="object-cover"
                       sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
                     />

@@ -2,7 +2,7 @@ import { Container } from '@/components/ui/Container'
 import { Section } from '@/components/ui/Section'
 import { TextLink } from '@/components/ui/TextLink'
 import { Eyebrow } from '@/components/typography/Eyebrow'
-import Image from 'next/image'
+import { SmartImage } from '@/components/media/SmartImage'
 import { getMediaUrl, getMediaAlt } from '@/lib/media'
 import type { GalleryItems } from '@/lib/cms-types'
 
@@ -31,13 +31,10 @@ export function FragmentsPreview({ items }: FragmentsPreviewProps) {
             return (
               <div key={fragment.id} className="flex flex-col gap-3">
                 <div className="relative w-full rounded-sm border border-border bg-background aspect-[4/3] overflow-hidden">
-                  <Image
+                  <SmartImage
                     src={src}
                     alt={getMediaAlt(fragment.image) || fragment.title || fragment.category}
                     fill
-                    width={800}
-                    height={600}
-                    loading="lazy"
                     className="h-full w-full object-cover"
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   />

@@ -6,7 +6,7 @@ import { Reveal } from '@/components/motion/Reveal'
 import { Eyebrow } from '@/components/typography/Eyebrow'
 import { CMSRichText } from '@/components/cms/CMSRichText'
 import { TextLink } from '@/components/ui/TextLink'
-import Image from 'next/image'
+import { SmartImage } from '@/components/media/SmartImage'
 import { getNotebookEntryBySlug, getNotebookEntries } from '@/lib/cms-queries'
 import { getMediaUrl, getMediaAlt, type MediaLike } from '@/lib/media'
 import { buildMetadata } from '@/lib/seo'
@@ -84,44 +84,42 @@ export default async function NotebookSlugPage({ params }: NotebookSlugPageProps
       <StructuredData scripts={structuredDataPromise} />
       <Container width="reading">
         <Reveal>
-          <article>
+          <article className="space-y-6">
             <Eyebrow>Notebook</Eyebrow>
             {entry.title && (
-              <h1 className="mt-4 font-display text-display-section font-medium">
+              <h1 className="font-display text-3xl sm:text-4xl text-foreground font-medium">
                 {entry.title}
               </h1>
             )}
-            <div className="mt-6 flex flex-wrap gap-4 text-caption text-foreground-muted">
+            <div className="flex flex-wrap gap-4 text-caption text-foreground-muted font-sans">
               {entry.entryDate && (
                 <time dateTime={entry.entryDate}>
                   {formatDate(entry.entryDate)}
                 </time>
               )}
-              {entry.location && <span>{entry.location}</span>}
+              {entry.location && <span>· {entry.location}</span>}
             </div>
 
             {imageUrl && (
-              <div className="relative mt-8 aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-border">
-                <Image
+              <div className="relative mt-6 aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-border bg-stone-100">
+                <SmartImage
                   src={imageUrl}
                   alt={imageAlt || ''}
                   fill
-                  width={800}
-                  height={500}
                   className="object-cover"
                   sizes="(max-width: 768px) 100vw, 640px"
                 />
               </div>
             )}
 
-            <div className="mt-8 text-body-copy text-foreground-muted">
+            <div className="mt-8 text-body-copy text-foreground-muted leading-relaxed font-sans">
               <CMSRichText data={entry.content} />
             </div>
           </article>
         </Reveal>
 
         <Reveal delay={120} className="mt-12">
-          <TextLink href="/notebook" onClick={() => {}}>Back to notebook</TextLink>
+          <TextLink href="/notebook">Back to notebook</TextLink>
         </Reveal>
       </Container>
     </Section>

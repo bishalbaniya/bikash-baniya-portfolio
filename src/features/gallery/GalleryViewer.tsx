@@ -1,8 +1,10 @@
 'use client'
 
+import React from 'react'
 import type { GalleryItem } from './GalleryItem'
 import { GalleryMetadata } from './GalleryMetadata'
-import Image from 'next/image'
+import { SmartImage } from '@/components/media/SmartImage'
+import { X, ChevronLeft, ChevronRight } from 'lucide-react'
 
 type GalleryViewerProps = {
   items: GalleryItem[]
@@ -19,8 +21,7 @@ export function GalleryViewer({ items, currentIndex, onClose, onPrevious, onNext
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-background-dark p-4 viewer-enter sm:p-8"
-      data-cursor-theme="dark"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4 viewer-enter sm:p-8 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-label="Gallery image viewer"
@@ -28,24 +29,20 @@ export function GalleryViewer({ items, currentIndex, onClose, onPrevious, onNext
       <button
         type="button"
         onClick={onClose}
-        className="absolute right-2 top-2 p-2 text-dark-muted hover:text-dark-foreground transition-colors duration-260 sm:right-4 sm:top-4"
+        className="absolute right-4 top-4 z-10 p-2.5 rounded-full bg-white/10 text-stone-200 hover:text-white hover:bg-white/20 transition-all cursor-pointer"
         aria-label="Close viewer"
       >
-        <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
+        <X className="h-5 w-5" />
       </button>
 
       {currentIndex > 0 && (
         <button
           type="button"
           onClick={onPrevious}
-          className="absolute left-2 top-1/2 -translate-y-1/2 p-2 text-dark-muted hover:text-dark-foreground transition-colors duration-260 sm:left-4 sm:top-1/2"
+          className="absolute left-4 top-1/2 -translate-y-1/2 z-10 p-3 rounded-full bg-white/10 text-stone-200 hover:text-white hover:bg-white/20 transition-all cursor-pointer"
           aria-label="Previous image"
         >
-          <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-          </svg>
+          <ChevronLeft className="h-6 w-6" />
         </button>
       )}
 
@@ -53,37 +50,33 @@ export function GalleryViewer({ items, currentIndex, onClose, onPrevious, onNext
         <button
           type="button"
           onClick={onNext}
-          className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-dark-muted hover:text-dark-foreground transition-colors duration-260 sm:right-4 sm:top-1/2"
+          className="absolute right-4 top-1/2 -translate-y-1/2 z-10 p-3 rounded-full bg-white/10 text-stone-200 hover:text-white hover:bg-white/20 transition-all cursor-pointer"
           aria-label="Next image"
         >
-          <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-          </svg>
+          <ChevronRight className="h-6 w-6" />
         </button>
       )}
 
-      <div className="flex max-h-[90vh] max-w-6xl flex-col items-center gap-6">
-        <div className="relative h-[65vh] w-[min(88vw,1100px)]">
+      <div className="flex max-h-[90vh] max-w-5xl flex-col items-center gap-6">
+        <div className="relative h-[65vh] w-[min(88vw,1000px)] flex items-center justify-center">
           {item.src ? (
-            <Image
+            <SmartImage
               src={item.src}
               alt={item.alt || item.title || item.category}
               fill
-              width={1200}
-              height={800}
               priority
               className="object-contain"
               sizes="90vw"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center rounded-sm border border-dark-border">
-              <span className="text-sm text-dark-muted">
+            <div className="flex h-full w-full items-center justify-center rounded-sm border border-stone-700 bg-stone-900">
+              <span className="text-sm text-stone-400">
                 {item.title || item.category}
               </span>
             </div>
           )}
         </div>
-        <div className="text-center text-dark-foreground">
+        <div className="text-center text-stone-200 font-sans max-w-lg">
           <GalleryMetadata item={item} />
         </div>
       </div>

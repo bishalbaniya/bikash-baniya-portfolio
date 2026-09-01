@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { PoemReader } from '@/features/poetry/PoemReader'
-import { getPoemBySlug, getPoems, getSiteSettings } from '@/lib/cms-queries'
-import { getMediaUrl, type MediaLike } from '@/lib/media'
+import { PoemReader } from '@/components/poetry/PoemReader'
+import { getPoemBySlug, getPoems } from '@/lib/queries/poems'
+import { getSiteSettings } from '@/lib/queries/settings'
 import { buildMetadata } from '@/lib/seo'
 import { getPoemStructuredData } from '@/lib/structured-data'
 import { StructuredData } from '@/components/seo/StructuredData'
@@ -14,14 +14,13 @@ type PoetrySlugPageProps = {
 }
 
 export async function generateStaticParams() {
-  const poems = await getPoems()
-  return poems.docs.map((poem) => ({ slug: poem.slug }))
+  const { docs: poems } = await getPoems()
+  return poems.map((poem) => ({ slug: poem.slug }))
 }
 
 export async function generateMetadata({ params }: PoetrySlugPageProps): Promise<Metadata> {
   const { slug } = await params
-  const poem = await getPoemBySlug(slug)
-  const settings = await getSiteSettings()
+  const [poem, settings] = await Promise.all([getPoemBySlug(slug), getSiteSettings()])
 
   if (!poem) {
     return buildMetadata({
@@ -30,14 +29,8 @@ export async function generateMetadata({ params }: PoetrySlugPageProps): Promise
     })
   }
 
-  const coverImage = (poem as { coverImage?: unknown })?.coverImage
-  const socialImageUrl = coverImage
-    ? getMediaUrl(coverImage as MediaLike)
-    : settings?.seoDefaults?.socialImage
-      ? getMediaUrl(settings.seoDefaults.socialImage)
-      : undefined
-
-  const description = poem.excerpt || settings?.siteDescription
+  const socialImageUrl = poem.cover_image || undefined
+  const description = poem.first_line || settings?.siteDescription
 
   return buildMetadata({
     title: `${poem.title} | Bikash Baniya`,
@@ -47,8 +40,8 @@ export async function generateMetadata({ params }: PoetrySlugPageProps): Promise
       : undefined,
     url: `/poetry/${poem.slug}`,
     type: 'article',
-    locale: poem.language === 'ne' ? 'ne_NP' : poem.language === 'mixed' ? 'en-US' : 'en-US',
-    publishedTime: poem.writtenAt || undefined,
+    locale: poem.language === 'ne' ? 'ne_NP' : 'en_US',
+    publishedTime: poem.written_at || undefined,
     authorName: 'Bikash Baniya',
   })
 }
@@ -61,17 +54,17 @@ export default async function PoetrySlugPage({ params }: PoetrySlugPageProps) {
     notFound()
   }
 
-  const allPoems = await getPoems()
-  const index = allPoems.docs.findIndex((p) => p.slug === slug)
-  const previous = index > 0 ? allPoems.docs[index - 1] : undefined
-  const next = index < allPoems.docs.length - 1 ? allPoems.docs[index + 1] : undefined
+  const { docs: allPoems } = await getPoems()
+  const index = allPoems.findIndex((p) => p.slug === slug)
+  const previous = index > 0 ? allPoems[index - 1] : null
+  const next = index < allPoems.length - 1 ? allPoems[index + 1] : null
 
   const structuredDataPromise = getPoemStructuredData(
     poem.title,
     poem.slug,
-    poem.excerpt || null,
-    poem.body,
-    poem.writtenAt || null,
+    poem.first_line || null,
+    poem.full_poem,
+    poem.written_at || null,
   )
 
   return (

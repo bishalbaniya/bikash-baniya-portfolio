@@ -4,6 +4,7 @@ import React from 'react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { ArrowRight, Feather } from 'lucide-react'
+import { LanguageBadge } from '@/components/poetry/LanguageBadge'
 import type { Poem } from '@/lib/types/database'
 
 interface PoetryFragmentProps {
@@ -17,23 +18,28 @@ export function PoetryFragment({ poem }: PoetryFragmentProps) {
   // Extract stanzas or first few lines
   const lines = poem.full_poem
     ? poem.full_poem.split('\n').filter((l) => l.trim().length > 0).slice(0, 4)
-    : ['I carried yesterday', 'into every tomorrow,', 'listening to the quiet wind', 'between the hills.']
+    : poem.first_line ? [poem.first_line] : ['I carried yesterday', 'into every tomorrow.']
 
   return (
     <section className="py-20 md:py-28 border-t border-border/60 bg-background-elevated/40">
-      <div className="mx-auto max-w-3xl px-6 md:px-8 text-center space-y-10">
+      <div className="mx-auto max-w-3xl px-6 md:px-8 text-center space-y-8">
         
+        {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="inline-flex items-center gap-2 text-[11px] font-medium tracking-[0.2em] uppercase text-accent font-sans"
+          className="flex items-center justify-center gap-3"
         >
-          <Feather className="h-3.5 w-3.5" />
-          <span>Poetry Fragment</span>
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium tracking-[0.2em] uppercase text-accent font-sans">
+            <Feather className="h-3.5 w-3.5" />
+            <span>Featured Verse</span>
+          </span>
+          <LanguageBadge language={poem.language} />
         </motion.div>
 
+        {/* Book Excerpt / Stanzas */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -42,7 +48,11 @@ export function PoetryFragment({ poem }: PoetryFragmentProps) {
           data-cursor="poetry"
           className="space-y-4 max-w-xl mx-auto py-2"
         >
-          <h2 className="font-display text-xs tracking-widest uppercase text-foreground-faint mb-4">
+          <h2
+            className={`text-xl sm:text-2xl text-foreground font-normal tracking-tight ${
+              isNepali ? 'font-devanagari font-medium' : 'font-display'
+            }`}
+          >
             {poem.title}
           </h2>
 
@@ -65,6 +75,7 @@ export function PoetryFragment({ poem }: PoetryFragmentProps) {
           )}
         </motion.div>
 
+        {/* Action Link */}
         <motion.div
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
@@ -76,7 +87,7 @@ export function PoetryFragment({ poem }: PoetryFragmentProps) {
             href={poem.slug ? `/poetry/${poem.slug}` : '/poetry'}
             className="inline-flex items-center gap-2 text-xs uppercase tracking-wider text-accent hover:text-foreground font-medium transition-colors font-sans border-b border-accent/40 pb-0.5 hover:border-foreground"
           >
-            <span>Read full poem</span>
+            <span>Read complete poem</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </motion.div>

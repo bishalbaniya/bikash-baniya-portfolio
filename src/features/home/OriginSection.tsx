@@ -3,7 +3,7 @@ import { Section } from '@/components/ui/Section'
 import { TextLink } from '@/components/ui/TextLink'
 import { Eyebrow } from '@/components/typography/Eyebrow'
 import { Reveal } from '@/components/motion/Reveal'
-import Image from 'next/image'
+import { SmartImage } from '@/components/media/SmartImage'
 import { getMediaUrl, getMediaAlt } from '@/lib/media'
 import type { Profile } from '@/lib/cms-types'
 
@@ -33,13 +33,10 @@ export function OriginSection({ profile }: OriginSectionProps) {
           {primaryImageUrl && (
             <Reveal delay={0} className="lg:col-span-5">
               <div className="relative aspect-[4/5] w-full max-h-[60vh] rounded-sm border border-border bg-background-elevated overflow-hidden md:max-h-none">
-                <Image
+                <SmartImage
                   src={primaryImageUrl}
                   alt={primaryImageAlt || 'Origin'}
                   fill
-                  width={800}
-                  height={1000}
-                  loading="lazy"
                   className="object-cover"
                   sizes="(max-width: 1024px) 100vw, 40vw"
                 />

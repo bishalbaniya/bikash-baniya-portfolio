@@ -1,8 +1,8 @@
 'use client'
 
 import React from 'react'
-import Image from 'next/image'
 import { motion } from 'framer-motion'
+import { PortraitImage } from '@/components/media/PortraitImage'
 
 interface HomeHeroProps {
   fullName: string
@@ -60,22 +60,13 @@ export function HomeHero({
             transition={{ duration: 0.8, delay: 0.15, ease: [0.25, 0.1, 0.25, 1] }}
             className="md:col-span-5 flex justify-center md:justify-end"
           >
-            <div className="memory-frame w-full max-w-[280px] sm:max-w-[310px] transform rotate-[-1deg] hover:rotate-0 transition-transform duration-500">
-              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[2px] bg-stone-100">
-                <Image
-                  src={profileImage || '/images/profile-portrait.webp'}
-                  alt={fullName || 'Bikash Baniya'}
-                  fill
-                  priority
-                  sizes="(max-width: 768px) 280px, 310px"
-                  className="object-cover transition-transform duration-700 hover:scale-[1.02]"
-                />
-              </div>
-              <div className="mt-2.5 px-1 flex items-center justify-between text-[11px] text-foreground-muted font-sans">
-                <span className="italic">{fullName}</span>
-                <span className="text-foreground-faint">· Memory Fragment</span>
-              </div>
-            </div>
+            <PortraitImage
+              src={profileImage}
+              alt={fullName || 'Bikash Baniya'}
+              caption={fullName || 'Bikash Baniya'}
+              location={location}
+              priority
+            />
           </motion.div>
 
         </div>

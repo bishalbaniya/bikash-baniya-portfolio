@@ -3,7 +3,7 @@ import { Section } from '@/components/ui/Section'
 import { TextLink } from '@/components/ui/TextLink'
 import { Eyebrow } from '@/components/typography/Eyebrow'
 import { CMSRichText } from '@/components/cms/CMSRichText'
-import Image from 'next/image'
+import { SmartImage } from '@/components/media/SmartImage'
 import { getMediaUrl, getMediaAlt } from '@/lib/media'
 import type { Profile } from '@/lib/cms-types'
 
@@ -25,13 +25,10 @@ export function AboutPreview({ profile }: AboutPreviewProps) {
           <div className="lg:col-span-5 lg:order-last">
             {heroPortraitUrl && (
               <div className="relative aspect-[4/5] w-full rounded-sm border border-border bg-background overflow-hidden">
-                <Image
+                <SmartImage
                   src={heroPortraitUrl}
                   alt={heroPortraitAlt || 'Bikash Baniya'}
                   fill
-                  width={800}
-                  height={1000}
-                  loading="lazy"
                   className="object-cover"
                   sizes="(max-width: 1024px) 100vw, 40vw"
                 />

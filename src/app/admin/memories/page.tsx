@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
-import Image from 'next/image'
+import { SmartImage } from '@/components/media/SmartImage'
 import { createClient } from '@/lib/supabase/client'
 import { ImageUploader } from '@/components/admin/ImageUploader'
 import {
@@ -222,7 +222,7 @@ export default function AdminMemoriesPage() {
               {/* Image Preview */}
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-neutral-950 border border-neutral-800">
                 {memory.image ? (
-                  <Image
+                  <SmartImage
                     src={memory.image}
                     alt={memory.title || 'Memory'}
                     fill

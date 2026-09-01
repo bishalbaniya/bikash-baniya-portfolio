@@ -1,10 +1,10 @@
 'use client'
 
 import React from 'react'
-import Image from 'next/image'
+import { SmartImage } from '@/components/media/SmartImage'
 
 interface MemoryImageProps {
-  src: string
+  src?: string | null
   alt: string
   aspectRatio?: 'square' | 'portrait' | 'landscape' | 'golden'
   caption?: string
@@ -38,19 +38,19 @@ export function MemoryImage({
       className={`memory-frame group flex flex-col ${onClick ? 'cursor-pointer' : ''} ${className}`}
     >
       <div className={`relative w-full overflow-hidden rounded-[2px] bg-stone-100 ${aspectClasses[aspectRatio]}`}>
-        <Image
+        <SmartImage
           src={src}
           alt={alt}
           fill
           priority={priority}
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]"
+          className="transition-transform duration-700 ease-out group-hover:scale-[1.025]"
         />
       </div>
 
       {(caption || location) && (
-        <div className="mt-2 flex items-center justify-between px-1 text-[11px] text-foreground-muted font-sans">
-          {caption && <span className="truncate pr-2 italic">{caption}</span>}
+        <div className="mt-2.5 flex items-baseline justify-between px-1 text-[11px] text-foreground-muted font-sans gap-2">
+          {caption && <span className="truncate italic font-medium text-foreground">{caption}</span>}
           {location && <span className="text-foreground-faint shrink-0">· {location}</span>}
         </div>
       )}

@@ -1,6 +1,9 @@
+'use client'
+
+import React from 'react'
 import { Container } from '@/components/ui/Container'
 import { TextLink } from '@/components/ui/TextLink'
-import Image from 'next/image'
+import { SmartImage } from '@/components/media/SmartImage'
 import type { HomeHeroModel } from './home-types'
 
 type HomeHeroProps = HomeHeroModel
@@ -60,7 +63,7 @@ export function HomeHero({
             <div className="lg:col-span-4 flex justify-center lg:justify-end">
               <div className="relative mx-auto lg:mr-0 aspect-[4/5] w-full max-w-[280px] sm:max-w-[320px] overflow-hidden rounded-[2px] border border-border bg-background-elevated p-1 shadow-sm transition-transform duration-500 hover:scale-[1.01]">
                 <div className="relative h-full w-full overflow-hidden rounded-[1px]">
-                  <Image
+                  <SmartImage
                     src={image.src}
                     alt={image.alt}
                     fill
