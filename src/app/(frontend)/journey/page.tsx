@@ -41,9 +41,9 @@ export default async function JourneyPage() {
       <JourneyIntro />
       <TimelineWrapper>
         <div className="journey-chapters">
-          {entries.docs.map((entry) => (
+          {entries.docs.map((entry, index) => (
             <Reveal key={entry.id}>
-              <JourneyChapter entry={entry} />
+              <JourneyChapter entry={entry} index={index} />
             </Reveal>
           ))}
           <JourneyPoetryInterlude />

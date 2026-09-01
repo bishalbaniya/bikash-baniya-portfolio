@@ -11,68 +11,77 @@ interface JourneyPreviewProps {
 }
 
 export function JourneyPreview({ entries }: JourneyPreviewProps) {
-  const selectedEntries = entries.slice(0, 4)
+  const selectedEntries = entries.slice(0, 3)
 
   return (
-    <section className="py-20 md:py-28 border-t border-border/60">
-      <div className="mx-auto max-w-4xl px-6 md:px-8 space-y-12">
+    <section className="py-20 sm:py-28 md:py-36 border-t border-border/50 bg-background-elevated/30">
+      <div className="mx-auto max-w-5xl px-6 sm:px-8 md:px-12 space-y-16">
         
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-border/60 pb-6">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 text-[11px] font-medium tracking-[0.2em] uppercase text-accent font-sans">
-              <Compass className="h-3.5 w-3.5" />
-              <span>Chapter Milestones</span>
-            </div>
-            <h2 className="font-display text-2xl sm:text-3xl text-foreground font-normal">
-              Waypoints Along the Journey
-            </h2>
+        {/* Editorial Section Header */}
+        <div className="max-w-xl space-y-2">
+          <div className="inline-flex items-center gap-2 text-[11px] font-medium tracking-[0.25em] uppercase text-accent font-sans">
+            <Compass className="h-3.5 w-3.5" />
+            <span>Waypoints · Footsteps</span>
           </div>
-
-          <Link
-            href="/journey"
-            className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-foreground-muted hover:text-foreground font-medium transition-colors font-sans"
-          >
-            <span>Explore all chapters</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
+          <h2 className="font-display text-3xl sm:text-4xl text-foreground font-normal tracking-tight">
+            Chapters shaped across hills and borders.
+          </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10">
-          {selectedEntries.map((item, index) => (
-            <motion.div
-              key={item.id || item.slug}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className="group relative flex flex-col justify-between rounded-lg border border-border/60 bg-background-elevated p-6 hover:border-accent/40 transition-all hover:shadow-soft"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-[11px] font-medium tracking-wider uppercase text-accent font-sans">
-                  <span>{item.year || 'Milestone'}</span>
-                  {item.location && <span className="text-foreground-faint">{item.location}</span>}
-                </div>
+        {/* Organic Asymmetric Timeline Stagger */}
+        <div className="space-y-12 md:space-y-16">
+          {selectedEntries.map((item, index) => {
+            const isOffset = index % 2 === 1
 
-                <h3 className="font-display text-xl text-foreground font-medium group-hover:text-accent transition-colors">
-                  {item.title}
-                </h3>
+            return (
+              <motion.div
+                key={item.id || item.slug}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.75, delay: index * 0.12, ease: [0.22, 1, 0.36, 1] }}
+                className={`flex flex-col ${
+                  isOffset ? 'md:ml-auto md:max-w-xl' : 'md:mr-auto md:max-w-xl'
+                }`}
+              >
+                <article className="group relative border-l-2 border-accent/30 pl-6 py-2 space-y-3 transition-colors hover:border-accent">
+                  <div className="flex items-center gap-3 text-xs text-accent font-sans font-medium tracking-wider uppercase">
+                    <span>{item.year || 'Milestone'}</span>
+                    {item.location && <span className="text-foreground-faint">· {item.location}</span>}
+                  </div>
 
-                <p className="text-xs text-foreground-muted leading-relaxed font-sans line-clamp-3">
-                  {item.short_story || item.full_story}
-                </p>
-              </div>
+                  <h3 className="font-display text-2xl sm:text-3xl text-foreground font-medium group-hover:text-accent transition-colors">
+                    {item.title}
+                  </h3>
 
-              <div className="pt-4 mt-4 border-t border-border/40 flex justify-end">
-                <Link
-                  href={item.slug ? `/journey#${item.slug}` : '/journey'}
-                  className="inline-flex items-center gap-1 text-[11px] text-accent hover:text-foreground font-medium font-sans transition-colors"
-                >
-                  <span>Read chapter</span>
-                  <ArrowRight className="h-3 w-3" />
-                </Link>
-              </div>
-            </motion.div>
-          ))}
+                  <p className="text-sm sm:text-base text-foreground-muted leading-relaxed font-sans">
+                    {item.short_story || item.full_story}
+                  </p>
+
+                  <div className="pt-2">
+                    <Link
+                      href={item.slug ? `/journey#${item.slug}` : '/journey'}
+                      className="inline-flex items-center gap-1.5 text-xs text-accent hover:text-foreground font-medium font-sans uppercase tracking-wider transition-colors"
+                    >
+                      <span>Read this chapter</span>
+                      <ArrowRight className="h-3 w-3 transform group-hover:translate-x-1 transition-transform" />
+                    </Link>
+                  </div>
+                </article>
+              </motion.div>
+            )
+          })}
+        </div>
+
+        {/* Footnote Link */}
+        <div className="pt-8 border-t border-border/50 flex justify-end">
+          <Link
+            href="/journey"
+            className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-foreground-muted hover:text-foreground font-medium font-sans transition-colors border-b border-border/70 pb-0.5 hover:border-foreground"
+          >
+            <span>Explore complete journey archive</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
         </div>
 
       </div>

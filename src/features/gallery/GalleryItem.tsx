@@ -7,7 +7,7 @@ export type GalleryItem = {
   caption?: string
   quoteOrThought?: string
   featured?: boolean
-  aspect: 'landscape' | 'portrait' | 'wide' | 'tall'
+  aspect?: 'landscape' | 'portrait' | 'wide' | 'tall' | 'golden' | 'square'
   src?: string
   alt?: string
 }

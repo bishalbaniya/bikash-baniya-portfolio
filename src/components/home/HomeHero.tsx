@@ -18,22 +18,25 @@ export function HomeHero({
   introduction,
 }: HomeHeroProps) {
   return (
-    <section className="relative pt-12 pb-20 md:pt-20 md:pb-32">
-      <div className="mx-auto max-w-5xl px-6 md:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-16 items-center">
+    <section className="relative pt-8 pb-20 sm:pt-14 sm:pb-28 md:pt-20 md:pb-36 overflow-hidden">
+      <div className="mx-auto max-w-6xl px-6 sm:px-8 md:px-12">
+        
+        {/* Asymmetric Organic Composition */}
+        <div className="flex flex-col-reverse md:flex-row md:items-start md:justify-between gap-12 md:gap-16 lg:gap-24">
           
-          {/* Opening Statement */}
+          {/* Main Statement & Narrative Context */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: [0.25, 0.1, 0.25, 1] }}
-            className="md:col-span-7 space-y-8"
+            transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+            className="md:max-w-2xl lg:max-w-2xl space-y-8 md:pt-4"
           >
-            <div className="space-y-2">
-              <span className="inline-block text-[11px] font-medium tracking-[0.2em] uppercase text-accent font-sans">
-                Prologue · {location}
+            <div className="space-y-3">
+              <span className="inline-block text-[11px] font-medium tracking-[0.25em] uppercase text-accent font-sans">
+                A Living Digital Book · {location}
               </span>
-              <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] leading-[1.2] tracking-[-0.015em] text-foreground font-normal">
+
+              <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-[3.5rem] leading-[1.18] tracking-[-0.015em] text-foreground font-normal">
                 Some journeys are measured in kilometres.
                 <br />
                 <span className="text-foreground-muted font-light italic">
@@ -42,29 +45,31 @@ export function HomeHero({
               </h1>
             </div>
 
-            <div className="pt-2 border-l-2 border-accent/40 pl-5 space-y-3">
-              <p className="font-display text-xl sm:text-2xl text-foreground font-medium">
+            {/* Organic Offset Story Note */}
+            <div className="pt-2 md:pl-8 md:border-l-2 md:border-accent/40 space-y-3">
+              <p className="font-display text-2xl sm:text-3xl text-foreground font-medium">
                 Mine began in Manahari.
               </p>
-              <p className="text-sm text-foreground-muted leading-relaxed font-sans max-w-lg">
+              <p className="text-sm sm:text-base text-foreground-muted leading-relaxed font-sans max-w-xl">
                 {introduction ||
-                  'Grew up in Makawanpur, shaped by books, classrooms, and roads, and currently continuing my studies in South Korea. This space is a digital journal of life stanzas and memory fragments.'}
+                  'Grew up in Makawanpur, shaped by books, classrooms, and roads, and currently continuing my studies in South Korea. This space is a personal journal of life stanzas and memory fragments.'}
               </p>
             </div>
           </motion.div>
 
-          {/* Memory Photograph (Restrained scale, memory frame) */}
+          {/* Memory Photograph Frame (Asymmetric Offset & Mobile-first placement) */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
+            initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.15, ease: [0.25, 0.1, 0.25, 1] }}
-            className="md:col-span-5 flex justify-center md:justify-end"
+            transition={{ duration: 0.9, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            className="flex justify-center md:justify-end shrink-0 md:pt-2"
           >
             <PortraitImage
               src={profileImage}
               alt={fullName || 'Bikash Baniya'}
               caption={fullName || 'Bikash Baniya'}
               location={location}
+              maxWidth="w-64 sm:w-72 md:w-80"
               priority
             />
           </motion.div>
