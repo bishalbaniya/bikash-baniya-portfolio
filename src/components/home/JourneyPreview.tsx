@@ -1,9 +1,7 @@
-'use client'
-
 import React from 'react'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
 import { ArrowRight, Compass } from 'lucide-react'
+import { ScrollReveal } from '@/components/common/ScrollReveal'
 import type { JourneyEntry } from '@/lib/types/database'
 
 interface JourneyPreviewProps {
@@ -18,7 +16,7 @@ export function JourneyPreview({ entries }: JourneyPreviewProps) {
       <div className="mx-auto max-w-5xl px-6 sm:px-8 md:px-12 space-y-16">
         
         {/* Editorial Section Header */}
-        <div className="max-w-xl space-y-2">
+        <ScrollReveal className="max-w-xl space-y-2">
           <div className="inline-flex items-center gap-2 text-[11px] font-medium tracking-[0.25em] uppercase text-accent font-sans">
             <Compass className="h-3.5 w-3.5" />
             <span>Waypoints · Footsteps</span>
@@ -26,7 +24,7 @@ export function JourneyPreview({ entries }: JourneyPreviewProps) {
           <h2 className="font-display text-3xl sm:text-4xl text-foreground font-normal tracking-tight">
             Chapters shaped across hills and borders.
           </h2>
-        </div>
+        </ScrollReveal>
 
         {/* Organic Asymmetric Timeline Stagger */}
         <div className="space-y-12 md:space-y-16">
@@ -34,12 +32,9 @@ export function JourneyPreview({ entries }: JourneyPreviewProps) {
             const isOffset = index % 2 === 1
 
             return (
-              <motion.div
+              <ScrollReveal
                 key={item.id || item.slug}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.75, delay: index * 0.12, ease: [0.22, 1, 0.36, 1] }}
+                delay={index * 80}
                 className={`flex flex-col ${
                   isOffset ? 'md:ml-auto md:max-w-xl' : 'md:mr-auto md:max-w-xl'
                 }`}
@@ -68,13 +63,13 @@ export function JourneyPreview({ entries }: JourneyPreviewProps) {
                     </Link>
                   </div>
                 </article>
-              </motion.div>
+              </ScrollReveal>
             )
           })}
         </div>
 
         {/* Footnote Link */}
-        <div className="pt-8 border-t border-border/50 flex justify-end">
+        <ScrollReveal className="pt-8 border-t border-border/50 flex justify-end">
           <Link
             href="/journey"
             className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-foreground-muted hover:text-foreground font-medium font-sans transition-colors border-b border-border/70 pb-0.5 hover:border-foreground"
@@ -82,7 +77,7 @@ export function JourneyPreview({ entries }: JourneyPreviewProps) {
             <span>Explore complete journey archive</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
-        </div>
+        </ScrollReveal>
 
       </div>
     </section>

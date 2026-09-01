@@ -1,8 +1,6 @@
-'use client'
-
 import React from 'react'
-import { motion } from 'framer-motion'
 import { Bookmark, Sparkles, MapPin } from 'lucide-react'
+import { ScrollReveal } from '@/components/common/ScrollReveal'
 
 interface CurrentChapterProps {
   label?: string | null
@@ -19,13 +17,7 @@ export function CurrentChapter({
     <section className="py-20 sm:py-28 md:py-36 border-t border-border/50">
       <div className="mx-auto max-w-4xl px-6 sm:px-8 md:px-12">
         
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="relative rounded-2xl border border-border/80 bg-background-elevated p-8 sm:p-12 md:p-14 shadow-medium"
-        >
+        <ScrollReveal className="relative rounded-2xl border border-border/80 bg-background-elevated p-8 sm:p-12 md:p-14 shadow-medium">
           {/* Subtle bookmark tag */}
           <div className="absolute -top-3.5 left-8 inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1 text-[10px] font-medium uppercase tracking-widest text-background font-sans shadow-sm">
             <Bookmark className="h-3 w-3" />
@@ -61,7 +53,7 @@ export function CurrentChapter({
               <span>Seoul & Incheon</span>
             </div>
           </div>
-        </motion.div>
+        </ScrollReveal>
 
       </div>
     </section>

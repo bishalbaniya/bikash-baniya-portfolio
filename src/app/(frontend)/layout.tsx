@@ -1,6 +1,7 @@
 import { Header } from '@/components/layout/Header'
 import { SiteFooter } from '@/components/layout/SiteFooter'
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav'
+import { BackgroundMusic } from '@/components/audio/BackgroundMusic'
 import { PageTransition } from '@/components/common/PageTransition'
 import { getSiteSettings } from '@/lib/cms-queries'
 
@@ -22,6 +23,7 @@ export default async function FrontendLayout({
         </PageTransition>
       </main>
 
+      <BackgroundMusic />
       <SiteFooter />
       <MobileBottomNav />
     </div>

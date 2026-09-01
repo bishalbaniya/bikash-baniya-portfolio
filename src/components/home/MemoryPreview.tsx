@@ -1,10 +1,8 @@
-'use client'
-
 import React from 'react'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
 import { ArrowRight, Image as ImageIcon } from 'lucide-react'
 import { MemoryPhoto } from '@/components/media/MemoryPhoto'
+import { ScrollReveal } from '@/components/common/ScrollReveal'
 import type { Memory } from '@/lib/types/database'
 
 interface MemoryPreviewProps {
@@ -23,7 +21,7 @@ export function MemoryPreview({ memories }: MemoryPreviewProps) {
       <div className="mx-auto max-w-6xl px-6 sm:px-8 md:px-12 space-y-16">
         
         {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b border-border/60 pb-6">
+        <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b border-border/60 pb-6">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 text-[11px] font-medium tracking-[0.25em] uppercase text-accent font-sans">
               <ImageIcon className="h-3.5 w-3.5" />
@@ -41,20 +39,14 @@ export function MemoryPreview({ memories }: MemoryPreviewProps) {
             <span>Open memory archive</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
-        </div>
+        </ScrollReveal>
 
         {/* Asymmetric Memory Collage Composition */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
           
           {/* Dominant Archival Photograph */}
           {leadMemory && (
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-              className="md:col-span-7"
-            >
+            <ScrollReveal className="md:col-span-7">
               <div className="transform md:-rotate-1 hover:rotate-0 transition-transform duration-500">
                 <MemoryPhoto
                   src={leadMemory.image}
@@ -65,17 +57,14 @@ export function MemoryPreview({ memories }: MemoryPreviewProps) {
                   date={leadMemory.date ? new Date(leadMemory.date).getFullYear().toString() : undefined}
                 />
               </div>
-            </motion.div>
+            </ScrollReveal>
           )}
 
           {/* Secondary Stacked Fragments */}
           <div className="md:col-span-5 space-y-8">
             {secondMemory && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.85, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+              <ScrollReveal
+                delay={100}
                 className="max-w-sm md:ml-auto transform md:rotate-1 hover:rotate-0 transition-transform duration-500"
               >
                 <MemoryPhoto
@@ -85,15 +74,12 @@ export function MemoryPreview({ memories }: MemoryPreviewProps) {
                   caption={secondMemory.title || undefined}
                   location={secondMemory.location || undefined}
                 />
-              </motion.div>
+              </ScrollReveal>
             )}
 
             {thirdMemory && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.85, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              <ScrollReveal
+                delay={180}
                 className="max-w-xs transform md:-rotate-2 hover:rotate-0 transition-transform duration-500"
               >
                 <MemoryPhoto
@@ -103,7 +89,7 @@ export function MemoryPreview({ memories }: MemoryPreviewProps) {
                   caption={thirdMemory.title || undefined}
                   location={thirdMemory.location || undefined}
                 />
-              </motion.div>
+              </ScrollReveal>
             )}
           </div>
 

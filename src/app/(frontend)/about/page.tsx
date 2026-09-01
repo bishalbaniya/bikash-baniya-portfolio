@@ -3,6 +3,7 @@ import { Container } from '@/components/ui/Container'
 import { Section } from '@/components/ui/Section'
 import { MemoryImage } from '@/components/common/MemoryImage'
 import { CMSRichText } from '@/components/cms/CMSRichText'
+import { ScrollReveal } from '@/components/common/ScrollReveal'
 import { getProfile } from '@/lib/queries/profile'
 import { getSiteSettings } from '@/lib/queries/settings'
 import { buildMetadata } from '@/lib/seo'
@@ -41,17 +42,17 @@ export default async function AboutPage() {
       <Container width="narrow">
         <div className="space-y-12">
           
-          <div className="space-y-3">
-            <span className="text-[11px] font-medium tracking-[0.2em] uppercase text-accent font-sans">
+          <ScrollReveal className="space-y-3">
+            <span className="text-[11px] font-medium tracking-[0.25em] uppercase text-accent font-sans">
               About
             </span>
             <h1 className="font-display text-3xl sm:text-4xl md:text-5xl text-foreground font-normal tracking-tight">
               A little about who I am.
             </h1>
-          </div>
+          </ScrollReveal>
 
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-8 sm:gap-12 items-start">
-            <div className="sm:col-span-7 space-y-6">
+            <ScrollReveal delay={60} className="sm:col-span-7 space-y-6">
               <div className="text-base sm:text-lg text-foreground-muted leading-relaxed font-sans space-y-4">
                 {profile?.biography ? (
                   <CMSRichText data={profile.biography} />
@@ -79,9 +80,9 @@ export default async function AboutPage() {
                   </a>
                 </div>
               )}
-            </div>
+            </ScrollReveal>
 
-            <div className="sm:col-span-5 flex justify-center">
+            <ScrollReveal delay={120} className="sm:col-span-5 flex justify-center">
               <div className="w-full max-w-[260px]">
                 <MemoryImage
                   src={photoUrl}
@@ -91,10 +92,10 @@ export default async function AboutPage() {
                   location={profile?.location || 'South Korea'}
                 />
               </div>
-            </div>
+            </ScrollReveal>
           </div>
 
-          <div className="pt-8 border-t border-border/60 flex items-center justify-between">
+          <ScrollReveal delay={160} className="pt-8 border-t border-border/60 flex items-center justify-between">
             <Link
               href="/journey"
               className="inline-flex items-center gap-2 text-xs uppercase tracking-wider text-accent hover:text-foreground font-medium transition-colors font-sans"
@@ -102,7 +103,7 @@ export default async function AboutPage() {
               <span>Explore the journey</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
-          </div>
+          </ScrollReveal>
 
         </div>
       </Container>

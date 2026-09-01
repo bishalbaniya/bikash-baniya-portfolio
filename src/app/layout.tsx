@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Manrope, Noto_Serif_Devanagari } from "next/font/google";
 import { CustomCursor } from "@/components/common/CustomCursor";
+import { ScrollReset } from "@/components/common/ScrollReset";
 import "./globals.css";
 
 const display = Cormorant_Garamond({
@@ -57,6 +58,7 @@ export default function RootLayout({
       className={`${display.variable} ${body.variable} ${devanagari.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground selection:bg-stone-200">
+        <ScrollReset />
         <CustomCursor />
         {children}
       </body>

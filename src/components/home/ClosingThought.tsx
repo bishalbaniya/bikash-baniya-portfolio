@@ -1,60 +1,44 @@
-'use client'
-
 import React from 'react'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
-import { BookOpen } from 'lucide-react'
+import { ArrowRight, BookOpen } from 'lucide-react'
+import { ScrollReveal } from '@/components/common/ScrollReveal'
 
 export function ClosingThought() {
   return (
-    <section className="py-20 md:py-28 border-t border-border/60 bg-background-elevated/40 text-center">
-      <div className="mx-auto max-w-2xl px-6 md:px-8 space-y-6">
+    <section className="py-24 sm:py-32 md:py-40 border-t border-border/60 bg-background">
+      <div className="mx-auto max-w-2xl px-6 md:px-8 text-center space-y-8">
         
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-accent/10 text-accent mx-auto"
-        >
-          <BookOpen className="h-4 w-4" />
-        </motion.div>
+        <ScrollReveal className="inline-flex items-center gap-2 text-[11px] font-medium tracking-[0.25em] uppercase text-accent font-sans">
+          <BookOpen className="h-3.5 w-3.5" />
+          <span>Epilogue · Continuous Journey</span>
+        </ScrollReveal>
 
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="space-y-3"
-        >
-          <h2 className="font-display text-2xl sm:text-3xl text-foreground font-normal">
-            Every page is an ongoing story.
-          </h2>
-          <p className="text-xs sm:text-sm text-foreground-muted leading-relaxed font-sans max-w-md mx-auto">
-            Explore the complete chapters, read stanzas written across years, or browse the notebook observations.
+        <ScrollReveal delay={80} className="space-y-4">
+          <p className="font-display text-2xl sm:text-3xl md:text-4xl text-foreground font-normal leading-relaxed italic">
+            &ldquo;Every page turned is a road travelled; every road travelled becomes a verse.&rdquo;
           </p>
-        </motion.div>
+          <p className="text-xs text-foreground-muted font-sans uppercase tracking-widest pt-2">
+            — Bikash Baniya · South Korea
+          </p>
+        </ScrollReveal>
 
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="pt-4 flex flex-wrap justify-center gap-4 text-xs font-medium uppercase tracking-wider font-sans"
-        >
+        <ScrollReveal delay={160} className="pt-6 flex flex-wrap items-center justify-center gap-6">
           <Link
             href="/journey"
-            className="rounded-full bg-accent px-5 py-2.5 text-background hover:bg-accent/90 transition-all shadow-sm"
+            className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-background-elevated px-5 py-2.5 text-xs uppercase tracking-wider text-foreground hover:border-accent hover:text-accent font-medium font-sans transition-all shadow-soft"
           >
-            Read the Journey
+            <span>Read Journey</span>
+            <ArrowRight className="h-3.5 w-3.5" />
           </Link>
+
           <Link
             href="/poetry"
-            className="rounded-full border border-border bg-background px-5 py-2.5 text-foreground hover:bg-background-elevated transition-all"
+            className="inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-5 py-2.5 text-xs uppercase tracking-wider text-accent hover:bg-accent/20 font-medium font-sans transition-all"
           >
-            Read Poetry
+            <span>Read Poetry</span>
+            <ArrowRight className="h-3.5 w-3.5" />
           </Link>
-        </motion.div>
+        </ScrollReveal>
 
       </div>
     </section>

@@ -41,14 +41,11 @@ export function Header({ siteName = 'Bikash Baniya' }: HeaderProps) {
       <Container width="wide" className="flex items-center justify-between">
         <Link
           href="/"
-          className="group flex flex-col"
+          className="group inline-block"
           aria-label={`${siteName} — Home`}
         >
           <span className="font-display text-xl sm:text-2xl font-medium tracking-tight text-foreground transition-colors group-hover:text-accent">
             {siteName}
-          </span>
-          <span className="text-[10px] tracking-widest uppercase text-foreground-muted font-sans font-light">
-            A Living Digital Journal
           </span>
         </Link>
 
@@ -81,11 +78,6 @@ export function Header({ siteName = 'Bikash Baniya' }: HeaderProps) {
             })}
           </ul>
         </nav>
-
-        {/* Mobile Subtitle Indicator */}
-        <div className="md:hidden text-[11px] font-sans italic text-foreground-faint">
-          Bikash&apos;s Life Story
-        </div>
       </Container>
     </header>
   )

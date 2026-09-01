@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Section } from '@/components/ui/Section'
 import { Container } from '@/components/ui/Container'
-import { Reveal } from '@/components/motion/Reveal'
+import { ScrollReveal } from '@/components/common/ScrollReveal'
 import { Eyebrow } from '@/components/typography/Eyebrow'
 import Link from 'next/link'
 import { getNotebookEntries, getSiteSettings } from '@/lib/cms-queries'
@@ -50,7 +50,7 @@ export default async function NotebookPage() {
       <StructuredData scripts={structuredDataPromise} />
       <Section spacing="chapter" className="bg-background">
         <Container width="narrow">
-          <Reveal>
+          <ScrollReveal>
             <Eyebrow>Notebook</Eyebrow>
             <h1 className="mt-4 font-display text-display-section font-medium">
               Small observations
@@ -58,18 +58,18 @@ export default async function NotebookPage() {
             <p className="mt-6 text-lead text-foreground-muted">
               Brief thoughts, memories, and things noticed along the way.
             </p>
-          </Reveal>
+          </ScrollReveal>
 
           {docs.length === 0 ? (
-            <Reveal delay={80}>
+            <ScrollReveal delay={80}>
               <p className="mt-12 text-body-copy text-foreground-muted">
                 No entries yet.
               </p>
-            </Reveal>
+            </ScrollReveal>
           ) : (
             <div className="mt-12 space-y-10">
               {docs.map((entry, index) => (
-                <Reveal key={entry.id} delay={index * 60}>
+                <ScrollReveal key={entry.id} delay={index * 60}>
                   <article>
                     <Link
                       href={`/notebook/${entry.slug}`}
@@ -98,7 +98,7 @@ export default async function NotebookPage() {
                       </p>
                     </Link>
                   </article>
-                </Reveal>
+                </ScrollReveal>
               ))}
             </div>
           )}

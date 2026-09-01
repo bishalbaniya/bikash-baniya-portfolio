@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Container } from '@/components/ui/Container'
 import { Section } from '@/components/ui/Section'
 import { PoemCard } from '@/components/poetry/PoemCard'
+import { ScrollReveal } from '@/components/common/ScrollReveal'
 import { getPoems } from '@/lib/queries/poems'
 import { getSiteSettings } from '@/lib/queries/settings'
 import { buildMetadata } from '@/lib/seo'
@@ -38,11 +39,11 @@ export default async function PoetryPage() {
       <StructuredData scripts={structuredDataPromise} />
       
       <Section spacing="chapter" className="bg-background">
-        <Container width="narrow">
+        <Container width="reading" className="max-w-3xl">
           
           {/* Header */}
-          <div className="text-center space-y-4 mb-16">
-            <span className="text-[11px] font-medium tracking-[0.2em] uppercase text-accent font-sans">
+          <ScrollReveal className="text-center space-y-4 mb-16">
+            <span className="text-[11px] font-medium tracking-[0.25em] uppercase text-accent font-sans">
               Poetry & Ghazals
             </span>
             <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl text-foreground font-normal tracking-tight">
@@ -51,10 +52,10 @@ export default async function PoetryPage() {
             <p className="text-base sm:text-lg text-foreground-muted leading-relaxed font-sans max-w-lg mx-auto">
               Some verses remained in the valleys where they were written; others crossed borders and oceans.
             </p>
-          </div>
+          </ScrollReveal>
 
           {/* Poetry List Archive */}
-          <div className="space-y-4">
+          <div className="space-y-2">
             {poems.map((poem, index) => (
               <PoemCard key={poem.id || poem.slug} poem={poem} index={index} />
             ))}
@@ -62,7 +63,7 @@ export default async function PoetryPage() {
 
           {poems.length === 0 && (
             <div className="text-center py-16 text-foreground-muted text-sm font-sans">
-              No poems found.
+              No poems preserved in this archive yet.
             </div>
           )}
 

@@ -8,12 +8,12 @@ export function CustomCursor() {
   const [isVisible, setIsVisible] = useState(false)
   const [isDesktop, setIsDesktop] = useState(false)
 
-  // Slower, calmer spring physics (editorial, gentle trailing)
-  const cursorX = useSpring(0, { damping: 42, stiffness: 220, mass: 0.8 })
-  const cursorY = useSpring(0, { damping: 42, stiffness: 220, mass: 0.8 })
+  // Gentle, CPU-friendly spring physics with soft mass
+  const cursorX = useSpring(0, { damping: 48, stiffness: 190, mass: 0.9 })
+  const cursorY = useSpring(0, { damping: 48, stiffness: 190, mass: 0.9 })
 
   useEffect(() => {
-    // Only enable on desktop (>= 1024px screen width and fine pointer)
+    // Only enable on desktop screens (>= 1024px) with precise fine pointer
     const checkDesktop = () => {
       const isFinePointer = window.matchMedia('(pointer: fine)').matches
       const isWideScreen = window.innerWidth >= 1024
@@ -23,11 +23,17 @@ export function CustomCursor() {
     checkDesktop()
     window.addEventListener('resize', checkDesktop, { passive: true })
 
+    let rafId: number | null = null
+
     const handleMouseMove = (e: MouseEvent) => {
       if (window.innerWidth < 1024) return
-      cursorX.set(e.clientX)
-      cursorY.set(e.clientY)
-      if (!isVisible) setIsVisible(true)
+
+      if (rafId) cancelAnimationFrame(rafId)
+      rafId = requestAnimationFrame(() => {
+        cursorX.set(e.clientX)
+        cursorY.set(e.clientY)
+        if (!isVisible) setIsVisible(true)
+      })
     }
 
     const handleMouseLeave = () => setIsVisible(false)
@@ -54,6 +60,7 @@ export function CustomCursor() {
     document.addEventListener('mouseenter', handleMouseEnter)
 
     return () => {
+      if (rafId) cancelAnimationFrame(rafId)
       window.removeEventListener('resize', checkDesktop)
       window.removeEventListener('mousemove', handleMouseMove)
       window.removeEventListener('mouseover', handleMouseOver)
@@ -64,11 +71,12 @@ export function CustomCursor() {
 
   if (!isDesktop || !isVisible) return null
 
+  // 1.4x enhanced soft scale dimensions
   const sizeVariants = {
-    default: { width: 14, height: 14, opacity: 0.6, backgroundColor: '#8B7355' },
-    link: { width: 36, height: 36, opacity: 0.22, backgroundColor: '#8B7355' },
-    image: { width: 52, height: 52, opacity: 0.18, backgroundColor: '#8B7355' },
-    poetry: { width: 32, height: 32, opacity: 0.25, backgroundColor: '#8B7355' },
+    default: { width: 20, height: 20, opacity: 0.5, backgroundColor: '#8B7355' },
+    link: { width: 50, height: 50, opacity: 0.2, backgroundColor: '#8B7355' },
+    image: { width: 72, height: 72, opacity: 0.16, backgroundColor: '#8B7355' },
+    poetry: { width: 44, height: 44, opacity: 0.22, backgroundColor: '#8B7355' },
   }
 
   return (
@@ -80,7 +88,7 @@ export function CustomCursor() {
         translateY: '-50%',
       }}
       animate={sizeVariants[hoverState]}
-      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       className="pointer-events-none fixed left-0 top-0 z-[9999] rounded-full mix-blend-multiply backdrop-blur-[0.5px]"
     />
   )

@@ -1,12 +1,13 @@
 import { Container } from '@/components/ui/Container'
 import { Section } from '@/components/ui/Section'
 import { Eyebrow } from '@/components/typography/Eyebrow'
+import { ScrollReveal } from '@/components/common/ScrollReveal'
 
 export function JourneyIntro() {
   return (
     <Section spacing="chapter" className="bg-background">
       <Container width="narrow">
-        <div className="text-center">
+        <ScrollReveal className="text-center">
           <Eyebrow className="text-accent">The Journey</Eyebrow>
           <h1 className="mt-6 font-display text-4xl leading-display tracking-tight sm:text-5xl lg:text-6xl">
             It started long before the distance.
@@ -15,7 +16,7 @@ export function JourneyIntro() {
             A story shaped by learning, change, and the places in between.
           </p>
           <p className="mt-6 text-sm text-accent">Manahari, Makawanpur, Nepal</p>
-        </div>
+        </ScrollReveal>
       </Container>
     </Section>
   )
