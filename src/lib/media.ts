@@ -13,7 +13,11 @@ export type MediaLike =
 export function getMediaUrl(media: MediaLike): string | undefined {
   if (!media) return undefined
 
-  if (typeof media === 'string' || typeof media === 'number') {
+  if (typeof media === 'string') {
+    return media
+  }
+
+  if (typeof media === 'number') {
     return undefined
   }
 

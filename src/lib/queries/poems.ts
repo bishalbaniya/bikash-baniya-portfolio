@@ -1,0 +1,130 @@
+import { createPublicClient, createClient } from '../supabase/server'
+import type { Poem } from '../types/database'
+import { dummyPoems } from '../dummy-content'
+
+export async function getPoems(): Promise<{ docs: Poem[]; totalDocs: number }> {
+  try {
+    const supabase = createPublicClient()
+    const { data, error } = await supabase
+      .from('poems')
+      .select('*')
+      .order('display_order', { ascending: true })
+
+    if (error || !data || data.length === 0) {
+      const fallbackDocs = dummyPoems.map((p) => ({
+        id: String(p.id),
+        title: p.title,
+        slug: p.slug,
+        language: p.language,
+        poem_type: p.poemType,
+        first_line: p.excerpt,
+        full_poem: 'Temporary poem content used only to test typography, stanza spacing, and reading layout.\n\nAnother temporary line for spacing.\n\nA second stanza used only for visual testing.',
+        cover_image: undefined,
+        audio_url: undefined,
+        written_at: p.writtenAt,
+        written_location: p.writtenLocation,
+        homepage_featured: p.featured,
+        display_order: p.featuredOrder,
+        created_at: p.createdAt,
+        updated_at: p.updatedAt,
+      })) as Poem[]
+      return { docs: fallbackDocs, totalDocs: fallbackDocs.length }
+    }
+
+    return { docs: data as Poem[], totalDocs: data.length }
+  } catch (error) {
+    console.error('[getPoems] Error fetching poems:', error)
+    return { docs: [], totalDocs: 0 }
+  }
+}
+
+export async function getFeaturedPoems(): Promise<{ docs: Poem[]; totalDocs: number }> {
+  try {
+    const supabase = createPublicClient()
+    const { data, error } = await supabase
+      .from('poems')
+      .select('*')
+      .eq('homepage_featured', true)
+      .order('display_order', { ascending: true })
+
+    if (error || !data || data.length === 0) {
+      const all = await getPoems()
+      const featured = all.docs.filter((p) => p.homepage_featured)
+      return { docs: featured.length > 0 ? featured : all.docs.slice(0, 3), totalDocs: featured.length }
+    }
+
+    return { docs: data as Poem[], totalDocs: data.length }
+  } catch (error) {
+    console.error('[getFeaturedPoems] Error:', error)
+    return { docs: [], totalDocs: 0 }
+  }
+}
+
+export async function getPoemBySlug(slug: string): Promise<Poem | null> {
+  try {
+    const supabase = createPublicClient()
+    const { data, error } = await supabase
+      .from('poems')
+      .select('*')
+      .eq('slug', slug)
+      .maybeSingle()
+
+    if (error || !data) {
+      const { docs } = await getPoems()
+      return docs.find((p) => p.slug === slug) || docs[0] || null
+    }
+
+    return data as Poem
+  } catch (error) {
+    console.error('[getPoemBySlug] Error:', error)
+    return null
+  }
+}
+
+export async function createPoem(poem: Partial<Poem>): Promise<{ success: boolean; data?: Poem; error?: string }> {
+  try {
+    const supabase = await createClient()
+    const { data, error } = await supabase
+      .from('poems')
+      .insert([poem])
+      .select()
+      .single()
+
+    if (error) return { success: false, error: error.message }
+    return { success: true, data: data as Poem }
+  } catch (err: unknown) {
+    return { success: false, error: err instanceof Error ? err.message : 'Error creating poem' }
+  }
+}
+
+export async function updatePoem(id: string, poem: Partial<Poem>): Promise<{ success: boolean; data?: Poem; error?: string }> {
+  try {
+    const supabase = await createClient()
+    const { data, error } = await supabase
+      .from('poems')
+      .update(poem)
+      .eq('id', id)
+      .select()
+      .single()
+
+    if (error) return { success: false, error: error.message }
+    return { success: true, data: data as Poem }
+  } catch (err: unknown) {
+    return { success: false, error: err instanceof Error ? err.message : 'Error updating poem' }
+  }
+}
+
+export async function deletePoem(id: string): Promise<{ success: boolean; error?: string }> {
+  try {
+    const supabase = await createClient()
+    const { error } = await supabase
+      .from('poems')
+      .delete()
+      .eq('id', id)
+
+    if (error) return { success: false, error: error.message }
+    return { success: true }
+  } catch (err: unknown) {
+    return { success: false, error: err instanceof Error ? err.message : 'Error deleting poem' }
+  }
+}

@@ -30,7 +30,7 @@ export function HomeHero({
             lg:py-20
           "
         >
-          <div className={image ? 'lg:col-span-7' : 'lg:col-span-9'}>
+          <div className={image ? 'lg:col-span-8' : 'lg:col-span-9'}>
             {eyebrow && (
               <p className="font-body text-eyebrow font-semibold uppercase tracking-wider text-accent">
                 {eyebrow}
@@ -57,18 +57,18 @@ export function HomeHero({
           </div>
 
           {image && (
-            <div className="lg:col-span-4 lg:col-start-9">
-              <div className="relative mx-auto aspect-[4/5] w-full max-w-[440px] overflow-hidden rounded-[2px] border border-border bg-background-elevated">
-                <Image
-                  src={image.src}
-                  alt={image.alt}
-                  fill
-                  width={800}
-                  height={1000}
-                  priority
-                  className="object-cover"
-                  sizes="(max-width: 1024px) 100vw, 30vw"
-                />
+            <div className="lg:col-span-4 flex justify-center lg:justify-end">
+              <div className="relative mx-auto lg:mr-0 aspect-[4/5] w-full max-w-[280px] sm:max-w-[320px] overflow-hidden rounded-[2px] border border-border bg-background-elevated p-1 shadow-sm transition-transform duration-500 hover:scale-[1.01]">
+                <div className="relative h-full w-full overflow-hidden rounded-[1px]">
+                  <Image
+                    src={image.src}
+                    alt={image.alt}
+                    fill
+                    priority
+                    className="object-cover"
+                    sizes="(max-width: 1024px) 80vw, 320px"
+                  />
+                </div>
               </div>
             </div>
           )}

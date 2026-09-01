@@ -1,5 +1,3 @@
-import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
-
 export type HomeImage = {
   src: string
   alt: string
@@ -16,7 +14,7 @@ export type HomeOriginModel = {
   eyebrow: string
   title: string
   introduction?: string
-  story?: SerializedEditorState | string | null
+  story?: string | unknown | null
   image?: HomeImage
   href: string
 }
@@ -38,7 +36,7 @@ export type HomePoemModel = {
   slug: string
   language?: string
   excerpt?: string
-  body?: SerializedEditorState | string | null
+  body?: string | unknown | null
 }
 
 export type HomeFragmentModel = {
@@ -54,7 +52,7 @@ export type HomePresentModel = {
   eyebrow: string
   title: string
   introduction?: string
-  story?: SerializedEditorState | string | null
+  story?: string | unknown | null
   image?: HomeImage
   journeyHref: string
   aboutHref: string

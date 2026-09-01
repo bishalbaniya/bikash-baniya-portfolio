@@ -219,7 +219,7 @@ export default async function Home() {
         title: entry.title,
         location: entry.location || undefined,
         period: entry.yearLabel || undefined,
-        summary: entry.summary,
+        summary: entry.summary || undefined,
         href: entry.slug ? `/journey#${entry.slug}` : '/journey',
         image: milestoneImage,
       }
