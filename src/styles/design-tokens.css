@@ -1,47 +1,52 @@
 :root {
   /* ----------------------------------------------------
      Surface Atmosphere 1: Warm Ivory (Homepage / General)
+     Feeling: Opening page of a personal book
   ---------------------------------------------------- */
   --bg-home: #FAF8F5;
   --bg-home-elevated: #FFFFFF;
   --bg-home-subtle: #F3EFE8;
-  --text-home: #22201E;
-  --text-home-muted: #6E6862;
+  --text-home: #1E1D1B;
+  --text-home-muted: #6B655E;
   --text-home-faint: #A49D94;
 
   /* ----------------------------------------------------
      Surface Atmosphere 2: Manuscript Parchment (Poetry Room)
+     Feeling: Quiet manuscript reading room, deeper ink & parchment
   ---------------------------------------------------- */
-  --bg-poetry: #F6F1EA;
-  --bg-poetry-elevated: #FDFBF7;
-  --bg-poetry-card: #FFFFFF;
-  --text-poetry: #1C1917;
-  --text-poetry-muted: #665E55;
-  --accent-poetry: #825E38;
-  --border-poetry: rgba(130, 94, 56, 0.15);
+  --bg-poetry: #F5EFE6;
+  --bg-poetry-elevated: #FAF6EE;
+  --bg-poetry-card: #FAF6EE;
+  --text-poetry: #141210;
+  --text-poetry-muted: #61594F;
+  --accent-poetry: #8A5D3B;
+  --border-poetry: rgba(138, 93, 59, 0.14);
 
   /* ----------------------------------------------------
      Surface Atmosphere 3: Photograph Darkroom (Memories / Gallery Archive)
+     Feeling: Photography darkroom archive, high contrast & film emphasis
   ---------------------------------------------------- */
-  --bg-gallery: #181716;
-  --bg-gallery-elevated: #22201E;
-  --bg-gallery-card: #2B2825;
-  --text-gallery: #F5F2ED;
-  --text-gallery-muted: #A8A29A;
-  --text-gallery-faint: #706B63;
-  --accent-gallery: #D4A373;
-  --border-gallery: rgba(255, 255, 255, 0.1);
+  --bg-gallery: #141312;
+  --bg-gallery-elevated: #1F1D1B;
+  --bg-gallery-card: #282522;
+  --text-gallery: #FAF7F2;
+  --text-gallery-muted: #A39E96;
+  --text-gallery-faint: #6E6861;
+  --accent-gallery: #C4976A;
+  --border-gallery: rgba(255, 255, 255, 0.08);
 
   /* ----------------------------------------------------
      Surface Atmosphere 4: Cartographic Journey Path (Journey Timeline)
+     Feeling: Clean neutral stone / map canvas with connected waypoints
   ---------------------------------------------------- */
-  --bg-journey: #F8F7F4;
+  --bg-journey: #F4F4F1;
   --bg-journey-elevated: #FFFFFF;
-  --text-journey: #232220;
-  --text-journey-muted: #686560;
-  --accent-journey: #8B7355;
-  --timeline-line: rgba(139, 115, 85, 0.28);
-  --timeline-dot: #8B7355;
+  --text-journey: #1C1D1F;
+  --text-journey-muted: #63666A;
+  --accent-journey: #7A6855;
+  --border-journey: rgba(0, 0, 0, 0.06);
+  --timeline-line: rgba(122, 104, 85, 0.28);
+  --timeline-dot: #7A6855;
 
   /* ----------------------------------------------------
      Shared Accent, Ink & Dividers
@@ -51,15 +56,15 @@
   --accent-warm: #A66E46;
   --accent-forest: #445448;
 
-  --border-soft: rgba(0, 0, 0, 0.08);
-  --border-subtle: rgba(0, 0, 0, 0.04);
-  --border-strong: rgba(0, 0, 0, 0.16);
+  --border-soft: rgba(0, 0, 0, 0.06);
+  --border-subtle: rgba(0, 0, 0, 0.03);
+  --border-strong: rgba(0, 0, 0, 0.12);
 
   --selection-bg: #EAE1D2;
-  --selection-text: #222222;
+  --selection-text: #1E1D1B;
 
   /* Layout and Reading Dimensions */
-  --site-max-width: 1200px;
-  --content-max-width: 1040px;
-  --reading-width: 58ch;
+  --site-max-width: 1280px;
+  --content-max-width: 1140px;
+  --reading-width: 60ch;
 }

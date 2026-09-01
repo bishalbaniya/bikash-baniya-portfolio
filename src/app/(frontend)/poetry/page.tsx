@@ -13,7 +13,7 @@ export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings()
-  const description = settings?.siteDescription || 'Manuscript verses and ghazals written across different chapters of my journey.'
+  const description = settings?.siteDescription || 'Poems and ghazals written across different chapters of my journey.'
 
   return buildMetadata({
     title: 'Poetry | Bikash Baniya',
@@ -38,24 +38,24 @@ export default async function PoetryPage() {
     <div className="bg-poetry-bg text-poetry-text min-h-screen">
       <StructuredData scripts={structuredDataPromise} />
       
-      <Section spacing="chapter">
-        <Container width="reading" className="max-w-3xl">
+      <Section spacing="chapter" className="pt-8 sm:pt-12 md:pt-16 pb-16 md:pb-24">
+        <Container width="wide" className="max-w-5xl">
           
-          {/* Manuscript Header */}
-          <ScrollReveal className="text-center space-y-4 mb-16 border-b border-poetry-border pb-10">
+          {/* Natural Literary Header */}
+          <ScrollReveal className="space-y-3 mb-12 md:mb-16 border-b border-poetry-border pb-8">
             <span className="text-[11px] font-sans font-medium tracking-[0.25em] uppercase text-poetry-accent">
-              Manuscript Archive · कविता र गजल
+              Poetry & Ghazals
             </span>
             <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl text-poetry-text font-normal tracking-tight">
               Words written along the way.
             </h1>
-            <p className="text-base sm:text-lg text-poetry-muted leading-relaxed font-sans max-w-lg mx-auto">
-              Some verses remained in the valleys where they were written; others crossed borders and oceans.
+            <p className="text-base sm:text-lg text-poetry-muted leading-relaxed font-sans max-w-xl">
+              Observations, quiet reflections, and verses kept through different moments.
             </p>
           </ScrollReveal>
 
-          {/* Poetry Manuscript List */}
-          <div className="space-y-4">
+          {/* Wide Asymmetric Poetry Archive List */}
+          <div className="space-y-3">
             {poems.map((poem, index) => (
               <PoemCard key={poem.id || poem.slug} poem={poem} index={index} />
             ))}
@@ -63,7 +63,7 @@ export default async function PoetryPage() {
 
           {poems.length === 0 && (
             <div className="text-center py-16 text-poetry-muted text-sm font-sans">
-              No manuscript verses preserved in this archive yet.
+              No poems preserved in this collection yet.
             </div>
           )}
 

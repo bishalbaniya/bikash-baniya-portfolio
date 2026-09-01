@@ -18,14 +18,14 @@ export function PoetryFragment({ poem }: PoetryFragmentProps) {
     : poem.first_line ? [poem.first_line] : ['I carried yesterday', 'into every tomorrow.']
 
   return (
-    <section className="py-24 sm:py-32 md:py-40 border-t border-poetry-border bg-poetry-bg text-poetry-text">
-      <div className="mx-auto max-w-3xl px-6 md:px-8 text-center space-y-10">
+    <section className="py-14 sm:py-18 md:py-24 border-t border-poetry-border bg-poetry-bg text-poetry-text">
+      <div className="mx-auto max-w-3xl px-6 md:px-8 text-center space-y-8">
         
-        {/* Manuscript Opening Header */}
+        {/* Section Header */}
         <ScrollReveal className="flex items-center justify-center gap-3">
           <span className="inline-flex items-center gap-1.5 text-[11px] font-sans font-medium tracking-[0.25em] uppercase text-poetry-accent">
             <Feather className="h-3.5 w-3.5" />
-            <span>Manuscript Excerpt</span>
+            <span>Featured Verse</span>
           </span>
           <LanguageBadge language={poem.language} />
         </ScrollReveal>
@@ -33,9 +33,9 @@ export function PoetryFragment({ poem }: PoetryFragmentProps) {
         {/* Opened Parchment Page Card */}
         <ScrollReveal
           delay={80}
-          className="mx-auto max-w-xl rounded-2xl border border-poetry-border bg-poetry-elevated p-8 sm:p-12 shadow-soft space-y-6"
+          className="mx-auto max-w-xl rounded-2xl border border-poetry-border bg-poetry-elevated p-6 sm:p-10 shadow-soft space-y-5"
         >
-          <div data-cursor="poetry" className="space-y-6">
+          <div data-cursor="poetry" className="space-y-4">
             <h2
               className={`text-2xl sm:text-3xl text-poetry-text font-normal tracking-tight ${
                 isNepali ? 'font-devanagari font-medium' : 'font-display'
@@ -45,7 +45,7 @@ export function PoetryFragment({ poem }: PoetryFragmentProps) {
             </h2>
 
             <div
-              className={`space-y-3 ${
+              className={`space-y-2.5 ${
                 isNepali ? 'poem-reading-stanza ne' : 'poem-reading-stanza'
               }`}
             >
@@ -57,20 +57,21 @@ export function PoetryFragment({ poem }: PoetryFragmentProps) {
             </div>
 
             {poem.written_location && (
-              <p className="pt-4 text-xs italic text-poetry-muted font-sans border-t border-poetry-border/60">
-                — Preserved from {poem.written_location}
+              <p className="pt-3 text-xs italic text-poetry-muted font-sans border-t border-poetry-border/60">
+                — {poem.written_location}
               </p>
             )}
           </div>
         </ScrollReveal>
 
         {/* Action Link */}
-        <ScrollReveal delay={140} className="pt-2">
+        <ScrollReveal delay={120} className="pt-1">
           <Link
             href={poem.slug ? `/poetry/${poem.slug}` : '/poetry'}
+            prefetch={true}
             className="inline-flex items-center gap-2 text-xs uppercase tracking-wider text-poetry-accent hover:text-poetry-text font-medium transition-colors font-sans border-b border-poetry-border pb-0.5 hover:border-poetry-text"
           >
-            <span>Enter poetry reading room</span>
+            <span>Enter poetry collection</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </ScrollReveal>

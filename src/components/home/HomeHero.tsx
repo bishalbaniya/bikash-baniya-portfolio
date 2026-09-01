@@ -11,42 +11,35 @@ export interface HomeHeroProps {
 
 export function HomeHero({
   fullName = 'Bikash Baniya',
-  location,
   profileImage = '/images/profile-portrait.webp',
 }: HomeHeroProps) {
   return (
-    <section className="relative pt-6 pb-20 sm:pt-12 sm:pb-28 md:pt-16 md:pb-36 overflow-hidden bg-home-bg">
-      <div className="mx-auto max-w-6xl px-6 sm:px-8 md:px-12">
+    <section className="relative pt-6 pb-14 sm:pt-10 sm:pb-20 md:pt-14 md:pb-24 overflow-hidden bg-home-bg">
+      <div className="mx-auto max-w-5xl px-6 sm:px-8 md:px-12">
         
-        {/* Editorial Composition: Desktop (Statement Left, Portrait Right) | Mobile (Portrait First, Statement Second) */}
-        <div className="flex flex-col-reverse md:flex-row md:items-start md:justify-between gap-12 sm:gap-14 md:gap-16 lg:gap-24">
+        {/* Balanced Editorial Composition: Desktop (Prose Left, Portrait Right) | Mobile (Portrait First, Prose Second) */}
+        <div className="flex flex-col-reverse md:flex-row md:items-start md:justify-between gap-10 sm:gap-12 md:gap-14 lg:gap-18">
           
           {/* Staged Editorial Opening Prose */}
-          <div className="md:max-w-xl lg:max-w-2xl space-y-8 md:pt-2">
+          <div className="md:max-w-lg lg:max-w-xl space-y-6 md:pt-1">
             
-            {/* Stage 1: Bold Declaration */}
             <ScrollReveal>
-              <span className="inline-block text-[11px] font-sans font-medium tracking-[0.25em] uppercase text-accent mb-4">
-                Prologue {location ? `· ${location}` : ''}
-              </span>
-              <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-[3.6rem] font-normal leading-[1.14] tracking-[-0.018em] text-foreground">
+              <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-[3.2rem] font-normal leading-[1.18] tracking-[-0.015em] text-foreground">
                 Some journeys are measured in kilometres.
               </h1>
             </ScrollReveal>
 
-            {/* Stage 2: Reflective Poetic Clause */}
-            <ScrollReveal delay={100} className="md:pl-4">
-              <p className="font-display text-2xl sm:text-3xl md:text-4xl text-foreground-muted font-light italic leading-[1.28]">
+            <ScrollReveal delay={90} className="md:pl-3">
+              <p className="font-display text-2xl sm:text-3xl md:text-3xl text-foreground-muted font-light italic leading-[1.3]">
                 Others unfold through classrooms,
-                <br className="hidden sm:inline" />
+                <br />
                 pages, people and years.
               </p>
             </ScrollReveal>
 
-            {/* Stage 3: Grounded Milestone Punchline */}
-            <ScrollReveal delay={200} className="pt-2 md:pl-4">
-              <div className="inline-block border-l-2 border-accent pl-5 py-1">
-                <p className="font-display text-2xl sm:text-3xl md:text-[2.1rem] text-foreground font-medium tracking-tight">
+            <ScrollReveal delay={180} className="pt-2 md:pl-3">
+              <div className="inline-block border-l-2 border-accent pl-4 py-0.5">
+                <p className="font-display text-2xl sm:text-3xl text-foreground font-medium tracking-tight">
                   Mine began in Manahari.
                 </p>
               </div>
@@ -54,15 +47,14 @@ export function HomeHero({
 
           </div>
 
-          {/* Portrait Photograph Frame */}
-          <ScrollReveal delay={120} className="flex justify-center md:justify-end shrink-0">
+          {/* Memory Portrait Frame */}
+          <ScrollReveal delay={100} className="flex justify-center md:justify-end shrink-0">
             <div className="transform md:rotate-[-0.5deg] hover:rotate-0 transition-transform duration-500">
               <PortraitImage
                 src={profileImage}
                 alt={fullName || 'Bikash Baniya'}
                 caption={fullName || 'Bikash Baniya'}
-                location={location}
-                maxWidth="w-64 sm:w-72 md:w-80"
+                maxWidth="w-60 sm:w-68 md:w-72"
                 priority
               />
             </div>

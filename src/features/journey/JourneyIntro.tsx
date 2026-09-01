@@ -5,17 +5,16 @@ import { ScrollReveal } from '@/components/common/ScrollReveal'
 
 export function JourneyIntro() {
   return (
-    <Section spacing="chapter" className="bg-background">
+    <Section spacing="chapter" className="bg-journey-bg text-journey-text border-b border-border-subtle">
       <Container width="narrow">
-        <ScrollReveal className="text-center">
-          <Eyebrow className="text-accent">The Journey</Eyebrow>
-          <h1 className="mt-6 font-display text-4xl leading-display tracking-tight sm:text-5xl lg:text-6xl">
-            It started long before the distance.
+        <ScrollReveal className="text-center space-y-4">
+          <Eyebrow className="text-journey-accent">Life Chapters</Eyebrow>
+          <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl text-journey-text font-normal tracking-tight">
+            Chapters of learning, growth, and memory.
           </h1>
-          <p className="mt-8 text-base leading-body text-foreground-muted sm:text-lg">
-            A story shaped by learning, change, and the places in between.
+          <p className="text-base sm:text-lg text-journey-muted leading-relaxed font-sans max-w-lg mx-auto">
+            From formative school years and early milestones to the pages still unfolding.
           </p>
-          <p className="mt-6 text-sm text-accent">Manahari, Makawanpur, Nepal</p>
         </ScrollReveal>
       </Container>
     </Section>
