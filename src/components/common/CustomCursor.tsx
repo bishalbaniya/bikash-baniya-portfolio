@@ -71,12 +71,12 @@ export function CustomCursor() {
 
   if (!isDesktop || !isVisible) return null
 
-  // 1.4x enhanced soft scale dimensions
+  // Refined soft scale dimensions (image cursor sized naturally near link cursor)
   const sizeVariants = {
-    default: { width: 20, height: 20, opacity: 0.5, backgroundColor: '#8B7355' },
-    link: { width: 50, height: 50, opacity: 0.2, backgroundColor: '#8B7355' },
-    image: { width: 72, height: 72, opacity: 0.16, backgroundColor: '#8B7355' },
-    poetry: { width: 44, height: 44, opacity: 0.22, backgroundColor: '#8B7355' },
+    default: { width: 18, height: 18, opacity: 0.5, backgroundColor: '#8B7355' },
+    link: { width: 44, height: 44, opacity: 0.2, backgroundColor: '#8B7355' },
+    image: { width: 48, height: 48, opacity: 0.18, backgroundColor: '#8B7355' },
+    poetry: { width: 40, height: 40, opacity: 0.22, backgroundColor: '#8B7355' },
   }
 
   return (

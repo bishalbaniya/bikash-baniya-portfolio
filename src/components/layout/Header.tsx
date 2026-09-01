@@ -41,9 +41,9 @@ export function Header({ siteName = 'Bikash Baniya' }: HeaderProps) {
 
   return (
     <header
-      className={`sticky top-0 z-40 transition-all duration-200 ${
+      className={`sticky top-0 z-40 transition-all duration-300 ${
         scrolled
-          ? 'border-b border-border/70 bg-background/95 backdrop-blur-md py-3 shadow-[0_1px_3px_rgba(0,0,0,0.02)]'
+          ? 'border-b border-border/60 bg-background/70 backdrop-blur-[18px] saturate-[180%] py-3 shadow-[0_4px_24px_rgba(0,0,0,0.03)]'
           : 'border-b border-transparent bg-transparent py-4 md:py-5'
       }`}
     >

@@ -4,7 +4,7 @@ import { ScrollReveal } from '@/components/common/ScrollReveal'
 
 export function JourneyIntro() {
   return (
-    <Section spacing="chapter" className="bg-journey-bg text-journey-text pt-8 sm:pt-12 pb-2">
+    <Section spacing="none" className="bg-journey-bg text-journey-text pt-4 sm:pt-6 pb-0">
       <Container width="wide" className="max-w-5xl">
         <ScrollReveal className="space-y-1">
           <h1 className="font-display text-2xl sm:text-3xl md:text-4xl text-journey-text font-normal tracking-tight italic">

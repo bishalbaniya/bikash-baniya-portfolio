@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import { Section } from '@/components/ui/Section'
 import { Container } from '@/components/ui/Container'
 import { ScrollReveal } from '@/components/common/ScrollReveal'
-import { Eyebrow } from '@/components/typography/Eyebrow'
 import Link from 'next/link'
 import { getNotebookEntries, getSiteSettings } from '@/lib/cms-queries'
 import { buildMetadata } from '@/lib/seo'
@@ -48,26 +47,28 @@ export default async function NotebookPage() {
   return (
     <>
       <StructuredData scripts={structuredDataPromise} />
-      <Section spacing="chapter" className="bg-background">
+      <Section spacing="large" className="bg-background pt-4 sm:pt-6 pb-12 md:pb-16">
         <Container width="narrow">
-          <ScrollReveal>
-            <Eyebrow>Notebook</Eyebrow>
-            <h1 className="mt-4 font-display text-display-section font-medium">
+          <ScrollReveal className="space-y-2 mb-6 sm:mb-8">
+            <span className="text-[11px] font-medium tracking-[0.25em] uppercase text-accent font-sans">
+              Notebook
+            </span>
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-foreground">
               Small observations
             </h1>
-            <p className="mt-6 text-lead text-foreground-muted">
+            <p className="text-sm sm:text-base text-foreground-muted leading-relaxed font-sans max-w-lg">
               Brief thoughts, memories, and things noticed along the way.
             </p>
           </ScrollReveal>
 
           {docs.length === 0 ? (
             <ScrollReveal delay={80}>
-              <p className="mt-12 text-body-copy text-foreground-muted">
+              <p className="mt-8 text-sm text-foreground-muted font-sans">
                 No entries yet.
               </p>
             </ScrollReveal>
           ) : (
-            <div className="mt-12 space-y-10">
+            <div className="space-y-6 sm:space-y-8">
               {docs.map((entry, index) => (
                 <ScrollReveal key={entry.id} delay={index * 60}>
                   <article>

@@ -15,7 +15,7 @@ export function GalleryGrid({ items }: GalleryGridProps) {
   }
 
   return (
-    <section className="py-12 md:py-16">
+    <section className="pt-4 pb-12 sm:pt-6 sm:pb-16">
       <div className="mx-auto max-w-6xl px-6 sm:px-8 md:px-12">
         <MasonryGallery items={items} />
       </div>

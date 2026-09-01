@@ -4,7 +4,7 @@ type SectionProps = {
   children: ReactNode
   className?: string
   as?: 'section' | 'div'
-  spacing?: 'compact' | 'default' | 'large' | 'chapter'
+  spacing?: 'none' | 'compact' | 'default' | 'large' | 'chapter'
   dataCursorTheme?: 'dark'
 }
 
@@ -16,6 +16,7 @@ export function Section({
   dataCursorTheme,
 }: SectionProps) {
   const spacings = {
+    none: '',
     compact: 'py-12 md:py-16',
     default: 'py-16 md:py-20 lg:py-24',
     large: 'py-20 md:py-24 lg:py-28',

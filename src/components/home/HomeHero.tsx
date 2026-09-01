@@ -14,31 +14,31 @@ export function HomeHero({
   profileImage = '/images/profile-portrait.webp',
 }: HomeHeroProps) {
   return (
-    <section className="relative pt-6 pb-6 sm:pt-10 sm:pb-10 md:pt-12 md:pb-12 overflow-hidden bg-home-bg">
+    <section className="relative pt-6 pb-6 sm:pt-8 sm:pb-8 md:pt-10 md:pb-10 overflow-hidden bg-home-bg">
       <div className="mx-auto max-w-5xl px-6 sm:px-8 md:px-12">
         
-        {/* Editorial Frontispiece Composition */}
-        <div className="flex flex-col-reverse md:flex-row md:items-center md:justify-between gap-10 sm:gap-12 md:gap-14">
+        {/* Editorial Frontispiece Composition (Text First, Portrait Below on Mobile) */}
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-8 sm:gap-10 md:gap-14">
           
           {/* Book Opening Prose with Emotional Pauses */}
-          <div className="md:max-w-lg lg:max-w-xl space-y-6 sm:space-y-8">
+          <div className="md:max-w-lg lg:max-w-xl space-y-4 sm:space-y-5">
             
             <ScrollReveal>
-              <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-[3.35rem] font-normal leading-[1.15] tracking-[-0.02em] text-foreground">
+              <h1 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-[3.15rem] font-normal leading-[1.2] tracking-[-0.015em] text-foreground">
                 Some journeys are measured in kilometres.
               </h1>
             </ScrollReveal>
 
-            <ScrollReveal delay={80}>
-              <p className="font-display text-2xl sm:text-3xl md:text-[2rem] text-foreground-muted font-light italic leading-[1.35] tracking-[-0.01em]">
+            <ScrollReveal delay={60}>
+              <p className="font-display text-xl sm:text-2xl md:text-[1.85rem] text-foreground-muted font-light italic leading-[1.3] tracking-[-0.01em]">
                 Others unfold through classrooms,
                 <br />
                 pages, people and years.
               </p>
             </ScrollReveal>
 
-            <ScrollReveal delay={160} className="pt-1">
-              <p className="font-display text-2xl sm:text-3xl md:text-[2.15rem] text-foreground font-medium tracking-tight">
+            <ScrollReveal delay={120} className="pt-0.5">
+              <p className="font-display text-xl sm:text-2xl md:text-[2rem] text-foreground font-medium leading-[1.25] tracking-tight">
                 Mine began in Manahari.
               </p>
             </ScrollReveal>
@@ -46,16 +46,14 @@ export function HomeHero({
           </div>
 
           {/* Memory Portrait Frame */}
-          <ScrollReveal delay={100} className="flex justify-center md:justify-end shrink-0">
-            <div className="transform md:rotate-[-0.5deg] hover:rotate-0 transition-transform duration-500">
-              <PortraitImage
-                src={profileImage}
-                alt={fullName || 'Bikash Baniya'}
-                caption={fullName || 'Bikash Baniya'}
-                maxWidth="w-60 sm:w-68 md:w-72"
-                priority
-              />
-            </div>
+          <ScrollReveal delay={100} className="flex justify-center md:justify-end shrink-0 pt-2 md:pt-0">
+            <PortraitImage
+              src={profileImage}
+              alt={fullName || 'Bikash Baniya'}
+              caption={fullName || 'Bikash Baniya'}
+              maxWidth="w-56 sm:w-64 md:w-68"
+              priority
+            />
           </ScrollReveal>
 
         </div>
