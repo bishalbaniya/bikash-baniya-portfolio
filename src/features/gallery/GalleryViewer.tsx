@@ -1,10 +1,9 @@
 'use client'
 
-import React from 'react'
+import React, { useEffect } from 'react'
 import type { GalleryItem } from './GalleryItem'
-import { GalleryMetadata } from './GalleryMetadata'
 import { SmartImage } from '@/components/media/SmartImage'
-import { X, ChevronLeft, ChevronRight } from 'lucide-react'
+import { X, ChevronLeft, ChevronRight, MapPin, Calendar } from 'lucide-react'
 
 type GalleryViewerProps = {
   items: GalleryItem[]
@@ -17,67 +16,132 @@ type GalleryViewerProps = {
 export function GalleryViewer({ items, currentIndex, onClose, onPrevious, onNext }: GalleryViewerProps) {
   const item = items[currentIndex]
 
+  // Handle browser back button properly
+  useEffect(() => {
+    window.history.pushState({ modal: 'gallery-viewer' }, '')
+
+    const handlePopState = () => {
+      onClose()
+    }
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+      if (e.key === 'ArrowLeft' && currentIndex > 0) onPrevious()
+      if (e.key === 'ArrowRight' && currentIndex < items.length - 1) onNext()
+    }
+
+    window.addEventListener('popstate', handlePopState)
+    window.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      window.removeEventListener('popstate', handlePopState)
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [currentIndex, items.length, onClose, onNext, onPrevious])
+
   if (!item) return null
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4 viewer-enter sm:p-8 backdrop-blur-md"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-background/90 backdrop-blur-xl p-4 sm:p-8 animate-fade-in"
       role="dialog"
       aria-modal="true"
-      aria-label="Gallery image viewer"
+      aria-label="Archive memory viewer"
+      onClick={onClose}
     >
+      {/* Top-Right Floating Glass Close Button */}
       <button
         type="button"
-        onClick={onClose}
-        className="absolute right-4 top-4 z-10 p-2.5 rounded-full bg-white/10 text-stone-200 hover:text-white hover:bg-white/20 transition-all cursor-pointer"
+        onClick={(e) => {
+          e.stopPropagation()
+          onClose()
+        }}
+        className="fixed right-6 top-6 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-border/80 bg-background/80 text-foreground hover:text-accent hover:border-accent shadow-medium backdrop-blur-md transition-all cursor-pointer"
         aria-label="Close viewer"
       >
         <X className="h-5 w-5" />
       </button>
 
+      {/* Previous Photo Button */}
       {currentIndex > 0 && (
         <button
           type="button"
-          onClick={onPrevious}
-          className="absolute left-4 top-1/2 -translate-y-1/2 z-10 p-3 rounded-full bg-white/10 text-stone-200 hover:text-white hover:bg-white/20 transition-all cursor-pointer"
-          aria-label="Previous image"
+          onClick={(e) => {
+            e.stopPropagation()
+            onPrevious()
+          }}
+          className="fixed left-4 sm:left-8 top-1/2 -translate-y-1/2 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-border/80 bg-background/80 text-foreground hover:text-accent hover:border-accent shadow-medium backdrop-blur-md transition-all cursor-pointer"
+          aria-label="Previous photograph"
         >
-          <ChevronLeft className="h-6 w-6" />
+          <ChevronLeft className="h-5 w-5" />
         </button>
       )}
 
+      {/* Next Photo Button */}
       {currentIndex < items.length - 1 && (
         <button
           type="button"
-          onClick={onNext}
-          className="absolute right-4 top-1/2 -translate-y-1/2 z-10 p-3 rounded-full bg-white/10 text-stone-200 hover:text-white hover:bg-white/20 transition-all cursor-pointer"
-          aria-label="Next image"
+          onClick={(e) => {
+            e.stopPropagation()
+            onNext()
+          }}
+          className="fixed right-4 sm:right-8 top-1/2 -translate-y-1/2 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-border/80 bg-background/80 text-foreground hover:text-accent hover:border-accent shadow-medium backdrop-blur-md transition-all cursor-pointer"
+          aria-label="Next photograph"
         >
-          <ChevronRight className="h-6 w-6" />
+          <ChevronRight className="h-5 w-5" />
         </button>
       )}
 
-      <div className="flex max-h-[90vh] max-w-5xl flex-col items-center gap-6">
-        <div className="relative h-[65vh] w-[min(88vw,1000px)] flex items-center justify-center">
+      {/* Centered Archival Photograph Card */}
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative max-h-[92vh] max-w-4xl w-full flex flex-col items-center gap-4 memory-frame bg-[#FCFBF8] p-4 sm:p-6 rounded-md shadow-2xl border border-[#C9C3B9]"
+      >
+        <div className="relative h-[55vh] sm:h-[65vh] w-full flex items-center justify-center overflow-hidden rounded-[2px] bg-transparent">
           {item.src ? (
             <SmartImage
               src={item.src}
-              alt={item.alt || item.title || item.category}
+              alt={item.alt || item.title || 'Archival photograph'}
               fill
               priority
               className="object-contain"
-              sizes="90vw"
+              sizes="(max-width: 1024px) 90vw, 800px"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center rounded-sm border border-stone-700 bg-stone-900">
-              <span className="text-sm text-stone-400">
-                {item.title || item.category}
-              </span>
+            <div className="flex h-full w-full items-center justify-center rounded border border-border bg-background-elevated">
+              <span className="text-sm text-foreground-muted">{item.title || 'Memory'}</span>
             </div>
           )}
         </div>
-        <div className="text-center text-stone-200 font-sans max-w-lg">
-          <GalleryMetadata item={item} />
+
+        {/* Archival Metadata Section */}
+        <div className="w-full text-center space-y-1.5 pt-2 border-t border-border/40 font-sans">
+          {item.title && (
+            <h3 className="font-display text-xl sm:text-2xl text-foreground font-normal">
+              {item.title}
+            </h3>
+          )}
+
+          <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-foreground-muted">
+            {item.location && (
+              <span className="flex items-center gap-1">
+                <MapPin className="h-3 w-3 text-accent" />
+                <span>{item.location}</span>
+              </span>
+            )}
+            {item.capturedAt && (
+              <span className="flex items-center gap-1 text-foreground-faint">
+                <Calendar className="h-3 w-3 text-accent" />
+                <span>{item.capturedAt}</span>
+              </span>
+            )}
+          </div>
+
+          {item.caption && (
+            <p className="text-xs sm:text-sm text-foreground-muted italic max-w-md mx-auto pt-1">
+              &ldquo;{item.caption}&rdquo;
+            </p>
+          )}
         </div>
       </div>
     </div>

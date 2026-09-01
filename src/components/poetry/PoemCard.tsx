@@ -127,11 +127,77 @@ export function PoemCard({ poem, index = 0 }: PoemCardProps) {
   return (
     <ScrollReveal
       delay={index * 50}
-      className="py-8 sm:py-10 transition-all rounded-2xl p-6 sm:p-8 bg-poetry-elevated/70 border border-poetry-border/30 hover:border-poetry-border/70 hover:bg-poetry-elevated"
+      className="py-8 sm:py-10 transition-all rounded-2xl p-6 sm:p-8 md:p-10 bg-poetry-elevated/70 border border-poetry-border/30 hover:border-poetry-border/70 hover:bg-poetry-elevated"
     >
       <article className="relative">
-        {/* Alternating Layout: Poem 1 Left-to-Right, Poem 2 Right-to-Left */}
-        <div className="flex flex-col sm:flex-row items-start justify-between gap-8 md:gap-12">
+        {/* Mobile View: Vertical Editorial Flow (Title -> Meta/Language -> Excerpt -> Listen) */}
+        <div className="flex flex-col sm:hidden space-y-4">
+          <div className="flex items-center justify-between">
+            <span className="font-display text-xl tracking-widest text-poetry-accent font-semibold">
+              {formattedNumber}
+            </span>
+            <LanguageBadge language={poem.language} />
+          </div>
+
+          <Link href={`/poetry/${poem.slug}`} prefetch={true} className="space-y-2 block">
+            <h2
+              className={`text-2xl text-poetry-text font-normal tracking-tight ${
+                isNepali ? 'font-devanagari font-medium' : 'font-display italic'
+              }`}
+            >
+              {poem.title}
+            </h2>
+
+            {poem.first_line && (
+              <p
+                className={`text-sm text-poetry-muted leading-relaxed italic ${
+                  isNepali ? 'font-devanagari' : 'font-display'
+                }`}
+              >
+                &ldquo;{poem.first_line}&rdquo;
+              </p>
+            )}
+          </Link>
+
+          {/* Action Button & Location */}
+          <div className="pt-2 flex items-center justify-between gap-3">
+            {poem.audio_url ? (
+              <button
+                type="button"
+                onClick={() => setShowPlayer(!showPlayer)}
+                className="inline-flex items-center gap-2 rounded-full border border-poetry-accent/40 bg-poetry-bg px-4 py-1.5 text-xs font-sans font-medium uppercase tracking-wider text-poetry-accent hover:border-poetry-accent hover:bg-poetry-accent/10 transition-all shadow-sm cursor-pointer"
+              >
+                {showPlayer ? <Volume2 className="h-3.5 w-3.5" /> : <Play className="h-3 w-3 fill-current" />}
+                <span>{showPlayer ? 'Close Voice' : '▶ Listen'}</span>
+              </button>
+            ) : (
+              <Link
+                href={`/poetry/${poem.slug}`}
+                prefetch={true}
+                className="inline-flex items-center gap-1.5 rounded-full border border-poetry-accent/30 bg-poetry-bg px-4 py-1.5 text-xs font-sans font-medium uppercase tracking-wider text-poetry-accent hover:border-poetry-accent hover:bg-poetry-accent/10 transition-all shadow-sm"
+              >
+                <span>Read verse</span>
+                <ArrowRight className="h-3 w-3" />
+              </Link>
+            )}
+
+            {poem.written_location && (
+              <span className="text-[11px] text-poetry-muted italic font-sans flex items-center gap-1">
+                <MapPin className="h-3 w-3 text-poetry-accent" />
+                {poem.written_location}
+              </span>
+            )}
+          </div>
+
+          {showPlayer && poem.audio_url && (
+            <div className="pt-2 animate-fade-in">
+              <PoemAudioPlayer audioUrl={poem.audio_url} title={poem.title} />
+            </div>
+          )}
+        </div>
+
+        {/* Desktop View: Wide Asymmetric Alternating Layout */}
+        <div className="hidden sm:flex items-start justify-between gap-10 md:gap-16">
           {isOdd ? (
             <>
               {PoemMetaBlock}

@@ -58,6 +58,7 @@ export interface Poem {
   written_location?: string | null
   homepage_featured: boolean
   display_order: number
+  translations?: Record<string, { title: string; content?: string | null; first_line?: string | null; full_poem?: string | null; audio_url?: string | null; written_location?: string | null }> | Json | null
   created_at?: string
   updated_at?: string
 }

@@ -1,10 +1,10 @@
 'use client'
 
-import React from 'react'
+import React, { useState } from 'react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
-import { ArrowLeft, MapPin, Calendar, Feather, Globe } from 'lucide-react'
-import { LanguageBadge } from './LanguageBadge'
+import { ArrowLeft, MapPin, Calendar, Feather } from 'lucide-react'
+import { LanguageSwitch } from './LanguageSwitch'
 import { PoemAudioPlayer } from '@/components/audio/PoemAudioPlayer'
 import { CoverImage } from '@/components/media/CoverImage'
 import type { Poem } from '@/lib/types/database'
@@ -16,25 +16,36 @@ interface PoemReaderProps {
 }
 
 const typeLabels: Record<string, string> = {
-  poem: 'Poem · कविता',
-  ghazal: 'Ghazal · गजल',
+  poem: 'Poem',
+  ghazal: 'Ghazal',
   other: 'Verse',
 }
 
 export function PoemReader({ poem, previous, next }: PoemReaderProps) {
-  const isNepali = poem.language === 'ne'
+  const [selectedLanguage, setSelectedLanguage] = useState<string>(poem.language || 'en')
+
+  // Parse translations if present
+  const translations = (poem.translations as Record<string, { title: string; first_line?: string | null; full_poem?: string; written_location?: string | null }> | null) || null
+  
+  // Resolve active language content
+  const activeTranslation = translations && selectedLanguage !== poem.language ? translations[selectedLanguage] : null
+  const currentTitle = activeTranslation?.title || poem.title
+  const currentFirstLine = activeTranslation?.first_line || poem.first_line
+  const currentFullPoem = activeTranslation?.full_poem || poem.full_poem
+  const currentWrittenLocation = activeTranslation?.written_location || poem.written_location
+  const isNepali = selectedLanguage === 'ne'
 
   // Split poem into stanzas
-  const stanzas = poem.full_poem
-    ? poem.full_poem.split(/\n\s*\n/).filter((s) => s.trim().length > 0)
-    : [poem.first_line || '']
+  const stanzas = currentFullPoem
+    ? currentFullPoem.split(/\n\s*\n/).filter((s) => s.trim().length > 0)
+    : [currentFirstLine || '']
 
   return (
-    <div className="bg-poetry-bg text-poetry-text min-h-screen py-8 sm:py-12 md:py-16">
-      <div className="mx-auto max-w-6xl lg:max-w-7xl px-6 sm:px-8 md:px-12 space-y-10">
+    <div className="bg-poetry-bg text-poetry-text min-h-screen py-6 sm:py-10 md:py-14">
+      <div className="mx-auto max-w-6xl lg:max-w-7xl px-6 sm:px-8 md:px-12 space-y-8 sm:space-y-10">
         
-        {/* Navigation Breadcrumb */}
-        <div className="flex items-center justify-between">
+        {/* Navigation Breadcrumb & Language Switch Bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <Link
             href="/poetry"
             prefetch={true}
@@ -43,6 +54,12 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Poetry Collection</span>
           </Link>
+
+          {/* Interactive Language Switcher */}
+          <LanguageSwitch
+            currentLanguage={selectedLanguage}
+            onLanguageChange={(lang) => setSelectedLanguage(lang)}
+          />
         </div>
 
         {/* Full Width 2-Column Asymmetric Layout: Left (Poem & Stanzas), Right (Metadata & Audio) */}
@@ -50,27 +67,28 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
           
           {/* LEFT SIDE: Title, First Line, Stanzas, Signature */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            key={selectedLanguage}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: 'easeOut' }}
-            className="lg:col-span-8 space-y-8"
+            transition={{ duration: 0.4, ease: 'easeOut' }}
+            className="lg:col-span-8 space-y-6 sm:space-y-8"
           >
-            <div className="space-y-4">
+            <div className="space-y-3">
               <h1
-                className={`text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] text-poetry-text font-normal tracking-tight leading-[1.16] ${
+                className={`text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] text-poetry-text font-normal tracking-tight leading-[1.18] ${
                   isNepali ? 'font-devanagari font-medium' : 'font-display'
                 }`}
               >
-                {poem.title}
+                {currentTitle}
               </h1>
 
-              {poem.first_line && (
+              {currentFirstLine && (
                 <p
                   className={`text-lg sm:text-xl text-poetry-muted italic ${
                     isNepali ? 'font-devanagari' : 'font-display'
                   }`}
                 >
-                  &ldquo;{poem.first_line}&rdquo;
+                  &ldquo;{currentFirstLine}&rdquo;
                 </p>
               )}
             </div>
@@ -78,7 +96,7 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
             {/* Poem Body / Stanzas */}
             <article
               data-cursor="poetry"
-              className="space-y-8 pt-4 pl-4 sm:pl-6 border-l-2 border-poetry-accent/25"
+              className="space-y-6 sm:space-y-8 pt-2 pl-4 sm:pl-6 border-l-2 border-poetry-accent/25"
             >
               {stanzas.map((stanza, idx) => (
                 <div
@@ -93,13 +111,13 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
             </article>
 
             {/* Postscript Signature */}
-            <div className="pt-8 flex items-baseline justify-between text-xs text-poetry-muted font-sans italic max-w-xl">
+            <div className="pt-6 flex items-baseline justify-between text-xs text-poetry-muted font-sans italic max-w-xl">
               <span>— Bikash Baniya</span>
-              {poem.written_location && <span>{poem.written_location}</span>}
+              {currentWrittenLocation && <span>{currentWrittenLocation}</span>}
             </div>
           </motion.div>
 
-          {/* RIGHT SIDE: Date, Location, Language, Audio Player, Metadata (Sticky) */}
+          {/* RIGHT SIDE: Date, Location, Classification, Audio Player (Sticky on Desktop) */}
           <motion.aside
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -108,16 +126,18 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
           >
             <div className="rounded-2xl border border-poetry-border/70 bg-poetry-elevated p-6 sm:p-7 shadow-soft space-y-6">
               
-              {/* Poem Classification & Language */}
-              <div className="space-y-4">
+              {/* Poem Classification */}
+              <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-sans font-semibold tracking-widest uppercase text-poetry-accent">
                     {typeLabels[poem.poem_type || 'poem'] || poem.poem_type || 'Poem'}
                   </span>
-                  <LanguageBadge language={poem.language} />
+                  <span className="text-xs text-poetry-muted font-sans uppercase tracking-wider">
+                    {isNepali ? 'नेपाली' : 'English'}
+                  </span>
                 </div>
 
-                <div className="space-y-3 pt-2 text-xs font-sans text-poetry-muted">
+                <div className="space-y-2.5 pt-2 text-xs font-sans text-poetry-muted">
                   {poem.written_at && (
                     <div className="flex items-center justify-between gap-2">
                       <span className="flex items-center gap-1.5 text-poetry-muted">
@@ -137,16 +157,6 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
                       <span className="font-medium text-poetry-text">{poem.written_location}</span>
                     </div>
                   )}
-
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-1.5 text-poetry-muted">
-                      <Globe className="h-3.5 w-3.5 text-poetry-accent" />
-                      <span>Language</span>
-                    </span>
-                    <span className="font-medium text-poetry-text">
-                      {isNepali ? 'Nepali (नेपाली)' : 'English'}
-                    </span>
-                  </div>
                 </div>
               </div>
 
@@ -184,7 +194,7 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
         </div>
 
         {/* Previous / Next Navigation */}
-        <nav className="grid grid-cols-2 gap-4 pt-10 text-xs font-sans">
+        <nav className="grid grid-cols-2 gap-4 pt-8 text-xs font-sans">
           {previous ? (
             <Link
               href={`/poetry/${previous.slug}`}
@@ -216,3 +226,4 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
     </div>
   )
 }
+
