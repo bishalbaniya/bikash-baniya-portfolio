@@ -3,7 +3,7 @@
 import React, { useState } from 'react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
-import { ArrowLeft, MapPin, Calendar, Feather } from 'lucide-react'
+import { ArrowLeft, Feather } from 'lucide-react'
 import { LanguageSwitch } from './LanguageSwitch'
 import { PoemAudioPlayer } from '@/components/audio/PoemAudioPlayer'
 import { CoverImage } from '@/components/media/CoverImage'
@@ -15,23 +15,18 @@ interface PoemReaderProps {
   next?: Poem | null
 }
 
-const typeLabels: Record<string, string> = {
-  poem: 'Poem',
-  ghazal: 'Ghazal',
-  other: 'Verse',
-}
-
 export function PoemReader({ poem, previous, next }: PoemReaderProps) {
   const [selectedLanguage, setSelectedLanguage] = useState<string>(poem.language || 'en')
 
   // Parse translations if present
-  const translations = (poem.translations as Record<string, { title: string; first_line?: string | null; full_poem?: string; written_location?: string | null }> | null) || null
+  const translations = (poem.translations as Record<string, { title: string; content?: string | null; first_line?: string | null; full_poem?: string | null; audio_url?: string | null; written_location?: string | null }> | null) || null
   
-  // Resolve active language content
-  const activeTranslation = translations && selectedLanguage !== poem.language ? translations[selectedLanguage] : null
+  // Resolve active language content & audio
+  const activeTranslation = translations ? translations[selectedLanguage] : null
   const currentTitle = activeTranslation?.title || poem.title
   const currentFirstLine = activeTranslation?.first_line || poem.first_line
-  const currentFullPoem = activeTranslation?.full_poem || poem.full_poem
+  const currentFullPoem = activeTranslation?.content || activeTranslation?.full_poem || poem.full_poem
+  const currentAudioUrl = activeTranslation?.audio_url || (selectedLanguage === poem.language ? poem.audio_url : null) || poem.audio_url
   const currentWrittenLocation = activeTranslation?.written_location || poem.written_location
   const isNepali = selectedLanguage === 'ne'
 
@@ -117,74 +112,51 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
             </div>
           </motion.div>
 
-          {/* RIGHT SIDE: Date, Location, Classification, Audio Player (Sticky on Desktop) */}
+          {/* RIGHT SIDE: Aesthetic Listen Voice Player & Cover Artwork (Sticky on Desktop) */}
           <motion.aside
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1, ease: 'easeOut' }}
             className="lg:col-span-4 lg:sticky lg:top-24 space-y-6"
           >
-            <div className="rounded-2xl border border-poetry-border/70 bg-poetry-elevated p-6 sm:p-7 shadow-soft space-y-6">
+            <div className="space-y-6">
               
-              {/* Poem Classification */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-sans font-semibold tracking-widest uppercase text-poetry-accent">
-                    {typeLabels[poem.poem_type || 'poem'] || poem.poem_type || 'Poem'}
-                  </span>
-                  <span className="text-xs text-poetry-muted font-sans uppercase tracking-wider">
-                    {isNepali ? 'नेपाली' : 'English'}
-                  </span>
-                </div>
+              {/* Aesthetic Voice Recitation Player */}
+              {currentAudioUrl ? (
+                <div className="rounded-2xl border border-poetry-border/80 bg-poetry-elevated p-6 sm:p-7 shadow-soft space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-sans font-medium uppercase tracking-widest text-poetry-accent flex items-center gap-1.5">
+                      <Feather className="h-3.5 w-3.5" />
+                      <span>Recitation</span>
+                    </span>
+                    <span className="text-xs text-poetry-muted font-sans font-medium">
+                      {isNepali ? 'नेपाली वाचन' : 'English Voice'}
+                    </span>
+                  </div>
 
-                <div className="space-y-2.5 pt-2 text-xs font-sans text-poetry-muted">
-                  {poem.written_at && (
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="flex items-center gap-1.5 text-poetry-muted">
-                        <Calendar className="h-3.5 w-3.5 text-poetry-accent" />
-                        <span>Date</span>
-                      </span>
-                      <span className="font-medium text-poetry-text">{poem.written_at}</span>
-                    </div>
-                  )}
-
-                  {poem.written_location && (
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="flex items-center gap-1.5 text-poetry-muted">
-                        <MapPin className="h-3.5 w-3.5 text-poetry-accent" />
-                        <span>Location</span>
-                      </span>
-                      <span className="font-medium text-poetry-text">{poem.written_location}</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Voice Recitation Audio Player */}
-              {poem.audio_url && (
-                <div className="pt-2 space-y-2">
-                  <span className="text-[11px] font-sans font-medium uppercase tracking-wider text-poetry-accent flex items-center gap-1.5">
-                    <Feather className="h-3.5 w-3.5" />
-                    <span>Voice Recitation</span>
-                  </span>
                   <PoemAudioPlayer
-                    audioUrl={poem.audio_url}
-                    title={poem.title}
+                    key={`${selectedLanguage}-${currentAudioUrl}`}
+                    audioUrl={currentAudioUrl}
+                    title={currentTitle}
                     className="w-full border-poetry-border bg-poetry-bg shadow-none"
                   />
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-poetry-border/60 bg-poetry-elevated/60 p-6 text-center space-y-2">
+                  <span className="text-xs text-poetry-muted font-sans italic">
+                    Audio recording in {isNepali ? 'Nepali' : 'English'} coming soon.
+                  </span>
                 </div>
               )}
 
               {/* Cover Artwork if Available */}
               {poem.cover_image && (
-                <div className="pt-2">
-                  <div className="w-full overflow-hidden rounded-lg shadow-sm">
-                    <CoverImage
-                      src={poem.cover_image}
-                      alt={poem.title}
-                      aspectRatio="book"
-                    />
-                  </div>
+                <div className="overflow-hidden rounded-xl memory-frame">
+                  <CoverImage
+                    src={poem.cover_image}
+                    alt={currentTitle}
+                    aspectRatio="book"
+                  />
                 </div>
               )}
 
