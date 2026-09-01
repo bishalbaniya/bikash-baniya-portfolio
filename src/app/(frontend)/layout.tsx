@@ -16,7 +16,7 @@ export default async function FrontendLayout({
 
   return (
     <ThemeAtmosphere>
-      <BackgroundMusicProvider>
+      <BackgroundMusicProvider audioSrc={settings?.background_music_url || '/audio/ambient/calm-journal.mp3'}>
         <Header siteName={siteName} />
 
         <main id="main-content" className="flex-1 flex flex-col">

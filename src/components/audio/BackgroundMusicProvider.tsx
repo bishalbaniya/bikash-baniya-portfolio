@@ -20,9 +20,6 @@ interface BackgroundMusicProviderProps {
   audioSrc?: string
 }
 
-const STORAGE_KEY = 'music'
-const LEGACY_STORAGE_KEY = 'bikash_music_enabled'
-
 export function BackgroundMusicProvider({
   children,
   audioSrc = '/audio/ambient/calm-journal.mp3',
@@ -71,33 +68,26 @@ export function BackgroundMusicProvider({
     }, stepTime)
   }
 
-  // Audio initialization and autoplay handling
+  // Audio mount behaviour on every page load / refresh
   useEffect(() => {
     const audio = audioRef.current
     if (!audio) return
 
-    audio.loop = true
+    audio.currentTime = 0
     audio.volume = 0.25
-
-    // Check user preference in localStorage (default is ON / true)
-    let musicEnabled = true
-    try {
-      const savedPref = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY)
-      if (savedPref === 'false') {
-        musicEnabled = false
-      }
-    } catch {
-      musicEnabled = true
-    }
-
-    if (!musicEnabled) {
-      setIsPlaying(false)
-      return
-    }
+    audio.loop = true
 
     let isCleanedUp = false
 
-    const handleFirstInteraction = () => {
+    const removeListeners = () => {
+      window.removeEventListener('scroll', startMusic)
+      window.removeEventListener('click', startMusic)
+      window.removeEventListener('touchstart', startMusic)
+      window.removeEventListener('keydown', startMusic)
+      window.removeEventListener('pointerdown', startMusic)
+    }
+
+    function startMusic() {
       if (isCleanedUp) return
       removeListeners()
       if (audioRef.current) {
@@ -107,43 +97,33 @@ export function BackgroundMusicProvider({
             setIsPlaying(true)
             setNeedsInteraction(false)
           })
-          .catch((err) => {
-            console.log('Playback error on interaction', err)
+          .catch((error) => {
+            console.log('Autoplay interaction resume error', error)
           })
       }
     }
 
-    const addListeners = () => {
+    const enableAutoResume = () => {
+      setNeedsInteraction(true)
       const options = { once: true, passive: true }
-      window.addEventListener('click', handleFirstInteraction, options)
-      window.addEventListener('scroll', handleFirstInteraction, options)
-      window.addEventListener('touchstart', handleFirstInteraction, options)
-      window.addEventListener('keydown', handleFirstInteraction, options)
-      window.addEventListener('pointerdown', handleFirstInteraction, options)
+      window.addEventListener('scroll', startMusic, options)
+      window.addEventListener('click', startMusic, options)
+      window.addEventListener('touchstart', startMusic, options)
+      window.addEventListener('keydown', startMusic, options)
+      window.addEventListener('pointerdown', startMusic, options)
     }
 
-    const removeListeners = () => {
-      window.removeEventListener('click', handleFirstInteraction)
-      window.removeEventListener('scroll', handleFirstInteraction)
-      window.removeEventListener('touchstart', handleFirstInteraction)
-      window.removeEventListener('keydown', handleFirstInteraction)
-      window.removeEventListener('pointerdown', handleFirstInteraction)
-    }
-
-    // Attempt automatic playback immediately
-    const playPromise = audio.play()
-    if (playPromise !== undefined) {
-      playPromise
-        .then(() => {
-          setIsPlaying(true)
-          setNeedsInteraction(false)
-        })
-        .catch((error) => {
-          console.log('Autoplay blocked', error)
-          setNeedsInteraction(true)
-          addListeners()
-        })
-    }
+    // Attempt automatic playback immediately on mount
+    audio
+      .play()
+      .then(() => {
+        setIsPlaying(true)
+        setNeedsInteraction(false)
+      })
+      .catch((error) => {
+        console.log('Autoplay blocked by browser policy, enabling auto-resume on first interaction:', error)
+        enableAutoResume()
+      })
 
     return () => {
       isCleanedUp = true
@@ -154,20 +134,20 @@ export function BackgroundMusicProvider({
     }
   }, [audioSrc])
 
-  // Coordinate volume ducking with Poem voice players: 25-30% -> 10-15% -> 25-30% (1500ms fade)
+  // Coordinate volume ducking with Poem voice recitation: 25% -> 10% -> 25% (1500ms fade)
   useEffect(() => {
     const handlePoemPlay = () => {
       setIsDucked(true)
       if (isPlaying && !isMuted) {
-        // Duck down to 10-15% with smooth 1500ms fade
-        rampVolume(0.12, 1500)
+        // Duck down to 10% with smooth 1500ms fade
+        rampVolume(0.10, 1500)
       }
     }
 
     const handlePoemStop = () => {
       setIsDucked(false)
       if (isPlaying && !isMuted) {
-        // Smoothly restore to baseline volume with 1500ms fade
+        // Smoothly restore to baseline volume (25%) with 1500ms fade
         rampVolume(volume, 1500)
       }
     }
@@ -191,21 +171,13 @@ export function BackgroundMusicProvider({
     if (isPlaying) {
       audio.pause()
       setIsPlaying(false)
-      try {
-        localStorage.setItem(STORAGE_KEY, 'false')
-        localStorage.setItem(LEGACY_STORAGE_KEY, 'false')
-      } catch {}
     } else {
-      audio.volume = isMuted ? 0 : (isDucked ? 0.12 : volume)
+      audio.volume = isMuted ? 0 : (isDucked ? 0.10 : volume)
       audio
         .play()
         .then(() => {
           setIsPlaying(true)
           setNeedsInteraction(false)
-          try {
-            localStorage.setItem(STORAGE_KEY, 'true')
-            localStorage.setItem(LEGACY_STORAGE_KEY, 'true')
-          } catch {}
         })
         .catch(() => {
           setIsPlaying(false)
@@ -219,13 +191,13 @@ export function BackgroundMusicProvider({
 
     const nextMute = !isMuted
     setIsMuted(nextMute)
-    audio.volume = nextMute ? 0 : (isDucked ? 0.12 : volume)
+    audio.volume = nextMute ? 0 : (isDucked ? 0.10 : volume)
   }
 
   const setVolume = (newVol: number) => {
     setVolumeState(newVol)
     if (audioRef.current) {
-      audioRef.current.volume = isMuted ? 0 : (isDucked ? 0.12 : newVol)
+      audioRef.current.volume = isMuted ? 0 : (isDucked ? 0.10 : newVol)
     }
     if (newVol > 0 && isMuted) {
       setIsMuted(false)

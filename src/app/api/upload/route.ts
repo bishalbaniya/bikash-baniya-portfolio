@@ -21,15 +21,17 @@ export async function POST(request: NextRequest) {
 
     const formData = await request.formData()
     const file = formData.get('file') as File | null
-    const folder = (formData.get('folder') as string) || 'bikash-journey'
+    const folder = (formData.get('folder') as string) || 'bikash-website/memories'
 
     if (!file) {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 })
     }
 
-    // Check file type
-    if (!file.type.startsWith('image/')) {
-      return NextResponse.json({ error: 'Only image files are allowed' }, { status: 400 })
+    const isImage = file.type.startsWith('image/')
+    const isAudio = file.type.startsWith('audio/') || file.name.endsWith('.mp3') || file.name.endsWith('.wav') || file.name.endsWith('.m4a')
+
+    if (!isImage && !isAudio) {
+      return NextResponse.json({ error: 'Only image or audio files are allowed' }, { status: 400 })
     }
 
     // Convert file to Buffer
@@ -37,7 +39,10 @@ export async function POST(request: NextRequest) {
     const buffer = Buffer.from(arrayBuffer)
 
     // Upload to Cloudinary with WebP conversion & auto-optimization
-    const result = await uploadImageToCloudinary(buffer, { folder })
+    const result = await uploadImageToCloudinary(buffer, {
+      folder,
+      resourceType: isAudio ? 'video' : 'image',
+    })
 
     return NextResponse.json({
       success: true,
@@ -46,9 +51,10 @@ export async function POST(request: NextRequest) {
       format: result.format,
       width: result.width,
       height: result.height,
+      duration: result.duration,
     })
   } catch (error: unknown) {
-    console.error('[API /api/upload] Error uploading image:', error)
+    console.error('[API /api/upload] Error uploading media:', error)
     const message = error instanceof Error ? error.message : 'Internal Server Error'
     return NextResponse.json({ error: message }, { status: 500 })
   }

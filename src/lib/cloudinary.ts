@@ -9,11 +9,13 @@ cloudinary.config({
 })
 
 export { cloudinary }
+export { CLOUDINARY_FOLDERS, type CloudinaryFolderKey } from './cloudinary-constants'
 
 export interface CloudinaryUploadOptions {
   folder?: string
   tags?: string[]
   transformation?: Array<Record<string, unknown>>
+  resourceType?: 'image' | 'video' | 'raw' | 'auto'
 }
 
 /**
@@ -22,22 +24,34 @@ export interface CloudinaryUploadOptions {
 export async function uploadImageToCloudinary(
   fileBuffer: Buffer | string,
   options: CloudinaryUploadOptions = {}
-): Promise<{ url: string; public_id: string; format: string; width: number; height: number }> {
-  const { folder = 'bikash-journey', tags = ['journey-site'] } = options
+): Promise<{ url: string; public_id: string; format: string; width: number; height: number; duration?: number }> {
+  const {
+    folder = 'bikash-website/memories',
+    tags = ['bikash-website'],
+    resourceType = 'auto',
+  } = options
+
+  const isAudioOrVideo = resourceType === 'video' || resourceType === 'raw'
 
   return new Promise((resolve, reject) => {
+    const uploadOptions: Record<string, unknown> = {
+      folder,
+      tags,
+      resource_type: resourceType,
+    }
+
+    if (!isAudioOrVideo) {
+      uploadOptions.format = 'webp'
+      uploadOptions.quality = 'auto:good'
+      uploadOptions.fetch_format = 'auto'
+      uploadOptions.transformation = [
+        { quality: 'auto:good', fetch_format: 'auto' },
+        ...(options.transformation || []),
+      ]
+    }
+
     const uploadStream = cloudinary.uploader.upload_stream(
-      {
-        folder,
-        tags,
-        format: 'webp',
-        quality: 'auto:good',
-        fetch_format: 'auto',
-        transformation: [
-          { quality: 'auto:good', fetch_format: 'auto' },
-          ...(options.transformation || []),
-        ],
-      },
+      uploadOptions,
       (error, result?: UploadApiResponse) => {
         if (error || !result) {
           return reject(error || new Error('Upload to Cloudinary failed'))
@@ -45,30 +59,25 @@ export async function uploadImageToCloudinary(
         resolve({
           url: result.secure_url,
           public_id: result.public_id,
-          format: result.format,
-          width: result.width,
-          height: result.height,
+          format: result.format || 'unknown',
+          width: result.width || 0,
+          height: result.height || 0,
+          duration: result.duration,
         })
       }
     )
 
     if (typeof fileBuffer === 'string') {
-      // If it's a data URI or base64 string
       cloudinary.uploader
-        .upload(fileBuffer, {
-          folder,
-          tags,
-          format: 'webp',
-          quality: 'auto:good',
-          fetch_format: 'auto',
-        })
+        .upload(fileBuffer, uploadOptions)
         .then((result) => {
           resolve({
             url: result.secure_url,
             public_id: result.public_id,
-            format: result.format,
-            width: result.width,
-            height: result.height,
+            format: result.format || 'unknown',
+            width: result.width || 0,
+            height: result.height || 0,
+            duration: result.duration,
           })
         })
         .catch(reject)
