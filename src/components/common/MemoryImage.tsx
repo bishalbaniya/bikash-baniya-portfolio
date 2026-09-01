@@ -37,7 +37,7 @@ export function MemoryImage({
       onClick={onClick}
       className={`memory-frame group flex flex-col ${onClick ? 'cursor-pointer' : ''} ${className}`}
     >
-      <div className={`relative w-full overflow-hidden rounded-[2px] bg-stone-100 ${aspectClasses[aspectRatio]}`}>
+      <div className={`relative w-full overflow-hidden rounded-[1px] bg-transparent ${aspectClasses[aspectRatio]}`}>
         <SmartImage
           src={src}
           alt={alt}

@@ -23,17 +23,17 @@
   --border-poetry: rgba(138, 93, 59, 0.14);
 
   /* ----------------------------------------------------
-     Surface Atmosphere 3: Photograph Darkroom (Memories / Gallery Archive)
-     Feeling: Photography darkroom archive, high contrast & film emphasis
+     Surface Atmosphere 3: Soft Parchment (Memories Archive)
+     Feeling: Warm archival photograph album, soft neutral paper
   ---------------------------------------------------- */
-  --bg-gallery: #141312;
-  --bg-gallery-elevated: #1F1D1B;
-  --bg-gallery-card: #282522;
-  --text-gallery: #FAF7F2;
-  --text-gallery-muted: #A39E96;
-  --text-gallery-faint: #6E6861;
-  --accent-gallery: #C4976A;
-  --border-gallery: rgba(255, 255, 255, 0.08);
+  --bg-gallery: #F6F3EC;
+  --bg-gallery-elevated: #FCFBF8;
+  --bg-gallery-card: #FFFFFF;
+  --text-gallery: #1C1B19;
+  --text-gallery-muted: #666057;
+  --text-gallery-faint: #9C968C;
+  --accent-gallery: #8B7355;
+  --border-gallery: #C9C3B9;
 
   /* ----------------------------------------------------
      Surface Atmosphere 4: Cartographic Journey Path (Journey Timeline)

@@ -73,7 +73,7 @@ export function PresentChapter({
                     sm:text-3xl
                   "
                 >
-                  Still writing.
+                  The chapter is still unfolding.
                 </p>
               </div>
             </div>

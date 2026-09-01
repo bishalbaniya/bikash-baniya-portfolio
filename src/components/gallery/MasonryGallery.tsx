@@ -43,7 +43,7 @@ export function MasonryGallery({ items }: MasonryGalleryProps) {
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.5, delay: (index % 6) * 0.05, ease: [0.22, 1, 0.36, 1] }}
                 style={{ transform: `rotate(${rotationDegree})` }}
-                className="break-inside-avoid hover:!rotate-0 transition-transform duration-500 rounded-md bg-white p-2 shadow-photo"
+                className="break-inside-avoid hover:!rotate-0 transition-transform duration-500"
               >
                 <MemoryPhoto
                   src={item.src}

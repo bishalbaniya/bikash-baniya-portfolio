@@ -44,11 +44,11 @@ export default async function AboutPage() {
         <div className="space-y-12">
           
           {/* Side-by-Side Editorial Grid (Image Left, Content Right on Desktop) */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-14 items-start">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-start max-w-4xl mx-auto">
             
             {/* Left Column: Framed Archival Portrait */}
             <ScrollReveal className="md:col-span-5 flex justify-center md:justify-start">
-              <div className="w-full max-w-[320px] transform md:rotate-[-1deg] hover:rotate-0 transition-transform duration-500 rounded-md bg-[#FCFBF8] p-2 border border-[#C9C3B9] shadow-photo">
+              <div className="w-full max-w-[280px] transform md:rotate-[-1deg] hover:rotate-0 transition-transform duration-500">
                 <MemoryPhoto
                   src={photoUrl}
                   alt={profile?.full_name || 'Bikash Baniya'}
@@ -90,18 +90,14 @@ export default async function AboutPage() {
               )}
 
               {/* Styled Contact Section & Email Button */}
-              <div className="pt-6 border-t border-border/60 space-y-4">
-                <p className="text-xs uppercase tracking-wider font-sans font-medium text-foreground-faint">
-                  Reach Out
-                </p>
-                
+              <div className="pt-6 border-t border-border/60 space-y-3">
                 <div className="flex flex-wrap items-center gap-4">
                   <a
                     href={`mailto:${email}`}
-                    className="inline-flex items-center gap-2 rounded-full border border-accent bg-accent/10 px-5 py-2 text-xs font-sans font-medium uppercase tracking-wider text-accent hover:bg-accent hover:text-white transition-all shadow-sm"
+                    className="inline-flex items-center gap-2 rounded-full border border-accent bg-accent/10 px-5 py-2 text-xs font-sans font-medium uppercase tracking-wider text-accent hover:bg-accent hover:text-white transition-all shadow-sm cursor-pointer"
                   >
                     <Mail className="h-3.5 w-3.5" />
-                    <span>Send an Email</span>
+                    <span>Email Me</span>
                   </a>
 
                   <a

@@ -12,7 +12,7 @@ export function JourneyPreview({ entries }: JourneyPreviewProps) {
   const selectedEntries = entries.slice(0, 3)
 
   return (
-    <section className="py-10 sm:py-14 md:py-18 bg-home-subtle/50">
+    <section className="pt-4 pb-12 sm:pt-6 sm:pb-14 md:pt-8 md:pb-16 bg-home-subtle/50">
       <div className="mx-auto max-w-5xl px-6 sm:px-8 md:px-12 space-y-8">
         
         {/* Section Header */}

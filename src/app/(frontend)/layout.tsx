@@ -1,6 +1,7 @@
 import { Header } from '@/components/layout/Header'
 import { SiteFooter } from '@/components/layout/SiteFooter'
-import { BackgroundMusic } from '@/components/audio/BackgroundMusic'
+import { BackgroundMusicProvider } from '@/components/audio/BackgroundMusicProvider'
+import { MusicControl } from '@/components/audio/MusicControl'
 import { PageTransition } from '@/components/common/PageTransition'
 import { ThemeAtmosphere } from '@/components/common/ThemeAtmosphere'
 import { getSiteSettings } from '@/lib/cms-queries'
@@ -15,16 +16,18 @@ export default async function FrontendLayout({
 
   return (
     <ThemeAtmosphere>
-      <Header siteName={siteName} />
+      <BackgroundMusicProvider>
+        <Header siteName={siteName} />
 
-      <main id="main-content" className="flex-1 flex flex-col">
-        <PageTransition>
-          {children}
-        </PageTransition>
-      </main>
+        <main id="main-content" className="flex-1 flex flex-col">
+          <PageTransition>
+            {children}
+          </PageTransition>
+        </main>
 
-      <BackgroundMusic />
-      <SiteFooter />
+        <MusicControl />
+        <SiteFooter />
+      </BackgroundMusicProvider>
     </ThemeAtmosphere>
   )
 }

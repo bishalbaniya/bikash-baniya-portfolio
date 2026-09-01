@@ -39,18 +39,18 @@ export function JourneyChapter({ entry, index = 0 }: JourneyChapterProps) {
 
       <article className="overflow-hidden">
         
-        {/* Floating Photo Block aligned at the top level near the chapter heading */}
+        {/* Floating Photo Block aligned directly alongside chapter heading */}
         {imageUrl && (
           <div
-            className={`mb-6 sm:mb-4 w-full sm:w-[280px] md:w-[320px] ${
+            className={`mb-6 sm:mb-4 w-full sm:w-[270px] md:w-[310px] ${
               isImageLeft
-                ? 'sm:float-left sm:mr-8 sm:mt-1'
-                : 'sm:float-right sm:ml-8 sm:mt-1'
+                ? 'sm:float-left sm:mr-8 sm:mt-0'
+                : 'sm:float-right sm:ml-8 sm:mt-0'
             }`}
           >
             <div
               style={{ transform: `rotate(${rotateDeg})` }}
-              className="hover:!rotate-0 transition-transform duration-500 shadow-photo rounded-md bg-[#FCFBF8] p-2 border border-[#C9C3B9]"
+              className="hover:!rotate-0 transition-transform duration-500"
             >
               <MemoryPhoto
                 src={imageUrl}

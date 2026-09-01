@@ -19,7 +19,7 @@ const chapterLabels: Record<string, string> = {
   'growing-years': 'Chapter III · Growing Up',
   'leaving-home': 'Chapter IV · The Threshold',
   'south-korea': 'Chapter V · South Korea',
-  'still-writing': 'Chapter VI · Still Writing',
+  'still-writing': 'Chapter VI · Continuing Chapter',
 }
 
 export function OrganicChapter({ entry, index }: OrganicChapterProps) {

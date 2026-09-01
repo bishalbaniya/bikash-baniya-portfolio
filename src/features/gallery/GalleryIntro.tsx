@@ -11,7 +11,7 @@ export function GalleryIntro() {
             Memory Archive
           </h1>
           <p className="text-base sm:text-lg text-gallery-muted leading-relaxed font-sans max-w-lg mx-auto">
-            A collection of places, faces, and moments.
+            Places, people, and ordinary days.
           </p>
         </ScrollReveal>
       </Container>

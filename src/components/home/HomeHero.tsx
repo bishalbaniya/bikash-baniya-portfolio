@@ -14,14 +14,14 @@ export function HomeHero({
   profileImage = '/images/profile-portrait.webp',
 }: HomeHeroProps) {
   return (
-    <section className="relative pt-8 pb-16 sm:pt-14 sm:pb-24 md:pt-18 md:pb-28 overflow-hidden bg-home-bg">
+    <section className="relative pt-6 pb-6 sm:pt-10 sm:pb-10 md:pt-12 md:pb-12 overflow-hidden bg-home-bg">
       <div className="mx-auto max-w-5xl px-6 sm:px-8 md:px-12">
         
         {/* Editorial Frontispiece Composition */}
-        <div className="flex flex-col-reverse md:flex-row md:items-center md:justify-between gap-12 sm:gap-14 md:gap-16">
+        <div className="flex flex-col-reverse md:flex-row md:items-center md:justify-between gap-10 sm:gap-12 md:gap-14">
           
           {/* Book Opening Prose with Emotional Pauses */}
-          <div className="md:max-w-lg lg:max-w-xl space-y-8">
+          <div className="md:max-w-lg lg:max-w-xl space-y-6 sm:space-y-8">
             
             <ScrollReveal>
               <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-[3.35rem] font-normal leading-[1.15] tracking-[-0.02em] text-foreground">
@@ -37,7 +37,7 @@ export function HomeHero({
               </p>
             </ScrollReveal>
 
-            <ScrollReveal delay={160} className="pt-2">
+            <ScrollReveal delay={160} className="pt-1">
               <p className="font-display text-2xl sm:text-3xl md:text-[2.15rem] text-foreground font-medium tracking-tight">
                 Mine began in Manahari.
               </p>
@@ -47,7 +47,7 @@ export function HomeHero({
 
           {/* Memory Portrait Frame */}
           <ScrollReveal delay={100} className="flex justify-center md:justify-end shrink-0">
-            <div className="transform md:rotate-[-0.5deg] hover:rotate-0 transition-transform duration-500 shadow-photo rounded-md bg-white p-2">
+            <div className="transform md:rotate-[-0.5deg] hover:rotate-0 transition-transform duration-500">
               <PortraitImage
                 src={profileImage}
                 alt={fullName || 'Bikash Baniya'}

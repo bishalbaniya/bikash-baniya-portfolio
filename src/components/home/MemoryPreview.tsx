@@ -47,7 +47,7 @@ export function MemoryPreview({ memories }: MemoryPreviewProps) {
           
           {leadMemory && (
             <ScrollReveal className="md:col-span-7">
-              <div className="transform md:rotate-[-1deg] hover:rotate-0 transition-transform duration-500 shadow-photo rounded-md bg-white p-2">
+              <div className="transform md:rotate-[-1deg] hover:rotate-0 transition-transform duration-500">
                 <MemoryPhoto
                   src={leadMemory.image}
                   alt={leadMemory.title || 'Memory fragment'}
@@ -64,7 +64,7 @@ export function MemoryPreview({ memories }: MemoryPreviewProps) {
             {secondMemory && (
               <ScrollReveal
                 delay={80}
-                className="max-w-sm md:ml-auto transform md:rotate-[1.2deg] hover:rotate-0 transition-transform duration-500 shadow-photo rounded-md bg-white p-2"
+                className="max-w-sm md:ml-auto transform md:rotate-[1.2deg] hover:rotate-0 transition-transform duration-500"
               >
                 <MemoryPhoto
                   src={secondMemory.image}
@@ -79,7 +79,7 @@ export function MemoryPreview({ memories }: MemoryPreviewProps) {
             {thirdMemory && (
               <ScrollReveal
                 delay={140}
-                className="max-w-xs transform md:rotate-[-1.5deg] hover:rotate-0 transition-transform duration-500 shadow-photo rounded-md bg-white p-2"
+                className="max-w-xs transform md:rotate-[-1.5deg] hover:rotate-0 transition-transform duration-500"
               >
                 <MemoryPhoto
                   src={thirdMemory.image}

@@ -67,20 +67,20 @@
 [data-theme="gallery"] {
   --background: var(--bg-gallery);
   --background-elevated: var(--bg-gallery-elevated);
-  --background-subtle: #1C1A19;
+  --background-subtle: #EFECE4;
 
   --foreground: var(--text-gallery);
   --foreground-muted: var(--text-gallery-muted);
   --foreground-faint: var(--text-gallery-faint);
 
   --border: var(--border-gallery);
-  --border-subtle: rgba(255, 255, 255, 0.04);
-  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-subtle: rgba(0, 0, 0, 0.04);
+  --border-strong: rgba(0, 0, 0, 0.16);
 
   --accent: var(--accent-gallery);
-  --accent-light: #E0B48A;
-  --accent-secondary: #7B8F80;
-  --accent-warm: var(--accent-gallery);
+  --accent-light: #A89070;
+  --accent-secondary: #5E6D62;
+  --accent-warm: #A66E46;
 
   --focus: var(--accent-gallery);
 }
