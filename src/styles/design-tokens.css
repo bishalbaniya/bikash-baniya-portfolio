@@ -1,0 +1,37 @@
+:root {
+  /* Core Book & Linen Color Palette */
+  --bg-primary: #F8F6F2;
+  --bg-elevated: #FCFBF8;
+  --bg-card: #FFFFFF;
+  --bg-cool: #F2EFE9;
+  --bg-paper-dark: #1F1D1A;
+
+  --text-primary: #222222;
+  --text-muted: #6B6B6B;
+  --text-faint: #9E9E9E;
+  --text-inverse: #F8F6F2;
+
+  --accent-sepia: #8B7355;
+  --accent-sepia-light: #A48D6E;
+  --accent-warm: #A66E46;
+  --accent-forest: #4A584E;
+
+  --border-soft: rgba(0, 0, 0, 0.08);
+  --border-subtle: rgba(0, 0, 0, 0.05);
+  --border-strong: rgba(0, 0, 0, 0.15);
+
+  --selection-bg: #EAE1D2;
+  --selection-text: #222222;
+
+  /* Layout and Reading Dimensions */
+  --site-max-width: 1200px;
+  --content-max-width: 1040px;
+  --reading-width: 58ch;
+
+  /* Editorial Spacing */
+  --space-unit: 8px;
+
+  /* Curves and Durations */
+  --ease-editorial: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --duration-smooth: 400ms;
+}

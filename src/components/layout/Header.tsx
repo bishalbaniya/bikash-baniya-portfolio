@@ -13,7 +13,7 @@ type HeaderProps = {
 const navItems = [
   { href: '/journey', label: 'Journey' },
   { href: '/poetry', label: 'Poetry' },
-  { href: '/gallery', label: 'Gallery' },
+  { href: '/gallery', label: 'Memories' },
   { href: '/notebook', label: 'Notebook' },
   { href: '/about', label: 'About' },
 ]
@@ -24,7 +24,7 @@ export function Header({ siteName = 'Bikash Baniya' }: HeaderProps) {
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 8)
+      setScrolled(window.scrollY > 12)
     }
     handleScroll()
     window.addEventListener('scroll', handleScroll, { passive: true })
@@ -33,16 +33,28 @@ export function Header({ siteName = 'Bikash Baniya' }: HeaderProps) {
 
   return (
     <header
-      className={`sticky top-0 z-50 border-b backdrop-blur-md transition-all duration-260 ${
-        scrolled ? 'border-border bg-background/98' : 'border-transparent bg-background/95'
+      className={`sticky top-0 z-50 transition-all duration-300 ${
+        scrolled
+          ? 'border-b border-border/80 bg-background/95 backdrop-blur-md py-3 shadow-[0_1px_3px_rgba(0,0,0,0.02)]'
+          : 'border-b border-transparent bg-transparent py-5'
       }`}
     >
-      <Container width="wide" className="flex h-16 items-center justify-between">
-        <Link href="/" className="font-display text-xl tracking-tight" aria-label={`${siteName} — Home`}>
-          {siteName}
+      <Container width="wide" className="flex items-center justify-between">
+        <Link
+          href="/"
+          className="group flex flex-col"
+          aria-label={`${siteName} — Home`}
+        >
+          <span className="font-display text-xl font-medium tracking-tight text-foreground transition-colors group-hover:text-accent">
+            {siteName}
+          </span>
+          <span className="text-[10px] tracking-widest uppercase text-foreground-muted font-sans font-light">
+            A Living Digital Journal
+          </span>
         </Link>
+
         <nav aria-label="Main" className="hidden md:block">
-          <ul className="flex items-center gap-8">
+          <ul className="flex items-center gap-7">
             {navItems.map((item) => {
               const isActive =
                 item.href === '/'
@@ -53,19 +65,23 @@ export function Header({ siteName = 'Bikash Baniya' }: HeaderProps) {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className={`text-sm font-medium transition-colors duration-260 ${
+                    className={`relative text-xs tracking-wider uppercase font-medium transition-all duration-200 py-1 ${
                       isActive
-                        ? 'text-foreground underline underline-offset-4 decoration-border'
+                        ? 'text-foreground'
                         : 'text-foreground-muted hover:text-foreground'
                     }`}
                   >
                     {item.label}
+                    {isActive && (
+                      <span className="absolute bottom-0 left-0 right-0 h-[1px] bg-accent/60" />
+                    )}
                   </Link>
                 </li>
               )
             })}
           </ul>
         </nav>
+
         <MobileMenu items={navItems} />
       </Container>
     </header>

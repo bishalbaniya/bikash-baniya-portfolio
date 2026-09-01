@@ -1,24 +1,22 @@
 'use client'
 
+import React, { useState } from 'react'
 import type { GalleryItem } from './GalleryItem'
-import { FeaturedFragment } from './FeaturedFragment'
 import { GalleryEmptyState } from './GalleryEmptyState'
-import { Reveal } from '@/components/motion/Reveal'
-import { Section } from '@/components/ui/Section'
-import { Container } from '@/components/ui/Container'
-import Image from 'next/image'
+import { motion, AnimatePresence } from 'framer-motion'
+import { MemoryImage } from '@/components/common/MemoryImage'
 
 type GalleryGridProps = {
   items: GalleryItem[]
 }
 
-const gridPatterns = [
-  'lg:col-span-8',
-  'lg:col-span-4',
-  'lg:col-span-6',
-  'lg:col-span-5',
-  'lg:col-span-3',
-  'lg:col-span-7',
+const categories = [
+  { id: 'all', label: 'All Fragments' },
+  { id: 'manahari', label: 'Manahari' },
+  { id: 'school', label: 'School Days' },
+  { id: 'places', label: 'Places' },
+  { id: 'korea', label: 'South Korea' },
+  { id: 'friends', label: 'Friends & Encounters' },
 ]
 
 function openViewer(index: number) {
@@ -30,87 +28,80 @@ function openViewer(index: number) {
 }
 
 export function GalleryGrid({ items }: GalleryGridProps) {
+  const [selectedCategory, setSelectedCategory] = useState('all')
+
   if (!items.length) {
     return <GalleryEmptyState />
   }
 
-  const featured = items.find((item) => item.featured)
-  const rest = items.filter((item) => !item.featured)
+  const filteredItems = selectedCategory === 'all'
+    ? items
+    : items.filter((item) => item.category?.toLowerCase() === selectedCategory.toLowerCase())
 
   return (
-    <Section spacing="large" className="bg-background">
-      <Container width="wide">
-        {featured && (
-          <FeaturedFragment
-            item={featured}
-            onOpen={() => openViewer(0)}
-          />
-        )}
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12">
-          {rest.map((item, index) => {
-            const pattern = gridPatterns[index % gridPatterns.length]
-            const aspectClass =
-              item.aspect === 'portrait'
-                ? 'aspect-[3/4]'
-                : item.aspect === 'landscape'
-                  ? 'aspect-[4/3]'
-                  : item.aspect === 'wide'
-                    ? 'aspect-[16/9]'
-                    : 'aspect-[2/3]'
-            const dimensions =
-              item.aspect === 'portrait'
-                ? { width: 600, height: 800 }
-                : item.aspect === 'landscape'
-                  ? { width: 800, height: 600 }
-                  : item.aspect === 'wide'
-                    ? { width: 800, height: 450 }
-                    : { width: 600, height: 900 }
-
+    <section className="py-12 md:py-16">
+      <div className="mx-auto max-w-6xl px-6 md:px-8 space-y-12">
+        
+        {/* Category Filters */}
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+          {categories.map((cat) => {
+            const isActive = selectedCategory === cat.id
             return (
-              <Reveal
-                key={item.id}
-                delay={index * 60}
-                className={pattern}
+              <button
+                key={cat.id}
+                onClick={() => setSelectedCategory(cat.id)}
+                className={`rounded-full px-4 py-1.5 text-xs font-medium tracking-wider uppercase transition-all cursor-pointer font-sans ${
+                  isActive
+                    ? 'bg-accent text-background shadow-sm'
+                    : 'bg-background-elevated border border-border/80 text-foreground-muted hover:text-foreground hover:border-accent/40'
+                }`}
               >
-                <a
-                  href={`#fragment-${item.id}`}
-                  className="group block"
-                  onClick={(e) => {
-                    e.preventDefault()
-                    openViewer(index + (featured ? 1 : 0))
-                  }}
-                >
-                  <div className={`gallery-item-media relative w-full overflow-hidden rounded-sm border border-border bg-background-elevated ${aspectClass}`}>
-                    {item.src ? (
-                      <Image
-                        src={item.src}
-                        alt={item.alt || item.title || item.category}
-                        fill
-                        width={dimensions.width}
-                        height={dimensions.height}
-                        loading="lazy"
-                        className="object-cover"
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 50vw"
-                      />
-                    ) : (
-                      <span className="flex h-full items-center justify-center px-4 text-center text-xs text-foreground-muted">
-                        {item.title || item.category}
-                      </span>
-                    )}
-                  </div>
-                  {(item.caption || item.location) && (
-                    <div className="mt-3">
-                      {item.caption && <p className="text-sm text-foreground">{item.caption}</p>}
-                      {item.location && <p className="mt-1 text-xs text-foreground-muted">{item.location}</p>}
-                    </div>
-                  )}
-                </a>
-              </Reveal>
+                {cat.label}
+              </button>
             )
           })}
         </div>
-      </Container>
-    </Section>
+
+        {/* Gallery Grid */}
+        <motion.div
+          layout
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"
+        >
+          <AnimatePresence>
+            {filteredItems.map((item, index) => {
+              const originalIndex = items.findIndex((orig) => orig.id === item.id)
+
+              return (
+                <motion.div
+                  key={item.id}
+                  layout
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.4 }}
+                  className="w-full"
+                >
+                  <MemoryImage
+                    src={item.src || ''}
+                    alt={item.alt || item.title || 'Memory'}
+                    aspectRatio="portrait"
+                    caption={item.caption || item.title || undefined}
+                    location={item.location || undefined}
+                    onClick={() => openViewer(originalIndex >= 0 ? originalIndex : index)}
+                  />
+                </motion.div>
+              )
+            })}
+          </AnimatePresence>
+        </motion.div>
+
+        {filteredItems.length === 0 && (
+          <div className="text-center py-16 text-foreground-muted text-sm font-sans">
+            No memories found in this category.
+          </div>
+        )}
+
+      </div>
+    </section>
   )
 }
