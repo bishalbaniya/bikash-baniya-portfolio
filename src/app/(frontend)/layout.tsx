@@ -2,6 +2,7 @@ import { Header } from '@/components/layout/Header'
 import { SiteFooter } from '@/components/layout/SiteFooter'
 import { BackgroundMusic } from '@/components/audio/BackgroundMusic'
 import { PageTransition } from '@/components/common/PageTransition'
+import { ThemeAtmosphere } from '@/components/common/ThemeAtmosphere'
 import { getSiteSettings } from '@/lib/cms-queries'
 
 export default async function FrontendLayout({
@@ -13,7 +14,7 @@ export default async function FrontendLayout({
   const siteName = settings?.siteName || 'Bikash Baniya'
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground">
+    <ThemeAtmosphere>
       <Header siteName={siteName} />
 
       <main id="main-content" className="flex-1 flex flex-col">
@@ -24,6 +25,7 @@ export default async function FrontendLayout({
 
       <BackgroundMusic />
       <SiteFooter />
-    </div>
+    </ThemeAtmosphere>
   )
 }
+

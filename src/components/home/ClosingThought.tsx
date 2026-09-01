@@ -5,7 +5,7 @@ import { ScrollReveal } from '@/components/common/ScrollReveal'
 
 export function ClosingThought() {
   return (
-    <section className="py-16 sm:py-20 md:py-28 border-t border-border-subtle bg-home-bg">
+    <section className="py-16 sm:py-20 md:py-28 bg-home-bg">
       <div className="mx-auto max-w-2xl px-6 md:px-8 text-center space-y-6">
         
         <ScrollReveal className="inline-flex items-center gap-2 text-[11px] font-sans font-medium tracking-[0.25em] uppercase text-accent">

@@ -17,11 +17,11 @@ export function MemoryPreview({ memories }: MemoryPreviewProps) {
   const [leadMemory, secondMemory, thirdMemory] = selectedMemories
 
   return (
-    <section className="py-14 sm:py-18 md:py-24 border-t border-border-subtle bg-home-bg">
+    <section className="py-14 sm:py-18 md:py-24 bg-home-bg">
       <div className="mx-auto max-w-6xl px-6 sm:px-8 md:px-12 space-y-12">
         
         {/* Section Header */}
-        <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-border/60 pb-5">
+        <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-2 text-[11px] font-sans font-medium tracking-[0.25em] uppercase text-accent">
               <ImageIcon className="h-3.5 w-3.5" />

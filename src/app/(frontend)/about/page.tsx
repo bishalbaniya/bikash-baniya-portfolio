@@ -95,7 +95,7 @@ export default async function AboutPage() {
             </ScrollReveal>
           </div>
 
-          <ScrollReveal delay={160} className="pt-8 border-t border-border/60 flex items-center justify-between">
+          <ScrollReveal delay={160} className="pt-8 flex items-center justify-between">
             <Link
               href="/journey"
               className="inline-flex items-center gap-2 text-xs uppercase tracking-wider text-accent hover:text-foreground font-medium transition-colors font-sans"

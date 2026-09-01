@@ -24,7 +24,8 @@ export function JourneyChapter({ entry, index = 0 }: JourneyChapterProps) {
   const chapterTitle = chapterLabels[entry.chapter] || `Chapter ${index + 1}`
   const imageUrl = getMediaUrl(entry.primaryImage)
   const yearText = entry.yearLabel || 'Milestone'
-  const isImageLeft = index % 2 === 1
+  const isImageLeft = index % 2 === 0
+  const rotateDeg = index % 2 === 0 ? '-1deg' : '1deg'
 
   return (
     <ScrollReveal
@@ -52,22 +53,25 @@ export function JourneyChapter({ entry, index = 0 }: JourneyChapterProps) {
           )}
         </div>
 
-        <h2 className="font-display text-3xl sm:text-4xl text-journey-text font-normal tracking-tight">
+        <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.6rem] text-journey-text font-normal tracking-tight leading-[1.2]">
           {entry.title}
         </h2>
 
-        {/* Editorial Text Flow with Floating Photo Block (Desktop wrap / Side-by-side) */}
+        {/* Editorial Text Flow with Floating Photo Block (Desktop wrap / Alternating Side-by-side) */}
         <div className="pt-2 text-journey-muted font-sans text-sm sm:text-base leading-relaxed overflow-hidden">
           
           {imageUrl && (
             <div
-              className={`mb-6 sm:mb-4 w-full sm:w-[260px] md:w-[290px] ${
+              className={`mb-6 sm:mb-4 w-full sm:w-[280px] md:w-[320px] ${
                 isImageLeft
                   ? 'sm:float-left sm:mr-8'
                   : 'sm:float-right sm:ml-8'
               }`}
             >
-              <div className="transform hover:rotate-0 transition-transform duration-500 shadow-photo rounded-md bg-white p-2">
+              <div
+                style={{ transform: `rotate(${rotateDeg})` }}
+                className="hover:!rotate-0 transition-transform duration-500 shadow-photo rounded-md bg-white p-2"
+              >
                 <MemoryPhoto
                   src={imageUrl}
                   alt={entry.title}
@@ -87,7 +91,7 @@ export function JourneyChapter({ entry, index = 0 }: JourneyChapterProps) {
           )}
 
           {entry.story && (
-            <div className="space-y-4">
+            <div className="space-y-4 text-journey-text/90">
               <CMSRichText data={entry.story} />
             </div>
           )}
@@ -100,7 +104,7 @@ export function JourneyChapter({ entry, index = 0 }: JourneyChapterProps) {
           )}
 
           {entry.academicResult && entry.academicResult.label && entry.academicResult.value && (
-            <div className="mt-4 rounded-lg border border-border/80 bg-journey-elevated p-3 max-w-xs shadow-soft clear-both">
+            <div className="mt-4 rounded-lg border border-border-journey bg-journey-elevated p-3.5 max-w-xs shadow-soft clear-both">
               <p className="text-xs text-journey-muted font-sans">{entry.academicResult.label}</p>
               <p className="text-base font-display font-medium text-accent">{entry.academicResult.value}</p>
             </div>
@@ -112,3 +116,4 @@ export function JourneyChapter({ entry, index = 0 }: JourneyChapterProps) {
     </ScrollReveal>
   )
 }
+

@@ -39,23 +39,17 @@ export default async function PoetryPage() {
       <StructuredData scripts={structuredDataPromise} />
       
       <Section spacing="chapter" className="pt-8 sm:pt-12 md:pt-16 pb-16 md:pb-24">
-        <Container width="wide" className="max-w-5xl">
+        <Container width="wide" className="max-w-6xl lg:max-w-7xl">
           
-          {/* Natural Literary Header */}
-          <ScrollReveal className="space-y-3 mb-12 md:mb-16 border-b border-poetry-border pb-8">
-            <span className="text-[11px] font-sans font-medium tracking-[0.25em] uppercase text-poetry-accent">
-              Poetry & Ghazals
-            </span>
+          {/* Quiet Reading Room Header */}
+          <ScrollReveal className="space-y-3 mb-10 md:mb-14">
             <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl text-poetry-text font-normal tracking-tight">
               Words written along the way.
             </h1>
-            <p className="text-base sm:text-lg text-poetry-muted leading-relaxed font-sans max-w-xl">
-              Observations, quiet reflections, and verses kept through different moments.
-            </p>
           </ScrollReveal>
 
           {/* Wide Asymmetric Poetry Archive List */}
-          <div className="space-y-3">
+          <div className="space-y-4">
             {poems.map((poem, index) => (
               <PoemCard key={poem.id || poem.slug} poem={poem} index={index} />
             ))}
@@ -72,3 +66,4 @@ export default async function PoetryPage() {
     </div>
   )
 }
+

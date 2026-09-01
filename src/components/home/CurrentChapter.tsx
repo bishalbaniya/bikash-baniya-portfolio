@@ -14,7 +14,7 @@ export function CurrentChapter({
   location = 'South Korea',
 }: CurrentChapterProps) {
   return (
-    <section className="py-14 sm:py-18 md:py-24 border-t border-border-subtle bg-home-bg">
+    <section className="py-14 sm:py-18 md:py-24 bg-home-bg">
       <div className="mx-auto max-w-4xl px-6 sm:px-8 md:px-12">
         
         <ScrollReveal className="relative rounded-2xl border border-border/80 bg-home-elevated p-6 sm:p-10 md:p-12 shadow-medium">

@@ -9,9 +9,9 @@ export async function SiteFooter() {
   const siteName = settings?.siteName || profile?.fullName || 'Bikash Baniya'
 
   return (
-    <footer className="mt-auto border-t border-border/70 bg-background/50 py-16">
+    <footer className="mt-auto bg-background-elevated/40 py-16">
       <div className="mx-auto max-w-5xl px-6 md:px-8">
-        <div className="flex flex-col md:flex-row md:items-baseline md:justify-between gap-8 pb-12 border-b border-border/50">
+        <div className="flex flex-col md:flex-row md:items-baseline md:justify-between gap-8 pb-10">
           <div className="space-y-2 max-w-sm">
             <span className="font-display text-2xl font-medium tracking-tight text-foreground">
               {siteName}

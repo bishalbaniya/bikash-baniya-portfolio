@@ -5,7 +5,7 @@ import { ScrollReveal } from '@/components/common/ScrollReveal'
 
 export function GalleryIntro() {
   return (
-    <Section spacing="chapter" className="bg-gallery-bg text-gallery-text border-b border-gallery-border">
+    <Section spacing="chapter" className="bg-gallery-bg text-gallery-text pt-10 sm:pt-14 pb-4 md:pb-6">
       <Container width="narrow">
         <ScrollReveal className="text-center space-y-4">
           <Eyebrow className="text-gallery-accent">Photograph Archive</Eyebrow>

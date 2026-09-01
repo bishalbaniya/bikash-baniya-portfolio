@@ -1,6 +1,7 @@
 @import "./design-tokens.css";
 
-:root {
+:root,
+[data-theme="home"] {
   --background: var(--bg-home);
   --background-elevated: var(--bg-home-elevated);
   --background-subtle: var(--bg-home-subtle);
@@ -19,6 +20,69 @@
   --accent-warm: var(--accent-warm);
 
   --focus: var(--accent-sepia);
+}
+
+[data-theme="journey"] {
+  --background: var(--bg-journey);
+  --background-elevated: var(--bg-journey-elevated);
+  --background-subtle: #EBEBE7;
+
+  --foreground: var(--text-journey);
+  --foreground-muted: var(--text-journey-muted);
+  --foreground-faint: #8E8D88;
+
+  --border: var(--border-journey);
+  --border-subtle: rgba(0, 0, 0, 0.03);
+  --border-strong: rgba(0, 0, 0, 0.12);
+
+  --accent: var(--accent-journey);
+  --accent-light: #94826F;
+  --accent-secondary: var(--accent-forest);
+  --accent-warm: var(--accent-warm);
+
+  --focus: var(--accent-journey);
+}
+
+[data-theme="poetry"] {
+  --background: var(--bg-poetry);
+  --background-elevated: var(--bg-poetry-elevated);
+  --background-subtle: #EFE8DD;
+
+  --foreground: var(--text-poetry);
+  --foreground-muted: var(--text-poetry-muted);
+  --foreground-faint: #8D8479;
+
+  --border: var(--border-poetry);
+  --border-subtle: rgba(138, 93, 59, 0.08);
+  --border-strong: rgba(138, 93, 59, 0.22);
+
+  --accent: var(--accent-poetry);
+  --accent-light: #A3754E;
+  --accent-secondary: var(--accent-forest);
+  --accent-warm: var(--accent-warm);
+
+  --focus: var(--accent-poetry);
+}
+
+[data-theme="gallery"] {
+  --background: var(--bg-gallery);
+  --background-elevated: var(--bg-gallery-elevated);
+  --background-subtle: #1C1A19;
+
+  --foreground: var(--text-gallery);
+  --foreground-muted: var(--text-gallery-muted);
+  --foreground-faint: var(--text-gallery-faint);
+
+  --border: var(--border-gallery);
+  --border-subtle: rgba(255, 255, 255, 0.04);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  --accent: var(--accent-gallery);
+  --accent-light: #E0B48A;
+  --accent-secondary: #7B8F80;
+  --accent-warm: var(--accent-gallery);
+
+  --focus: var(--accent-gallery);
 }
 
 @theme inline {
