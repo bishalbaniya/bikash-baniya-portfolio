@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react'
 
 interface ScrollRevealProps {
   children: React.ReactNode
+  id?: string
   className?: string
   delay?: number
   threshold?: number
@@ -11,6 +12,7 @@ interface ScrollRevealProps {
 
 export function ScrollReveal({
   children,
+  id,
   className = '',
   delay = 0,
   threshold = 0.08,
@@ -22,7 +24,6 @@ export function ScrollReveal({
     const node = ref.current
     if (!node) return
 
-    // Lightweight native IntersectionObserver with single execution
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -46,6 +47,7 @@ export function ScrollReveal({
   return (
     <div
       ref={ref}
+      id={id}
       style={{
         transitionDelay: delay ? `${delay}ms` : undefined,
       }}

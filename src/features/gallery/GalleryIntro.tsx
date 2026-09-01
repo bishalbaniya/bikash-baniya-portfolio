@@ -5,15 +5,15 @@ import { ScrollReveal } from '@/components/common/ScrollReveal'
 
 export function GalleryIntro() {
   return (
-    <Section spacing="chapter" className="bg-background">
+    <Section spacing="chapter" className="bg-gallery-bg text-gallery-text border-b border-gallery-border">
       <Container width="narrow">
-        <ScrollReveal className="text-center">
-          <Eyebrow>Fragments</Eyebrow>
-          <h1 className="mt-6 font-display text-4xl leading-display tracking-tight sm:text-5xl lg:text-6xl">
+        <ScrollReveal className="text-center space-y-4">
+          <Eyebrow className="text-gallery-accent">Photograph Archive</Eyebrow>
+          <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl text-gallery-text font-normal tracking-tight">
             Places, people, and ordinary days.
           </h1>
-          <p className="mt-8 text-base leading-body text-foreground-muted sm:text-lg">
-            A small visual record of the places and moments that became part of the journey.
+          <p className="text-base sm:text-lg text-gallery-muted leading-relaxed font-sans max-w-lg mx-auto">
+            A preserved visual record of places and moments that became part of the journey.
           </p>
         </ScrollReveal>
       </Container>

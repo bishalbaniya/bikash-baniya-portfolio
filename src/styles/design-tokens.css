@@ -1,24 +1,59 @@
 :root {
-  /* Core Book & Linen Color Palette */
-  --bg-primary: #F8F6F2;
-  --bg-elevated: #FCFBF8;
-  --bg-card: #FFFFFF;
-  --bg-cool: #F2EFE9;
-  --bg-paper-dark: #1F1D1A;
+  /* ----------------------------------------------------
+     Surface Atmosphere 1: Warm Ivory (Homepage / General)
+  ---------------------------------------------------- */
+  --bg-home: #FAF8F5;
+  --bg-home-elevated: #FFFFFF;
+  --bg-home-subtle: #F3EFE8;
+  --text-home: #22201E;
+  --text-home-muted: #6E6862;
+  --text-home-faint: #A49D94;
 
-  --text-primary: #222222;
-  --text-muted: #6B6B6B;
-  --text-faint: #9E9E9E;
-  --text-inverse: #F8F6F2;
+  /* ----------------------------------------------------
+     Surface Atmosphere 2: Manuscript Parchment (Poetry Room)
+  ---------------------------------------------------- */
+  --bg-poetry: #F6F1EA;
+  --bg-poetry-elevated: #FDFBF7;
+  --bg-poetry-card: #FFFFFF;
+  --text-poetry: #1C1917;
+  --text-poetry-muted: #665E55;
+  --accent-poetry: #825E38;
+  --border-poetry: rgba(130, 94, 56, 0.15);
 
+  /* ----------------------------------------------------
+     Surface Atmosphere 3: Photograph Darkroom (Memories / Gallery Archive)
+  ---------------------------------------------------- */
+  --bg-gallery: #181716;
+  --bg-gallery-elevated: #22201E;
+  --bg-gallery-card: #2B2825;
+  --text-gallery: #F5F2ED;
+  --text-gallery-muted: #A8A29A;
+  --text-gallery-faint: #706B63;
+  --accent-gallery: #D4A373;
+  --border-gallery: rgba(255, 255, 255, 0.1);
+
+  /* ----------------------------------------------------
+     Surface Atmosphere 4: Cartographic Journey Path (Journey Timeline)
+  ---------------------------------------------------- */
+  --bg-journey: #F8F7F4;
+  --bg-journey-elevated: #FFFFFF;
+  --text-journey: #232220;
+  --text-journey-muted: #686560;
+  --accent-journey: #8B7355;
+  --timeline-line: rgba(139, 115, 85, 0.28);
+  --timeline-dot: #8B7355;
+
+  /* ----------------------------------------------------
+     Shared Accent, Ink & Dividers
+  ---------------------------------------------------- */
   --accent-sepia: #8B7355;
-  --accent-sepia-light: #A48D6E;
+  --accent-sepia-light: #A89070;
   --accent-warm: #A66E46;
-  --accent-forest: #4A584E;
+  --accent-forest: #445448;
 
   --border-soft: rgba(0, 0, 0, 0.08);
-  --border-subtle: rgba(0, 0, 0, 0.05);
-  --border-strong: rgba(0, 0, 0, 0.15);
+  --border-subtle: rgba(0, 0, 0, 0.04);
+  --border-strong: rgba(0, 0, 0, 0.16);
 
   --selection-bg: #EAE1D2;
   --selection-text: #222222;
@@ -27,11 +62,4 @@
   --site-max-width: 1200px;
   --content-max-width: 1040px;
   --reading-width: 58ch;
-
-  /* Editorial Spacing */
-  --space-unit: 8px;
-
-  /* Curves and Durations */
-  --ease-editorial: cubic-bezier(0.25, 0.1, 0.25, 1);
-  --duration-smooth: 400ms;
 }

@@ -4,7 +4,6 @@ import { TimelineWrapper } from '@/features/journey/TimelineWrapper'
 import { JourneyChapter } from '@/features/journey/JourneyChapter'
 import { JourneyPoetryInterlude } from '@/features/journey/JourneyPoetryInterlude'
 import { JourneyClosing } from '@/features/journey/JourneyClosing'
-import { Reveal } from '@/components/motion/Reveal'
 import { getJourneyEntries, getSiteSettings } from '@/lib/cms-queries'
 import { buildMetadata } from '@/lib/seo'
 import { getJourneyStructuredData } from '@/lib/structured-data'
@@ -36,20 +35,18 @@ export default async function JourneyPage() {
   )
 
   return (
-    <>
+    <div className="bg-journey-bg text-journey-text min-h-screen">
       <StructuredData scripts={structuredDataPromise} />
       <JourneyIntro />
       <TimelineWrapper>
-        <div className="journey-chapters">
+        <div className="journey-chapters space-y-12">
           {entries.docs.map((entry, index) => (
-            <Reveal key={entry.id}>
-              <JourneyChapter entry={entry} index={index} />
-            </Reveal>
+            <JourneyChapter key={entry.id} entry={entry} index={index} />
           ))}
           <JourneyPoetryInterlude />
         </div>
       </TimelineWrapper>
       <JourneyClosing />
-    </>
+    </div>
   )
 }

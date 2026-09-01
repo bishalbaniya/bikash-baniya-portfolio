@@ -38,7 +38,7 @@ export function MasonryGallery({ items }: MasonryGalleryProps) {
   return (
     <div className="space-y-12">
       
-      {/* Literary Filter Bar */}
+      {/* Film Strip / Archive Filter Bar */}
       <div className="flex flex-wrap items-center justify-center gap-2 md:gap-3 py-2">
         {categories.map((cat) => {
           const isActive = selectedCategory === cat.id
@@ -48,8 +48,8 @@ export function MasonryGallery({ items }: MasonryGalleryProps) {
               onClick={() => setSelectedCategory(cat.id)}
               className={`rounded-full px-4 py-1.5 text-xs font-sans tracking-wider uppercase transition-all duration-300 ${
                 isActive
-                  ? 'bg-accent text-background font-medium shadow-sm'
-                  : 'bg-background-elevated border border-border/80 text-foreground-muted hover:text-foreground hover:border-accent/40'
+                  ? 'bg-gallery-accent text-gallery-bg font-semibold shadow-sm'
+                  : 'bg-gallery-elevated border border-gallery-border text-gallery-muted hover:text-gallery-text hover:border-gallery-accent/50'
               }`}
             >
               {cat.label}
@@ -58,14 +58,13 @@ export function MasonryGallery({ items }: MasonryGalleryProps) {
         })}
       </div>
 
-      {/* Masonry / Organic Staggered Columns */}
+      {/* Masonry / Organic Staggered Columns on Darkroom Canvas */}
       <motion.div
         layout
         className="columns-1 sm:columns-2 lg:columns-3 gap-6 md:gap-8 space-y-6 md:space-y-8"
       >
         <AnimatePresence>
           {filteredItems.map((item, index) => {
-            // Determine organic aspect ratio and subtle rotation based on index and item data
             const aspects: Array<'portrait' | 'landscape' | 'golden' | 'square'> = [
               'portrait',
               'landscape',
@@ -75,18 +74,18 @@ export function MasonryGallery({ items }: MasonryGalleryProps) {
               'square',
             ]
             const aspect = (item.aspect as 'portrait' | 'landscape' | 'golden' | 'square') || aspects[index % aspects.length]
-            const rotationDegree = index % 3 === 0 ? '-0.75deg' : index % 3 === 1 ? '0.75deg' : '0deg'
+            const rotationDegree = index % 4 === 0 ? '-1.5deg' : index % 4 === 1 ? '1.5deg' : index % 4 === 2 ? '-0.8deg' : '0.8deg'
 
             return (
               <motion.div
                 layout
                 key={item.id}
-                initial={{ opacity: 0, scale: 0.96 }}
+                initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.6, delay: (index % 6) * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.5, delay: (index % 6) * 0.05, ease: [0.22, 1, 0.36, 1] }}
                 style={{ transform: `rotate(${rotationDegree})` }}
-                className="break-inside-avoid hover:!rotate-0 transition-transform duration-500"
+                className="break-inside-avoid hover:!rotate-0 transition-transform duration-500 rounded-md bg-white p-2 shadow-photo"
               >
                 <MemoryPhoto
                   src={item.src}
@@ -108,8 +107,8 @@ export function MasonryGallery({ items }: MasonryGalleryProps) {
 
       {/* Empty State */}
       {filteredItems.length === 0 && (
-        <div className="py-20 text-center text-foreground-muted font-sans text-sm">
-          No memory fragments preserved in this category yet.
+        <div className="py-20 text-center text-gallery-muted font-sans text-sm">
+          No photograph fragments preserved in this archive folder yet.
         </div>
       )}
 

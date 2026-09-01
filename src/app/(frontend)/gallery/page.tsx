@@ -74,11 +74,11 @@ export default async function GalleryPage() {
   )
 
   return (
-    <>
+    <div className="bg-gallery-bg text-gallery-text min-h-screen pb-16">
       <StructuredData scripts={structuredDataPromise} />
       <GalleryIntro />
       <GalleryGrid items={orderedGalleryItems} />
       <GalleryViewerClient items={orderedGalleryItems} />
-    </>
+    </div>
   )
 }
