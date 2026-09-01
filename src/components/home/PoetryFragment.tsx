@@ -18,8 +18,8 @@ export function PoetryFragment({ poem }: PoetryFragmentProps) {
     : poem.first_line ? [poem.first_line] : ['I carried yesterday', 'into every tomorrow.']
 
   return (
-    <section className="py-14 sm:py-18 md:py-24 bg-poetry-bg text-poetry-text">
-      <div className="mx-auto max-w-3xl px-6 md:px-8 text-center space-y-8">
+    <section className="py-10 sm:py-14 md:py-18 bg-poetry-bg text-poetry-text">
+      <div className="mx-auto max-w-3xl px-6 md:px-8 text-center space-y-6">
         
         {/* Section Header */}
         <ScrollReveal className="flex items-center justify-center gap-3">

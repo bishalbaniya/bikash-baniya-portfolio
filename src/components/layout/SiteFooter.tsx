@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { getSiteSettings, getSiteProfile } from '@/lib/cms-queries'
 
 export async function SiteFooter() {
@@ -7,44 +6,35 @@ export async function SiteFooter() {
     getSiteProfile(),
   ])
   const siteName = settings?.siteName || profile?.fullName || 'Bikash Baniya'
+  const contactEmail = profile?.contactEmail
 
   return (
-    <footer className="mt-auto bg-background-elevated/40 py-16">
+    <footer className="mt-auto py-10 sm:py-12 bg-transparent text-foreground-muted">
       <div className="mx-auto max-w-5xl px-6 md:px-8">
-        <div className="flex flex-col md:flex-row md:items-baseline md:justify-between gap-8 pb-10">
-          <div className="space-y-2 max-w-sm">
-            <span className="font-display text-2xl font-medium tracking-tight text-foreground">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-sans">
+          <div className="flex items-center gap-3">
+            <span className="font-display text-base font-medium text-foreground tracking-tight">
               {siteName}
             </span>
-            <p className="text-xs text-foreground-muted leading-relaxed font-sans">
-              A digital collection of memories, stanzas, and chapters carried from Manahari to South Korea.
-            </p>
+            {contactEmail && (
+              <>
+                <span className="text-foreground-faint">·</span>
+                <a
+                  href={`mailto:${contactEmail}`}
+                  className="text-foreground-muted hover:text-foreground transition-colors"
+                >
+                  {contactEmail}
+                </a>
+              </>
+            )}
           </div>
 
-          <div className="flex flex-wrap gap-8 text-xs font-medium tracking-wider uppercase text-foreground-muted">
-            <Link href="/journey" className="hover:text-foreground transition-colors">
-              Journey
-            </Link>
-            <Link href="/poetry" className="hover:text-foreground transition-colors">
-              Poetry
-            </Link>
-            <Link href="/gallery" className="hover:text-foreground transition-colors">
-              Memories
-            </Link>
-            <Link href="/notebook" className="hover:text-foreground transition-colors">
-              Notebook
-            </Link>
-            <Link href="/about" className="hover:text-foreground transition-colors">
-              About
-            </Link>
-          </div>
-        </div>
-
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-foreground-faint font-sans">
-          <p>© {new Date().getFullYear()} {siteName}. All words & photographs preserved.</p>
-          <p className="italic">Written & remembered with care.</p>
+          <p className="text-[11px] text-foreground-faint">
+            © {new Date().getFullYear()} {siteName}. All memories & verses preserved.
+          </p>
         </div>
       </div>
     </footer>
   )
 }
+

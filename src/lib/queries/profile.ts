@@ -1,8 +1,13 @@
-import { createPublicClient, createClient } from '../supabase/server'
+import { cache } from 'react'
+import { createPublicClient, createClient, isSupabaseConfigured } from '../supabase/server'
 import type { Profile } from '../types/database'
 import { dummyProfile } from '../dummy-content'
 
-export async function getProfile(): Promise<Profile | null> {
+export const getProfile = cache(async function getProfile(): Promise<Profile | null> {
+  if (!isSupabaseConfigured()) {
+    return dummyProfile as unknown as Profile
+  }
+
   try {
     const supabase = createPublicClient()
     const { data, error } = await supabase
@@ -20,7 +25,7 @@ export async function getProfile(): Promise<Profile | null> {
     console.error('[getProfile] Error fetching profile:', error)
     return dummyProfile as unknown as Profile
   }
-}
+})
 
 export async function updateProfile(profileData: Partial<Profile>): Promise<{ success: boolean; data?: Profile; error?: string }> {
   try {

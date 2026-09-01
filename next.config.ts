@@ -59,6 +59,15 @@ const nextConfig: NextConfig = {
       },
     ]
   },
+  async redirects() {
+    return [
+      {
+        source: '/gallery',
+        destination: '/memories',
+        permanent: true,
+      },
+    ]
+  },
 }
 
 export default nextConfig

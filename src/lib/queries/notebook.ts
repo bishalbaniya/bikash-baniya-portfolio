@@ -1,8 +1,27 @@
-import { createPublicClient, createClient } from '../supabase/server'
+import { cache } from 'react'
+import { createPublicClient, createClient, isSupabaseConfigured } from '../supabase/server'
 import type { NotebookEntry } from '../types/database'
 import { dummyNotebookEntries } from '../dummy-content'
 
-export async function getNotebookEntries(): Promise<{ docs: NotebookEntry[]; totalDocs: number }> {
+const fallbackNotebookDocs: NotebookEntry[] = dummyNotebookEntries.map((n) => ({
+  id: String(n.id),
+  title: n.title,
+  slug: n.slug,
+  content: n.content,
+  cover_image: undefined,
+  date: n.entryDate,
+  location: n.location,
+  language: n.language,
+  is_featured: n.featured,
+  created_at: n.createdAt,
+  updated_at: n.updatedAt,
+})) as NotebookEntry[]
+
+export const getNotebookEntries = cache(async function getNotebookEntries(): Promise<{ docs: NotebookEntry[]; totalDocs: number }> {
+  if (!isSupabaseConfigured()) {
+    return { docs: fallbackNotebookDocs, totalDocs: fallbackNotebookDocs.length }
+  }
+
   try {
     const supabase = createPublicClient()
     const { data, error } = await supabase
@@ -11,30 +30,21 @@ export async function getNotebookEntries(): Promise<{ docs: NotebookEntry[]; tot
       .order('created_at', { ascending: false })
 
     if (error || !data || data.length === 0) {
-      const fallbackDocs = dummyNotebookEntries.map((n) => ({
-        id: String(n.id),
-        title: n.title,
-        slug: n.slug,
-        content: n.content,
-        cover_image: undefined,
-        date: n.entryDate,
-        location: n.location,
-        language: n.language,
-        is_featured: n.featured,
-        created_at: n.createdAt,
-        updated_at: n.updatedAt,
-      })) as NotebookEntry[]
-      return { docs: fallbackDocs, totalDocs: fallbackDocs.length }
+      return { docs: fallbackNotebookDocs, totalDocs: fallbackNotebookDocs.length }
     }
 
     return { docs: data as NotebookEntry[], totalDocs: data.length }
   } catch (error) {
     console.error('[getNotebookEntries] Error fetching notebook:', error)
-    return { docs: [], totalDocs: 0 }
+    return { docs: fallbackNotebookDocs, totalDocs: fallbackNotebookDocs.length }
   }
-}
+})
 
-export async function getNotebookEntryBySlug(slug: string): Promise<NotebookEntry | null> {
+export const getNotebookEntryBySlug = cache(async function getNotebookEntryBySlug(slug: string): Promise<NotebookEntry | null> {
+  if (!isSupabaseConfigured()) {
+    return fallbackNotebookDocs.find((n) => n.slug === slug) || null
+  }
+
   try {
     const supabase = createPublicClient()
     const { data, error } = await supabase
@@ -51,11 +61,16 @@ export async function getNotebookEntryBySlug(slug: string): Promise<NotebookEntr
     return data as NotebookEntry
   } catch (error) {
     console.error('[getNotebookEntryBySlug] Error:', error)
-    return null
+    return fallbackNotebookDocs.find((n) => n.slug === slug) || null
   }
-}
+})
 
-export async function getFeaturedNotebookEntries(): Promise<{ docs: NotebookEntry[]; totalDocs: number }> {
+export const getFeaturedNotebookEntries = cache(async function getFeaturedNotebookEntries(): Promise<{ docs: NotebookEntry[]; totalDocs: number }> {
+  if (!isSupabaseConfigured()) {
+    const featured = fallbackNotebookDocs.filter((n) => n.is_featured)
+    return { docs: featured.length > 0 ? featured : fallbackNotebookDocs.slice(0, 6), totalDocs: featured.length }
+  }
+
   try {
     const supabase = createPublicClient()
     const { data, error } = await supabase
@@ -72,9 +87,9 @@ export async function getFeaturedNotebookEntries(): Promise<{ docs: NotebookEntr
     return { docs: data as NotebookEntry[], totalDocs: data.length }
   } catch (error) {
     console.error('[getFeaturedNotebookEntries] Error:', error)
-    return { docs: [], totalDocs: 0 }
+    return { docs: fallbackNotebookDocs.slice(0, 6), totalDocs: fallbackNotebookDocs.length }
   }
-}
+})
 
 export async function createNotebookEntry(entry: Partial<NotebookEntry>): Promise<{ success: boolean; data?: NotebookEntry; error?: string }> {
   try {

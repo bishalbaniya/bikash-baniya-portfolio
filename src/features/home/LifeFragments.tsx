@@ -79,7 +79,7 @@ export function LifeFragments({ fragments }: LifeFragmentsProps) {
             </p>
           </div>
           <div className="lg:col-span-3 lg:col-start-10 lg:justify-self-end">
-            <TextLink href="/gallery">View the gallery</TextLink>
+            <TextLink href="/memories">View memory archive</TextLink>
           </div>
         </header>
 

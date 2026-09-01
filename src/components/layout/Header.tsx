@@ -13,7 +13,7 @@ type HeaderProps = {
 const navItems = [
   { href: '/journey', label: 'Journey' },
   { href: '/poetry', label: 'Poetry' },
-  { href: '/gallery', label: 'Memories' },
+  { href: '/memories', label: 'Memories' },
   { href: '/notebook', label: 'Notebook' },
   { href: '/about', label: 'About' },
 ]

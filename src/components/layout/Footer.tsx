@@ -23,8 +23,8 @@ export function FooterNav() {
       <Link href="/poetry" className="text-foreground-muted hover:text-foreground transition-colors duration-260">
         Poetry
       </Link>
-      <Link href="/gallery" className="text-foreground-muted hover:text-foreground transition-colors duration-260">
-        Gallery
+      <Link href="/memories" className="text-foreground-muted hover:text-foreground transition-colors duration-260">
+        Memories
       </Link>
       <Link href="/about" className="text-foreground-muted hover:text-foreground transition-colors duration-260">
         About

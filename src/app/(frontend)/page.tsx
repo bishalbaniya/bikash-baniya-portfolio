@@ -6,8 +6,8 @@ import { CurrentChapter } from '@/components/home/CurrentChapter'
 import { ClosingThought } from '@/components/home/ClosingThought'
 import { getProfile } from '@/lib/queries/profile'
 import { getJourneyEntries } from '@/lib/queries/journey'
-import { getFeaturedPoems, getPoems } from '@/lib/queries/poems'
-import { getFeaturedMemories, getMemories } from '@/lib/queries/memories'
+import { getFeaturedPoems } from '@/lib/queries/poems'
+import { getFeaturedMemories } from '@/lib/queries/memories'
 import { getSiteSettings } from '@/lib/queries/settings'
 import { buildMetadata } from '@/lib/seo'
 import { getHomepageStructuredData } from '@/lib/structured-data'
@@ -43,21 +43,17 @@ export default async function Home() {
     profile,
     journeyResult,
     featuredPoemsResult,
-    allPoemsResult,
     featuredMemoriesResult,
-    allMemoriesResult,
   ] = await Promise.all([
     getProfile(),
     getJourneyEntries(),
     getFeaturedPoems(),
-    getPoems(),
     getFeaturedMemories(),
-    getMemories(),
   ])
 
   const journeyEntries = journeyResult.docs
-  const featuredPoem = featuredPoemsResult.docs[0] || allPoemsResult.docs[0] || null
-  const memories = featuredMemoriesResult.docs.length > 0 ? featuredMemoriesResult.docs : allMemoriesResult.docs
+  const featuredPoem = featuredPoemsResult.docs[0] || null
+  const memories = featuredMemoriesResult.docs
 
   return (
     <>

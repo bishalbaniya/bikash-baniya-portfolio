@@ -14,12 +14,12 @@ export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings()
-  const description = settings?.siteDescription || 'Places, people and ordinary days from different chapters of my journey.'
+  const description = settings?.siteDescription || 'A collection of places, faces, and moments from Bikash Baniya.'
 
   return buildMetadata({
-    title: 'Fragments | Bikash Baniya',
+    title: 'Memories | Bikash Baniya',
     description,
-    url: '/gallery',
+    url: '/memories',
     type: 'website',
   })
 }
@@ -51,7 +51,7 @@ function mapGalleryItem(item: GalleryItems, index: number): GalleryItem {
   }
 }
 
-export default async function GalleryPage() {
+export default async function MemoriesPage() {
   const items = await getGalleryItems()
   const galleryItems = items.docs.map(mapGalleryItem)
 
@@ -65,8 +65,8 @@ export default async function GalleryPage() {
     : galleryItems
 
   const structuredDataPromise = getGalleryStructuredData(
-    'Fragments',
-    '/gallery',
+    'Memories',
+    '/memories',
     orderedGalleryItems.map((item) => ({
       url: item.src || '',
       caption: item.caption || item.title || item.category || undefined,

@@ -1,8 +1,31 @@
-import { createPublicClient, createClient } from '../supabase/server'
+import { cache } from 'react'
+import { createPublicClient, createClient, isSupabaseConfigured } from '../supabase/server'
 import type { Poem } from '../types/database'
 import { dummyPoems } from '../dummy-content'
 
-export async function getPoems(): Promise<{ docs: Poem[]; totalDocs: number }> {
+const fallbackPoemDocs: Poem[] = dummyPoems.map((p) => ({
+  id: String(p.id),
+  title: p.title,
+  slug: p.slug,
+  language: p.language,
+  poem_type: p.poemType,
+  first_line: p.excerpt,
+  full_poem: 'Temporary poem content used only to test typography, stanza spacing, and reading layout.\n\nAnother temporary line for spacing.\n\nA second stanza used only for visual testing.',
+  cover_image: undefined,
+  audio_url: undefined,
+  written_at: p.writtenAt,
+  written_location: p.writtenLocation,
+  homepage_featured: p.featured,
+  display_order: p.featuredOrder,
+  created_at: p.createdAt,
+  updated_at: p.updatedAt,
+})) as Poem[]
+
+export const getPoems = cache(async function getPoems(): Promise<{ docs: Poem[]; totalDocs: number }> {
+  if (!isSupabaseConfigured()) {
+    return { docs: fallbackPoemDocs, totalDocs: fallbackPoemDocs.length }
+  }
+
   try {
     const supabase = createPublicClient()
     const { data, error } = await supabase
@@ -11,34 +34,22 @@ export async function getPoems(): Promise<{ docs: Poem[]; totalDocs: number }> {
       .order('display_order', { ascending: true })
 
     if (error || !data || data.length === 0) {
-      const fallbackDocs = dummyPoems.map((p) => ({
-        id: String(p.id),
-        title: p.title,
-        slug: p.slug,
-        language: p.language,
-        poem_type: p.poemType,
-        first_line: p.excerpt,
-        full_poem: 'Temporary poem content used only to test typography, stanza spacing, and reading layout.\n\nAnother temporary line for spacing.\n\nA second stanza used only for visual testing.',
-        cover_image: undefined,
-        audio_url: undefined,
-        written_at: p.writtenAt,
-        written_location: p.writtenLocation,
-        homepage_featured: p.featured,
-        display_order: p.featuredOrder,
-        created_at: p.createdAt,
-        updated_at: p.updatedAt,
-      })) as Poem[]
-      return { docs: fallbackDocs, totalDocs: fallbackDocs.length }
+      return { docs: fallbackPoemDocs, totalDocs: fallbackPoemDocs.length }
     }
 
     return { docs: data as Poem[], totalDocs: data.length }
   } catch (error) {
     console.error('[getPoems] Error fetching poems:', error)
-    return { docs: [], totalDocs: 0 }
+    return { docs: fallbackPoemDocs, totalDocs: fallbackPoemDocs.length }
   }
-}
+})
 
-export async function getFeaturedPoems(): Promise<{ docs: Poem[]; totalDocs: number }> {
+export const getFeaturedPoems = cache(async function getFeaturedPoems(): Promise<{ docs: Poem[]; totalDocs: number }> {
+  if (!isSupabaseConfigured()) {
+    const featured = fallbackPoemDocs.filter((p) => p.homepage_featured)
+    return { docs: featured.length > 0 ? featured : fallbackPoemDocs.slice(0, 3), totalDocs: featured.length }
+  }
+
   try {
     const supabase = createPublicClient()
     const { data, error } = await supabase
@@ -56,11 +67,15 @@ export async function getFeaturedPoems(): Promise<{ docs: Poem[]; totalDocs: num
     return { docs: data as Poem[], totalDocs: data.length }
   } catch (error) {
     console.error('[getFeaturedPoems] Error:', error)
-    return { docs: [], totalDocs: 0 }
+    return { docs: fallbackPoemDocs.slice(0, 3), totalDocs: fallbackPoemDocs.length }
   }
-}
+})
 
-export async function getPoemBySlug(slug: string): Promise<Poem | null> {
+export const getPoemBySlug = cache(async function getPoemBySlug(slug: string): Promise<Poem | null> {
+  if (!isSupabaseConfigured()) {
+    return fallbackPoemDocs.find((p) => p.slug === slug) || fallbackPoemDocs[0] || null
+  }
+
   try {
     const supabase = createPublicClient()
     const { data, error } = await supabase
@@ -77,9 +92,9 @@ export async function getPoemBySlug(slug: string): Promise<Poem | null> {
     return data as Poem
   } catch (error) {
     console.error('[getPoemBySlug] Error:', error)
-    return null
+    return fallbackPoemDocs.find((p) => p.slug === slug) || null
   }
-}
+})
 
 export async function createPoem(poem: Partial<Poem>): Promise<{ success: boolean; data?: Poem; error?: string }> {
   try {

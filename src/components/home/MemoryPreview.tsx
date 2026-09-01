@@ -17,8 +17,8 @@ export function MemoryPreview({ memories }: MemoryPreviewProps) {
   const [leadMemory, secondMemory, thirdMemory] = selectedMemories
 
   return (
-    <section className="py-14 sm:py-18 md:py-24 bg-home-bg">
-      <div className="mx-auto max-w-6xl px-6 sm:px-8 md:px-12 space-y-12">
+    <section className="py-10 sm:py-14 md:py-16 bg-home-bg">
+      <div className="mx-auto max-w-6xl px-6 sm:px-8 md:px-12 space-y-10">
         
         {/* Section Header */}
         <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2">
@@ -33,7 +33,7 @@ export function MemoryPreview({ memories }: MemoryPreviewProps) {
           </div>
 
           <Link
-            href="/gallery"
+            href="/memories"
             prefetch={true}
             className="inline-flex items-center gap-1.5 text-xs uppercase tracking-widest text-accent hover:text-foreground font-medium transition-colors font-sans border-b border-accent/40 pb-0.5 hover:border-foreground self-start sm:self-auto"
           >

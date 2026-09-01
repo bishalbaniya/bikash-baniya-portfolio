@@ -11,7 +11,7 @@ export function ThemeAtmosphere({ children }: ThemeAtmosphereProps) {
   const pathname = usePathname()
 
   let theme = 'home'
-  if (pathname.startsWith('/gallery')) {
+  if (pathname.startsWith('/memories') || pathname.startsWith('/gallery')) {
     theme = 'gallery'
   } else if (pathname.startsWith('/poetry')) {
     theme = 'poetry'

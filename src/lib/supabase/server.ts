@@ -2,6 +2,12 @@ import { createServerClient } from '@supabase/ssr'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 
+export function isSupabaseConfigured(): boolean {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  return Boolean(url && key && !url.includes('placeholder') && !key.includes('placeholder') && url.startsWith('http'))
+}
+
 /**
  * Creates a public client for read-only public data queries.
  * Does not invoke cookies() so Next.js static generation / ISR works without dynamic server errors.

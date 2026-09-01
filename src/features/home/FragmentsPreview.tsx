@@ -52,7 +52,7 @@ export function FragmentsPreview({ items }: FragmentsPreviewProps) {
         </div>
 
         <div className="mt-12">
-          <TextLink href="/gallery">View the gallery</TextLink>
+          <TextLink href="/memories">View memory archive</TextLink>
         </div>
       </Container>
     </Section>

@@ -1,8 +1,28 @@
-import { createPublicClient, createClient } from '../supabase/server'
+import { cache } from 'react'
+import { createPublicClient, createClient, isSupabaseConfigured } from '../supabase/server'
 import type { Memory } from '../types/database'
 import { dummyGalleryItems } from '../dummy-content'
 
-export async function getMemories(): Promise<{ docs: Memory[]; totalDocs: number }> {
+const fallbackMemoryDocs: Memory[] = dummyGalleryItems.map((m) => ({
+  id: String(m.id),
+  title: m.title,
+  description: m.caption,
+  image: typeof m.image === 'object' && m.image && 'url' in m.image ? (m.image.url as string) : '',
+  date: m.capturedAt,
+  location: m.location,
+  category: m.category,
+  quote_or_thought: m.quoteOrThought,
+  is_featured: m.featured,
+  display_order: m.displayOrder,
+  created_at: m.createdAt,
+  updated_at: m.updatedAt,
+})) as Memory[]
+
+export const getMemories = cache(async function getMemories(): Promise<{ docs: Memory[]; totalDocs: number }> {
+  if (!isSupabaseConfigured()) {
+    return { docs: fallbackMemoryDocs, totalDocs: fallbackMemoryDocs.length }
+  }
+
   try {
     const supabase = createPublicClient()
     const { data, error } = await supabase
@@ -11,31 +31,22 @@ export async function getMemories(): Promise<{ docs: Memory[]; totalDocs: number
       .order('display_order', { ascending: true })
 
     if (error || !data || data.length === 0) {
-      const fallbackDocs = dummyGalleryItems.map((m) => ({
-        id: String(m.id),
-        title: m.title,
-        description: m.caption,
-        image: typeof m.image === 'object' && m.image && 'url' in m.image ? (m.image.url as string) : '',
-        date: m.capturedAt,
-        location: m.location,
-        category: m.category,
-        quote_or_thought: m.quoteOrThought,
-        is_featured: m.featured,
-        display_order: m.displayOrder,
-        created_at: m.createdAt,
-        updated_at: m.updatedAt,
-      })) as Memory[]
-      return { docs: fallbackDocs, totalDocs: fallbackDocs.length }
+      return { docs: fallbackMemoryDocs, totalDocs: fallbackMemoryDocs.length }
     }
 
     return { docs: data as Memory[], totalDocs: data.length }
   } catch (error) {
     console.error('[getMemories] Error fetching memories:', error)
-    return { docs: [], totalDocs: 0 }
+    return { docs: fallbackMemoryDocs, totalDocs: fallbackMemoryDocs.length }
   }
-}
+})
 
-export async function getFeaturedMemories(): Promise<{ docs: Memory[]; totalDocs: number }> {
+export const getFeaturedMemories = cache(async function getFeaturedMemories(): Promise<{ docs: Memory[]; totalDocs: number }> {
+  if (!isSupabaseConfigured()) {
+    const featured = fallbackMemoryDocs.filter((m) => m.is_featured)
+    return { docs: featured.length > 0 ? featured : fallbackMemoryDocs.slice(0, 6), totalDocs: fallbackMemoryDocs.length }
+  }
+
   try {
     const supabase = createPublicClient()
     const { data, error } = await supabase
@@ -52,9 +63,9 @@ export async function getFeaturedMemories(): Promise<{ docs: Memory[]; totalDocs
     return { docs: data as Memory[], totalDocs: data.length }
   } catch (error) {
     console.error('[getFeaturedMemories] Error:', error)
-    return { docs: [], totalDocs: 0 }
+    return { docs: fallbackMemoryDocs.slice(0, 6), totalDocs: fallbackMemoryDocs.length }
   }
-}
+})
 
 export async function createMemory(memory: Partial<Memory>): Promise<{ success: boolean; data?: Memory; error?: string }> {
   try {
