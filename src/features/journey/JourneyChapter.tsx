@@ -6,12 +6,12 @@ import { MemoryPhoto } from '@/components/media/MemoryPhoto'
 import { CMSRichText } from '@/components/cms/CMSRichText'
 import { ChapterConnections } from '@/components/journey/ChapterConnections'
 import { getMediaUrl } from '@/lib/media'
-import type { JourneyEntries } from '@/lib/cms-types'
+import type { JourneyEntry } from '@/lib/types/database'
 import type { JourneyRelatedContent } from '@/lib/queries/journey'
 import { MapPin, GraduationCap } from 'lucide-react'
 
 export type JourneyChapterProps = {
-  entry: JourneyEntries
+  entry: JourneyEntry
   index?: number
   relations?: JourneyRelatedContent
 }
@@ -42,8 +42,8 @@ const dotReveal = {
 
 export function JourneyChapter({ entry, index = 0, relations }: JourneyChapterProps) {
   const chapterTitle = chapterLabels[entry.chapter] || `Chapter ${index + 1}`
-  const imageUrl = getMediaUrl(entry.primaryImage)
-  const yearText = entry.yearLabel || 'Milestone'
+  const imageUrl = getMediaUrl(entry.cover_image)
+  const yearText = entry.year || 'Milestone'
   const isImageLeft = index % 2 === 0
   const rotateDeg = index % 2 === 0 ? '-1deg' : '1deg'
 
@@ -88,7 +88,7 @@ export function JourneyChapter({ entry, index = 0, relations }: JourneyChapterPr
                 aspectRatio="portrait"
                 caption={entry.title}
                 location={entry.location || undefined}
-                date={entry.yearLabel || undefined}
+                date={entry.year || undefined}
               />
             </div>
           </motion.div>
@@ -119,15 +119,15 @@ export function JourneyChapter({ entry, index = 0, relations }: JourneyChapterPr
           {/* Editorial Text Flow */}
           <div className="text-journey-muted font-sans text-sm sm:text-base leading-relaxed space-y-4">
             
-            {entry.summary && (
+            {entry.short_story && (
               <p className="text-base sm:text-lg font-display italic text-journey-text">
-                &ldquo;{entry.summary}&rdquo;
+                &ldquo;{entry.short_story}&rdquo;
               </p>
             )}
 
-            {entry.story && (
+            {entry.full_story && (
               <div className="space-y-4 text-journey-text/90">
-                <CMSRichText data={entry.story} />
+                <CMSRichText data={entry.full_story} />
               </div>
             )}
 
@@ -138,10 +138,10 @@ export function JourneyChapter({ entry, index = 0, relations }: JourneyChapterPr
               </div>
             )}
 
-            {entry.academicResult && entry.academicResult.label && entry.academicResult.value && (
+            {entry.academic_result_label && entry.academic_result_value && (
               <div className="mt-4 rounded-lg border border-[#C9C3B9] bg-journey-elevated p-3.5 max-w-xs shadow-soft">
-                <p className="text-xs text-journey-muted font-sans">{entry.academicResult.label}</p>
-                <p className="text-base font-display font-medium text-accent">{entry.academicResult.value}</p>
+                <p className="text-xs text-journey-muted font-sans">{entry.academic_result_label}</p>
+                <p className="text-base font-display font-medium text-accent">{entry.academic_result_value}</p>
               </div>
             )}
 

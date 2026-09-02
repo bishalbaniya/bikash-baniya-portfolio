@@ -43,82 +43,81 @@ function LoginForm() {
   }
 
   return (
-    <div className="w-full max-w-md space-y-8 rounded-xl border border-neutral-800 bg-neutral-900/60 p-8 backdrop-blur shadow-2xl">
-      <div className="text-center">
-        <span className="font-display text-2xl font-medium tracking-tight text-neutral-100">
+    <div className="w-full max-w-md space-y-10">
+      <div className="text-center space-y-2">
+        <h1 className="font-display text-3xl font-normal tracking-tight text-journey-text italic">
           Bikash Baniya
-        </span>
-        <h2 className="mt-2 text-xl font-semibold tracking-tight text-neutral-200">
-          Content Studio Login
+        </h1>
+        <h2 className="text-sm font-sans tracking-widest uppercase text-journey-muted">
+          Content Studio
         </h2>
-        <p className="mt-1 text-xs text-neutral-400">
-          Sign in with your admin credentials to manage your digital journey.
-        </p>
       </div>
 
-      {error && (
-        <div className="rounded-lg border border-red-500/20 bg-red-500/10 p-3.5 text-xs text-red-300">
-          {error}
-        </div>
-      )}
-
-      <form onSubmit={handleLogin} className="space-y-5">
-        <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-            Email Address
-          </label>
-          <div className="relative">
-            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@bikashbaniya.com"
-              className="w-full rounded-lg border border-neutral-700 bg-neutral-950/80 py-2.5 pl-10 pr-4 text-sm text-neutral-100 placeholder:text-neutral-600 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500 transition-all"
-            />
+      <div className="rounded-2xl border border-journey-border bg-journey-elevated p-8 shadow-soft">
+        {error && (
+          <div className="mb-6 rounded-lg border border-red-900/10 bg-red-50 p-3.5 text-xs text-red-800">
+            {error}
           </div>
-        </div>
+        )}
 
-        <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-            Password
-          </label>
-          <div className="relative">
-            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••••••"
-              className="w-full rounded-lg border border-neutral-700 bg-neutral-950/80 py-2.5 pl-10 pr-4 text-sm text-neutral-100 placeholder:text-neutral-600 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500 transition-all"
-            />
+        <form onSubmit={handleLogin} className="space-y-6">
+          <div className="space-y-1.5">
+            <label className="block text-xs font-sans font-medium uppercase tracking-wider text-journey-muted">
+              Email
+            </label>
+            <div className="relative">
+              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-journey-muted/60" />
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="author@bikashbaniya.com"
+                className="w-full rounded-lg border border-journey-border bg-journey-bg py-2.5 pl-10 pr-4 text-sm text-journey-text placeholder:text-journey-muted/40 focus:border-amber-700/30 focus:outline-none focus:ring-1 focus:ring-amber-700/30 transition-all font-sans"
+              />
+            </div>
           </div>
-        </div>
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-amber-500 py-2.5 text-sm font-medium text-neutral-950 transition-all hover:bg-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 focus:ring-offset-neutral-900 disabled:opacity-50 cursor-pointer"
-        >
-          {loading ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              <span>Signing in...</span>
-            </>
-          ) : (
-            <>
-              <span>Sign in to Studio</span>
-              <ArrowRight className="h-4 w-4" />
-            </>
-          )}
-        </button>
-      </form>
+          <div className="space-y-1.5">
+            <label className="block text-xs font-sans font-medium uppercase tracking-wider text-journey-muted">
+              Password
+            </label>
+            <div className="relative">
+              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-journey-muted/60" />
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••••••"
+                className="w-full rounded-lg border border-journey-border bg-journey-bg py-2.5 pl-10 pr-4 text-sm text-journey-text placeholder:text-journey-muted/40 focus:border-amber-700/30 focus:outline-none focus:ring-1 focus:ring-amber-700/30 transition-all font-sans"
+              />
+            </div>
+          </div>
 
-      <div className="pt-4 text-center border-t border-neutral-800/80">
-        <p className="text-[11px] text-neutral-500">
-          Protected by Supabase Auth & Row Level Security.
+          <button
+            type="submit"
+            disabled={loading}
+            className="group flex w-full items-center justify-center gap-2 rounded-lg bg-journey-text py-2.5 text-sm font-sans font-medium text-journey-bg transition-all hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-journey-text focus:ring-offset-2 focus:ring-offset-journey-bg disabled:opacity-50 cursor-pointer mt-2"
+          >
+            {loading ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>Entering Studio...</span>
+              </>
+            ) : (
+              <>
+                <span>Enter Studio</span>
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </>
+            )}
+          </button>
+        </form>
+      </div>
+
+      <div className="text-center">
+        <p className="text-[11px] font-sans text-journey-muted">
+          Protected by Supabase Auth &amp; Row Level Security.
         </p>
       </div>
     </div>
@@ -127,11 +126,11 @@ function LoginForm() {
 
 export default function AdminLoginPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-neutral-950 p-4">
+    <div className="flex min-h-screen items-center justify-center bg-journey-bg p-4 sm:p-8">
       <Suspense
         fallback={
           <div className="flex h-64 items-center justify-center">
-            <Loader2 className="h-8 w-8 animate-spin text-amber-500" />
+            <Loader2 className="h-8 w-8 animate-spin text-amber-700/40" />
           </div>
         }
       >

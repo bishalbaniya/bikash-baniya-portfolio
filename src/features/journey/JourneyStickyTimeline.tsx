@@ -1,10 +1,10 @@
 'use client'
 
 import React, { useEffect, useRef, useState } from 'react'
-import type { JourneyEntries } from '@/lib/cms-types'
+import type { JourneyEntry } from '@/lib/types/database'
 
 interface JourneyStickyTimelineProps {
-  entries: JourneyEntries[]
+  entries: JourneyEntry[]
 }
 
 const chapterShortLabels: Record<string, string> = {
@@ -74,8 +74,8 @@ export function JourneyStickyTimeline({ entries }: JourneyStickyTimelineProps) {
           {/* Deduplicate by chapter — only show the first entry per chapter */}
           {entries.map((entry) => {
             const isActive = entry.slug === activeSlug
-            // yearLabel is concise & unique per entry (Early years, School, SEE, +2, Leaving Home, Now, Current, Future)
-            const label = entry.yearLabel || chapterShortLabels[entry.chapter] || entry.title.split(' ').slice(0, 2).join(' ')
+            // year is concise & unique per entry (Early years, School, SEE, +2, Leaving Home, Now, Current, Future)
+            const label = entry.year || chapterShortLabels[entry.chapter] || entry.title.split(' ').slice(0, 2).join(' ')
 
             return (
               <li key={entry.slug} className="relative pl-5">
