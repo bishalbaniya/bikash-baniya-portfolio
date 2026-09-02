@@ -14,8 +14,12 @@ const fallbackPoemDocs: Poem[] = dummyPoems.map((p) => ({
 	language: p.language,
 	poem_type: p.poemType,
 	first_line: p.excerpt,
-	full_poem:
-		"Temporary poem content used only to test typography, stanza spacing, and reading layout.\n\nAnother temporary line for spacing.\n\nA second stanza used only for visual testing.",
+	full_poem: p.body
+		? (p.body as { root?: { children?: Array<{ children?: Array<{ text?: string }> }> } } )
+			?.root?.children
+			?.map((node) => node.children?.map((c) => c.text || '').join('') || '')
+			?.join('\n') || p.excerpt || ''
+		: p.excerpt || '',
 	cover_image: undefined,
 	audio_url: undefined,
 	written_at: p.writtenAt,

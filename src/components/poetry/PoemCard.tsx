@@ -116,8 +116,7 @@ export function PoemCard({ poem, index = 0 }: PoemCardProps) {
 						prefetch={true}
 						className="inline-flex items-center gap-1.5 rounded-full border border-poetry-accent/30 bg-poetry-bg px-4 py-1.5 text-xs font-sans font-medium uppercase tracking-wider text-poetry-accent hover:border-poetry-accent hover:bg-poetry-accent/10 transition-all shadow-sm"
 					>
-						<span>Read verse</span>
-						<ArrowRight className="h-3 w-3" />
+						<span>▶ Read Poem</span>
 					</Link>
 				)}
 			</div>
@@ -198,8 +197,7 @@ export function PoemCard({ poem, index = 0 }: PoemCardProps) {
 								prefetch={true}
 								className="inline-flex items-center gap-1.5 rounded-full border border-poetry-accent/30 bg-poetry-bg px-4 py-1.5 text-xs font-sans font-medium uppercase tracking-wider text-poetry-accent hover:border-poetry-accent hover:bg-poetry-accent/10 transition-all shadow-sm"
 							>
-								<span>Read verse</span>
-								<ArrowRight className="h-3 w-3" />
+								<span>▶ Read Poem</span>
 							</Link>
 						)}
 

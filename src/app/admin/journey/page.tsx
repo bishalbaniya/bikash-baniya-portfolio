@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { ImageUploader } from '@/components/admin/ImageUploader'
 import {
@@ -12,8 +12,13 @@ import {
   AlertCircle,
   X,
   Compass,
+  Feather,
+  Camera,
+  BookOpen,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react'
-import type { JourneyEntry } from '@/lib/types/database'
+import type { JourneyEntry, Poem, Memory, NotebookEntry } from '@/lib/types/database'
 
 const CHAPTER_OPTIONS = [
   { value: 'manahari', label: 'Manahari (Early Years)' },
@@ -24,8 +29,103 @@ const CHAPTER_OPTIONS = [
   { value: 'still-writing', label: 'Present / Still Writing' },
 ]
 
+// ─── Multi-select pill picker ────────────────────────────────────────────────
+interface PickerItem { id: string; label: string }
+interface RelatedPickerProps {
+  label: string
+  icon: React.ReactNode
+  items: PickerItem[]
+  selected: string[]
+  onChange: (ids: string[]) => void
+}
+
+function RelatedPicker({ label, icon, items, selected, onChange }: RelatedPickerProps) {
+  const [open, setOpen] = useState(false)
+  const toggle = (id: string) => {
+    onChange(selected.includes(id) ? selected.filter((s) => s !== id) : [...selected, id])
+  }
+  const selectedLabels = selected.map((id) => items.find((i) => i.id === id)?.label ?? id)
+
+  return (
+    <div>
+      <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5 flex items-center gap-1.5">
+        {icon} {label}
+      </label>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className="w-full flex items-center justify-between rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-left text-neutral-300 hover:border-amber-500/50 transition-colors"
+      >
+        <span className="truncate">
+          {selected.length === 0 ? (
+            <span className="text-neutral-500">None selected</span>
+          ) : (
+            selectedLabels.join(', ')
+          )}
+        </span>
+        {open ? <ChevronUp className="h-3.5 w-3.5 shrink-0" /> : <ChevronDown className="h-3.5 w-3.5 shrink-0" />}
+      </button>
+      {open && (
+        <div className="mt-1 max-h-48 overflow-y-auto rounded-lg border border-neutral-700 bg-neutral-900 shadow-lg">
+          {items.length === 0 ? (
+            <p className="px-3.5 py-3 text-xs text-neutral-500">No items found in database</p>
+          ) : (
+            items.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => toggle(item.id)}
+                className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 text-sm text-left hover:bg-neutral-800 transition-colors ${
+                  selected.includes(item.id) ? 'text-amber-300' : 'text-neutral-300'
+                }`}
+              >
+                <span
+                  className={`h-3.5 w-3.5 rounded-sm border shrink-0 flex items-center justify-center ${
+                    selected.includes(item.id)
+                      ? 'border-amber-500 bg-amber-500'
+                      : 'border-neutral-600'
+                  }`}
+                >
+                  {selected.includes(item.id) && <Check className="h-2.5 w-2.5 text-neutral-950" />}
+                </span>
+                {item.label}
+              </button>
+            ))
+          )}
+        </div>
+      )}
+      {selected.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {selected.map((id) => {
+            const item = items.find((i) => i.id === id)
+            return item ? (
+              <span
+                key={id}
+                className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 text-xs text-amber-300"
+              >
+                {item.label}
+                <button
+                  type="button"
+                  onClick={() => toggle(id)}
+                  className="ml-0.5 hover:text-amber-100"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </span>
+            ) : null
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ─── Main Page ───────────────────────────────────────────────────────────────
 export default function AdminJourneyPage() {
   const [entries, setEntries] = useState<JourneyEntry[]>([])
+  const [poems, setPoems] = useState<Poem[]>([])
+  const [memories, setMemories] = useState<Memory[]>([])
+  const [notebook, setNotebook] = useState<NotebookEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [modalOpen, setModalOpen] = useState(false)
   const [editingEntry, setEditingEntry] = useState<Partial<JourneyEntry> | null>(null)
@@ -33,13 +133,12 @@ export default function AdminJourneyPage() {
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const supabase = createClient()
 
-  const loadEntries = React.useCallback(async () => {
+  const loadEntries = useCallback(async () => {
     try {
       const { data, error } = await supabase
         .from('journey')
         .select('*')
         .order('display_order', { ascending: true })
-
       if (data) setEntries(data)
       if (error) console.error('Journey load error:', error.message)
     } catch (err) {
@@ -51,22 +150,23 @@ export default function AdminJourneyPage() {
 
   useEffect(() => {
     let ignore = false
-    async function fetchData() {
-      const { data, error } = await supabase
-        .from('journey')
-        .select('*')
-        .order('display_order', { ascending: true })
-
+    async function fetchAll() {
+      const [journeyRes, poemsRes, memoriesRes, notebookRes] = await Promise.all([
+        supabase.from('journey').select('*').order('display_order', { ascending: true }),
+        supabase.from('poems').select('id,title,slug').order('display_order', { ascending: true }),
+        supabase.from('memories').select('id,title,location,category').order('display_order', { ascending: true }),
+        supabase.from('notebook').select('id,title,slug').order('is_featured', { ascending: false }),
+      ])
       if (!ignore) {
-        if (data) setEntries(data)
-        if (error) console.error('Journey load error:', error.message)
+        if (journeyRes.data) setEntries(journeyRes.data)
+        if (poemsRes.data) setPoems(poemsRes.data as Poem[])
+        if (memoriesRes.data) setMemories(memoriesRes.data as Memory[])
+        if (notebookRes.data) setNotebook(notebookRes.data as NotebookEntry[])
         setLoading(false)
       }
     }
-    fetchData()
-    return () => {
-      ignore = true
-    }
+    fetchAll()
+    return () => { ignore = true }
   }, [supabase])
 
   const handleOpenAdd = () => {
@@ -82,6 +182,9 @@ export default function AdminJourneyPage() {
       academic_result_label: '',
       academic_result_value: '',
       cover_image: '',
+      related_memories: [],
+      related_poems: [],
+      related_notebook: [],
       display_order: entries.length + 1,
       is_featured: true,
     })
@@ -95,7 +198,6 @@ export default function AdminJourneyPage() {
 
   const handleDelete = async (id: string, title: string) => {
     if (!confirm(`Are you sure you want to delete "${title}"?`)) return
-
     try {
       const { error } = await supabase.from('journey').delete().eq('id', id)
       if (error) throw error
@@ -112,13 +214,18 @@ export default function AdminJourneyPage() {
     if (!editingEntry) return
     setSaving(true)
 
-    // Generate slug from title if empty
-    const slug = editingEntry.slug || editingEntry.title?.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'milestone'
+    const slug =
+      editingEntry.slug ||
+      editingEntry.title?.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') ||
+      'milestone'
 
     try {
       const payload = {
         ...editingEntry,
         slug,
+        related_memories: editingEntry.related_memories ?? [],
+        related_poems: editingEntry.related_poems ?? [],
+        related_notebook: editingEntry.related_notebook ?? [],
         updated_at: new Date().toISOString(),
       }
 
@@ -133,7 +240,7 @@ export default function AdminJourneyPage() {
 
       if (error) throw error
 
-      setMessage({ type: 'success', text: 'Journey milestone saved successfully!' })
+      setMessage({ type: 'success', text: 'Journey milestone saved!' })
       setModalOpen(false)
       setEditingEntry(null)
       loadEntries()
@@ -145,6 +252,13 @@ export default function AdminJourneyPage() {
       setSaving(false)
     }
   }
+
+  const poemItems: PickerItem[] = poems.map((p) => ({ id: p.id, label: p.title }))
+  const memoryItems: PickerItem[] = memories.map((m) => ({
+    id: m.id,
+    label: m.title || m.location || `Memory #${m.id.slice(0, 6)}`,
+  }))
+  const notebookItems: PickerItem[] = notebook.map((n) => ({ id: n.id, label: n.title }))
 
   return (
     <div className="space-y-8">
@@ -205,46 +319,62 @@ export default function AdminJourneyPage() {
             <thead className="border-b border-neutral-800 bg-neutral-900 text-xs uppercase tracking-wider text-neutral-400">
               <tr>
                 <th className="px-4 py-3.5 w-16">Order</th>
-                <th className="px-4 py-3.5">Title & Chapter</th>
+                <th className="px-4 py-3.5">Title &amp; Chapter</th>
                 <th className="px-4 py-3.5">Period / Year</th>
                 <th className="px-4 py-3.5">Location</th>
+                <th className="px-4 py-3.5">Connected</th>
                 <th className="px-4 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-800">
-              {entries.map((entry) => (
-                <tr key={entry.id} className="hover:bg-neutral-850 transition-colors">
-                  <td className="px-4 py-4 font-mono text-xs text-amber-400">
-                    #{entry.display_order}
-                  </td>
-                  <td className="px-4 py-4">
-                    <div className="font-medium text-neutral-100">{entry.title}</div>
-                    <div className="text-xs text-neutral-500 font-mono">
-                      chapter: {entry.chapter} · slug: {entry.slug}
-                    </div>
-                  </td>
-                  <td className="px-4 py-4 text-neutral-300">{entry.year || '—'}</td>
-                  <td className="px-4 py-4 text-neutral-400">{entry.location || '—'}</td>
-                  <td className="px-4 py-4 text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      <button
-                        onClick={() => handleOpenEdit(entry)}
-                        className="rounded p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-amber-300 transition-colors"
-                        title="Edit"
-                      >
-                        <Edit2 className="h-4 w-4" />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(entry.id, entry.title)}
-                        className="rounded p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-red-400 transition-colors"
-                        title="Delete"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+              {entries.map((entry) => {
+                const connCount =
+                  (entry.related_poems?.length ?? 0) +
+                  (entry.related_memories?.length ?? 0) +
+                  (entry.related_notebook?.length ?? 0)
+                return (
+                  <tr key={entry.id} className="hover:bg-neutral-850 transition-colors">
+                    <td className="px-4 py-4 font-mono text-xs text-amber-400">
+                      #{entry.display_order}
+                    </td>
+                    <td className="px-4 py-4">
+                      <div className="font-medium text-neutral-100">{entry.title}</div>
+                      <div className="text-xs text-neutral-500 font-mono">
+                        chapter: {entry.chapter} · slug: {entry.slug}
+                      </div>
+                    </td>
+                    <td className="px-4 py-4 text-neutral-300">{entry.year || '—'}</td>
+                    <td className="px-4 py-4 text-neutral-400">{entry.location || '—'}</td>
+                    <td className="px-4 py-4">
+                      {connCount > 0 ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 text-xs text-amber-400">
+                          {connCount} linked
+                        </span>
+                      ) : (
+                        <span className="text-xs text-neutral-600">—</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-4 text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          onClick={() => handleOpenEdit(entry)}
+                          className="rounded p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-amber-300 transition-colors"
+                          title="Edit"
+                        >
+                          <Edit2 className="h-4 w-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(entry.id, entry.title)}
+                          className="rounded p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-red-400 transition-colors"
+                          title="Delete"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>
@@ -252,7 +382,7 @@ export default function AdminJourneyPage() {
 
       {/* Modal Dialog */}
       {modalOpen && editingEntry && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/80 p-4 backdrop-blur-sm overflow-y-auto">
           <div className="relative my-8 w-full max-w-2xl rounded-xl border border-neutral-800 bg-neutral-900 p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-neutral-800 pb-4">
               <h2 className="text-lg font-semibold text-neutral-100">
@@ -267,6 +397,7 @@ export default function AdminJourneyPage() {
             </div>
 
             <form onSubmit={handleSave} className="mt-6 space-y-5">
+              {/* Title + Slug */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
@@ -281,7 +412,6 @@ export default function AdminJourneyPage() {
                     placeholder="Manahari / School Years / South Korea"
                   />
                 </div>
-
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
                     Slug
@@ -291,11 +421,12 @@ export default function AdminJourneyPage() {
                     value={editingEntry.slug || ''}
                     onChange={(e) => setEditingEntry({ ...editingEntry, slug: e.target.value })}
                     className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
-                    placeholder="e.g. manahari (auto-generated if empty)"
+                    placeholder="auto-generated if empty"
                   />
                 </div>
               </div>
 
+              {/* Chapter + Year + Order */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
@@ -313,7 +444,6 @@ export default function AdminJourneyPage() {
                     ))}
                   </select>
                 </div>
-
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
                     Period / Year Label
@@ -323,10 +453,9 @@ export default function AdminJourneyPage() {
                     value={editingEntry.year || ''}
                     onChange={(e) => setEditingEntry({ ...editingEntry, year: e.target.value })}
                     className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
-                    placeholder="Early years / 2065-2072 / Now"
+                    placeholder="Early years / 2065-2072"
                   />
                 </div>
-
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
                     Display Order
@@ -342,6 +471,7 @@ export default function AdminJourneyPage() {
                 </div>
               </div>
 
+              {/* Location + Institution */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
@@ -355,7 +485,6 @@ export default function AdminJourneyPage() {
                     placeholder="Manahari, Nepal / South Korea"
                   />
                 </div>
-
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
                     Institution / School (Optional)
@@ -370,6 +499,7 @@ export default function AdminJourneyPage() {
                 </div>
               </div>
 
+              {/* Short Story */}
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
                   Summary / Short Story
@@ -383,6 +513,7 @@ export default function AdminJourneyPage() {
                 />
               </div>
 
+              {/* Full Story */}
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
                   Full Story
@@ -395,6 +526,7 @@ export default function AdminJourneyPage() {
                 />
               </div>
 
+              {/* Cover Image */}
               <ImageUploader
                 label="Cover Image"
                 value={editingEntry.cover_image}
@@ -404,6 +536,40 @@ export default function AdminJourneyPage() {
                 aspectRatio="landscape"
               />
 
+              {/* ── Related Content ─────────────────────────────────── */}
+              <div className="border-t border-neutral-800 pt-5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-4">
+                  Related Content
+                  <span className="ml-2 font-normal text-neutral-600 normal-case tracking-normal">
+                    — appears as &ldquo;From this chapter&rdquo; links on the journey page
+                  </span>
+                </p>
+                <div className="space-y-4">
+                  <RelatedPicker
+                    label="Related Poems"
+                    icon={<Feather className="h-3.5 w-3.5" />}
+                    items={poemItems}
+                    selected={editingEntry.related_poems ?? []}
+                    onChange={(ids) => setEditingEntry({ ...editingEntry, related_poems: ids })}
+                  />
+                  <RelatedPicker
+                    label="Related Memories"
+                    icon={<Camera className="h-3.5 w-3.5" />}
+                    items={memoryItems}
+                    selected={editingEntry.related_memories ?? []}
+                    onChange={(ids) => setEditingEntry({ ...editingEntry, related_memories: ids })}
+                  />
+                  <RelatedPicker
+                    label="Related Notebook Entries"
+                    icon={<BookOpen className="h-3.5 w-3.5" />}
+                    items={notebookItems}
+                    selected={editingEntry.related_notebook ?? []}
+                    onChange={(ids) => setEditingEntry({ ...editingEntry, related_notebook: ids })}
+                  />
+                </div>
+              </div>
+
+              {/* Actions */}
               <div className="flex justify-end gap-3 pt-4 border-t border-neutral-800">
                 <button
                   type="button"

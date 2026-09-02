@@ -4,13 +4,16 @@ import React from 'react'
 import { motion } from 'framer-motion'
 import { MemoryPhoto } from '@/components/media/MemoryPhoto'
 import { CMSRichText } from '@/components/cms/CMSRichText'
+import { ChapterConnections } from '@/components/journey/ChapterConnections'
 import { getMediaUrl } from '@/lib/media'
 import type { JourneyEntries } from '@/lib/cms-types'
+import type { JourneyRelatedContent } from '@/lib/queries/journey'
 import { MapPin, GraduationCap } from 'lucide-react'
 
 export type JourneyChapterProps = {
   entry: JourneyEntries
   index?: number
+  relations?: JourneyRelatedContent
 }
 
 const chapterLabels: Record<string, string> = {
@@ -37,7 +40,7 @@ const dotReveal = {
   visible: { scale: 1, opacity: 1 },
 }
 
-export function JourneyChapter({ entry, index = 0 }: JourneyChapterProps) {
+export function JourneyChapter({ entry, index = 0, relations }: JourneyChapterProps) {
   const chapterTitle = chapterLabels[entry.chapter] || `Chapter ${index + 1}`
   const imageUrl = getMediaUrl(entry.primaryImage)
   const yearText = entry.yearLabel || 'Milestone'
@@ -142,6 +145,8 @@ export function JourneyChapter({ entry, index = 0 }: JourneyChapterProps) {
               </div>
             )}
 
+            {/* Related content connections */}
+            {relations && <ChapterConnections relations={relations} />}
 
           </div>
         </motion.div>

@@ -41,7 +41,7 @@ export default async function PoetryPage() {
 			<StructuredData scripts={structuredDataPromise} />
 
 			<Section spacing="chapter" className="pt-4 sm:pt-6 pb-12 md:pb-16">
-				<Container width="wide" className="max-w-6xl lg:max-w-7xl">
+				<Container width="wide" className="max-w-5xl">
 					{/* Quiet Reading Room Header */}
 					<ScrollReveal className="space-y-1 mb-4 sm:mb-6">
 						<h1 className="font-display text-3xl sm:text-4xl lg:text-5xl text-poetry-text font-normal tracking-tight">

@@ -3,9 +3,9 @@ import { JourneyIntro } from '@/features/journey/JourneyIntro'
 import { TimelineWrapper } from '@/features/journey/TimelineWrapper'
 import { JourneyChapter } from '@/features/journey/JourneyChapter'
 import { JourneyPoetryInterlude } from '@/features/journey/JourneyPoetryInterlude'
-import { JourneyClosing } from '@/features/journey/JourneyClosing'
 import { JourneyStickyTimeline } from '@/features/journey/JourneyStickyTimeline'
-import { getJourneyEntries, getSiteSettings } from '@/lib/cms-queries'
+import { getJourneyEntries, getJourneyRelatedContent } from '@/lib/queries/journey'
+import { getSiteSettings } from '@/lib/cms-queries'
 import { buildMetadata } from '@/lib/seo'
 import { getJourneyStructuredData } from '@/lib/structured-data'
 import { StructuredData } from '@/components/seo/StructuredData'
@@ -14,8 +14,9 @@ export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings()
-  const description = settings?.siteDescription || 'The journey of Bikash Baniya from Manahari through school, study, poetry and the chapters still unfolding.'
-  
+  const description =
+    settings?.siteDescription ||
+    'The journey of Bikash Baniya from Manahari through school, study, poetry and the chapters still unfolding.'
   return buildMetadata({
     title: 'Journey | Bikash Baniya',
     description,
@@ -27,11 +28,18 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function JourneyPage() {
   const entries = await getJourneyEntries()
 
+  // Resolve related content from uuid[] arrays already stored on each entry
+  const relationsMap = await Promise.all(
+    entries.docs.map((entry) =>
+      getJourneyRelatedContent(entry).catch(() => ({ poems: [], memories: [], notebook: [] })),
+    ),
+  )
+
   const structuredDataPromise = getJourneyStructuredData(
     entries.docs.map((entry) => ({
       title: entry.title,
       slug: entry.slug,
-      summary: entry.summary || undefined,
+      summary: entry.short_story || undefined,
     })),
   )
 
@@ -40,28 +48,28 @@ export default async function JourneyPage() {
       <StructuredData scripts={structuredDataPromise} />
       <JourneyIntro />
 
-      {/* Desktop: Sticky sidebar + chapters. Mobile: linear */}
       <div className="relative mx-auto max-w-6xl px-6 sm:px-8 md:px-12">
         <div className="flex gap-0 lg:gap-8 items-start">
-          {/* Sticky chapter nav — desktop only */}
           <JourneyStickyTimeline entries={entries.docs} />
 
-          {/* Timeline + chapters */}
           <div className="flex-1 min-w-0">
             <TimelineWrapper>
               <div className="journey-chapters space-y-12">
                 {entries.docs.map((entry, index) => (
-                  <JourneyChapter key={entry.id} entry={entry} index={index} />
+                  <JourneyChapter
+                    key={entry.id}
+                    entry={entry}
+                    index={index}
+                    relations={relationsMap[index]}
+                  />
                 ))}
-                <JourneyPoetryInterlude />
               </div>
             </TimelineWrapper>
           </div>
         </div>
       </div>
 
-      <JourneyClosing />
+      <JourneyPoetryInterlude />
     </div>
   )
 }
-

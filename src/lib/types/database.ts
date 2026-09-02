@@ -38,10 +38,22 @@ export interface JourneyEntry {
   academic_result_value?: string | null
   cover_image?: string | null
   gallery_images?: string[] | Json | null
+  related_memories?: string[] | null
+  related_poems?: string[] | null
+  related_notebook?: string[] | null
   display_order: number
   is_featured: boolean
   created_at?: string
   updated_at?: string
+}
+
+export interface TranslationEntry {
+  title: string
+  content?: string | null
+  first_line?: string | null
+  full_poem?: string | null
+  audio_url?: string | null
+  written_location?: string | null
 }
 
 export interface Poem {
@@ -58,7 +70,7 @@ export interface Poem {
   written_location?: string | null
   homepage_featured: boolean
   display_order: number
-  translations?: Record<string, { title: string; content?: string | null; first_line?: string | null; full_poem?: string | null; audio_url?: string | null; written_location?: string | null }> | Json | null
+  translations?: Record<string, TranslationEntry> | null
   created_at?: string
   updated_at?: string
 }
