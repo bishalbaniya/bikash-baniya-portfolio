@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { Section } from '@/components/ui/Section'
 import { Container } from '@/components/ui/Container'
 import { ScrollReveal } from '@/components/common/ScrollReveal'
-import Link from 'next/link'
+import { NotebookEntryRow } from '@/components/notebook/NotebookEntryRow'
 import { getNotebookEntries, getSiteSettings } from '@/lib/cms-queries'
 import { buildMetadata } from '@/lib/seo'
 import { getNotebookPageStructuredData } from '@/lib/structured-data'
@@ -20,16 +20,6 @@ export async function generateMetadata(): Promise<Metadata> {
     url: '/notebook',
     type: 'website',
   })
-}
-
-function formatDate(dateString: string | undefined | null): string {
-  if (!dateString) return ''
-  try {
-    const date = new Date(dateString)
-    return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long' })
-  } catch {
-    return dateString
-  }
 }
 
 export default async function NotebookPage() {
@@ -63,42 +53,23 @@ export default async function NotebookPage() {
 
           {docs.length === 0 ? (
             <ScrollReveal delay={80}>
-              <p className="mt-8 text-sm text-foreground-muted font-sans">
+              <p className="mt-8 text-sm text-foreground-muted font-sans italic">
                 No entries yet.
               </p>
             </ScrollReveal>
           ) : (
-            <div className="space-y-6 sm:space-y-8">
+            <div className="space-y-6 sm:space-y-8 divide-y divide-border/40">
               {docs.map((entry, index) => (
-                <ScrollReveal key={entry.id} delay={index * 60}>
-                  <article>
-                    <Link
-                      href={`/notebook/${entry.slug}`}
-                      className="group flex flex-col gap-2"
-                    >
-                      <div className="flex items-baseline justify-between gap-4">
-                        {entry.title ? (
-                          <h2 className="font-display text-heading font-medium text-foreground group-hover:text-accent transition-colors">
-                            {entry.title}
-                          </h2>
-                        ) : null}
-                        <time
-                          dateTime={entry.entryDate || undefined}
-                          className="text-caption text-foreground-muted"
-                        >
-                          {formatDate(entry.entryDate)}
-                        </time>
-                      </div>
-                      {entry.location && (
-                        <p className="text-caption text-foreground-muted">
-                          {entry.location}
-                        </p>
-                      )}
-                      <p className="text-body-copy text-foreground-muted line-clamp-3">
-                        {entry.content}
-                      </p>
-                    </Link>
-                  </article>
+                <ScrollReveal key={entry.id} delay={index * 60} className="pt-6 sm:pt-8 first:pt-0">
+                  <NotebookEntryRow
+                    id={String(entry.id)}
+                    slug={entry.slug}
+                    title={entry.title}
+                    content={entry.content}
+                    entryDate={entry.entryDate}
+                    location={entry.location}
+                    index={index}
+                  />
                 </ScrollReveal>
               ))}
             </div>
@@ -108,3 +79,4 @@ export default async function NotebookPage() {
     </>
   )
 }
+

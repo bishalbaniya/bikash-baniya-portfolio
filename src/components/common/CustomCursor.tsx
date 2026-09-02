@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react'
 import { motion, useSpring } from 'framer-motion'
 
 export function CustomCursor() {
-  const [hoverState, setHoverState] = useState<'default' | 'link' | 'image' | 'poetry'>('default')
+  const [hoverState, setHoverState] = useState<'default' | 'link' | 'image' | 'poetry' | 'explore'>('default')
   const [isVisible, setIsVisible] = useState(false)
   const [isDesktop, setIsDesktop] = useState(false)
 
@@ -45,6 +45,8 @@ export function CustomCursor() {
 
       if (target.closest('[data-cursor="poetry"]') || target.closest('.poem-reading-stanza')) {
         setHoverState('poetry')
+      } else if (target.closest('[data-cursor="explore"]')) {
+        setHoverState('explore')
       } else if (target.closest('[data-cursor="image"]') || target.closest('img') || target.closest('.memory-frame')) {
         setHoverState('image')
       } else if (target.closest('a') || target.closest('button') || target.closest('[role="button"]') || target.closest('input')) {
@@ -75,8 +77,17 @@ export function CustomCursor() {
   const sizeVariants = {
     default: { width: 18, height: 18, opacity: 0.5, backgroundColor: '#8B7355' },
     link: { width: 44, height: 44, opacity: 0.2, backgroundColor: '#8B7355' },
-    image: { width: 48, height: 48, opacity: 0.18, backgroundColor: '#8B7355' },
-    poetry: { width: 40, height: 40, opacity: 0.22, backgroundColor: '#8B7355' },
+    image: { width: 52, height: 52, opacity: 0.18, backgroundColor: '#8B7355' },
+    poetry: { width: 44, height: 44, opacity: 0.22, backgroundColor: '#8B7355' },
+    explore: { width: 48, height: 48, opacity: 0.2, backgroundColor: '#8B7355' },
+  }
+
+  const cursorLabel: Record<typeof hoverState, string | null> = {
+    default: null,
+    link: null,
+    image: 'View',
+    poetry: 'Read',
+    explore: 'Explore',
   }
 
   return (
@@ -89,7 +100,15 @@ export function CustomCursor() {
       }}
       animate={sizeVariants[hoverState]}
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      className="pointer-events-none fixed left-0 top-0 z-[9999] rounded-full mix-blend-multiply backdrop-blur-[0.5px]"
-    />
+      className="pointer-events-none fixed left-0 top-0 z-[9999] rounded-full mix-blend-multiply backdrop-blur-[0.5px] flex items-center justify-center"
+    >
+      {cursorLabel[hoverState] && (
+        <span
+          style={{ fontSize: '8px', color: 'rgba(255,255,255,0.9)', fontFamily: 'system-ui', letterSpacing: '0.05em', userSelect: 'none' }}
+        >
+          {cursorLabel[hoverState]}
+        </span>
+      )}
+    </motion.div>
   )
 }

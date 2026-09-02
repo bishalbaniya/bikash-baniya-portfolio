@@ -213,7 +213,7 @@ export const dummyJourneyEntries = [
 		story: richText(
 			"A different language, pace, and environment became part of everyday life.",
 		),
-		yearLabel: "Now",
+		yearLabel: "Korea",
 		displayOrder: 6,
 		featured: true,
 		primaryImage: {

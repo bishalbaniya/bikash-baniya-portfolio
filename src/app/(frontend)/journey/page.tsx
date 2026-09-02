@@ -4,6 +4,7 @@ import { TimelineWrapper } from '@/features/journey/TimelineWrapper'
 import { JourneyChapter } from '@/features/journey/JourneyChapter'
 import { JourneyPoetryInterlude } from '@/features/journey/JourneyPoetryInterlude'
 import { JourneyClosing } from '@/features/journey/JourneyClosing'
+import { JourneyStickyTimeline } from '@/features/journey/JourneyStickyTimeline'
 import { getJourneyEntries, getSiteSettings } from '@/lib/cms-queries'
 import { buildMetadata } from '@/lib/seo'
 import { getJourneyStructuredData } from '@/lib/structured-data'
@@ -38,15 +39,29 @@ export default async function JourneyPage() {
     <div className="bg-journey-bg text-journey-text min-h-screen">
       <StructuredData scripts={structuredDataPromise} />
       <JourneyIntro />
-      <TimelineWrapper>
-        <div className="journey-chapters space-y-12">
-          {entries.docs.map((entry, index) => (
-            <JourneyChapter key={entry.id} entry={entry} index={index} />
-          ))}
-          <JourneyPoetryInterlude />
+
+      {/* Desktop: Sticky sidebar + chapters. Mobile: linear */}
+      <div className="relative mx-auto max-w-6xl px-6 sm:px-8 md:px-12">
+        <div className="flex gap-0 lg:gap-8 items-start">
+          {/* Sticky chapter nav — desktop only */}
+          <JourneyStickyTimeline entries={entries.docs} />
+
+          {/* Timeline + chapters */}
+          <div className="flex-1 min-w-0">
+            <TimelineWrapper>
+              <div className="journey-chapters space-y-12">
+                {entries.docs.map((entry, index) => (
+                  <JourneyChapter key={entry.id} entry={entry} index={index} />
+                ))}
+                <JourneyPoetryInterlude />
+              </div>
+            </TimelineWrapper>
+          </div>
         </div>
-      </TimelineWrapper>
+      </div>
+
       <JourneyClosing />
     </div>
   )
 }
+

@@ -14,15 +14,16 @@ export function PageTransition({ children }: PageTransitionProps) {
   return (
     <motion.div
       key={pathname}
-      initial={false}
-      animate={{ opacity: 1 }}
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
       transition={{
-        duration: 0.15,
-        ease: 'easeOut',
+        duration: 0.35,
+        ease: [0.22, 1, 0.36, 1],
       }}
-      className="flex-1 flex flex-col will-change-[opacity]"
+      className="flex-1 flex flex-col will-change-[opacity,transform]"
     >
       {children}
     </motion.div>
   )
 }
+

@@ -41,6 +41,31 @@ export const getMemories = cache(async function getMemories(): Promise<{ docs: M
   }
 })
 
+export const getMemoryById = cache(async function getMemoryById(id: string): Promise<Memory | null> {
+  if (!isSupabaseConfigured()) {
+    return fallbackMemoryDocs.find((m) => m.id === id) || fallbackMemoryDocs[0] || null
+  }
+
+  try {
+    const supabase = createPublicClient()
+    const { data, error } = await supabase
+      .from('memories')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle()
+
+    if (error || !data) {
+      const all = await getMemories()
+      return all.docs.find((m) => m.id === id) || null
+    }
+
+    return data as Memory
+  } catch (error) {
+    console.error('[getMemoryById] Error:', error)
+    return fallbackMemoryDocs.find((m) => m.id === id) || null
+  }
+})
+
 export const getFeaturedMemories = cache(async function getFeaturedMemories(): Promise<{ docs: Memory[]; totalDocs: number }> {
   if (!isSupabaseConfigured()) {
     const featured = fallbackMemoryDocs.filter((m) => m.is_featured)

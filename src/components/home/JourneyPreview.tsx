@@ -32,14 +32,14 @@ export function JourneyPreview({ entries }: JourneyPreviewProps) {
             <ScrollReveal
               key={item.id || item.slug}
               delay={index * 80}
-              className="relative"
+              className="relative group/milestone"
             >
-              {/* Milestone Waypoint Dot */}
-              <span className="absolute -left-6 md:-left-10 top-2 flex h-4 w-4 md:h-5 md:w-5 -translate-x-[3px] md:-translate-x-[4px] items-center justify-center rounded-full bg-home-bg border-2 border-accent shadow-sm">
-                <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+              {/* Milestone Waypoint Dot — glows on card hover */}
+              <span className="absolute -left-6 md:-left-10 top-2 flex h-4 w-4 md:h-5 md:w-5 -translate-x-[3px] md:-translate-x-[4px] items-center justify-center rounded-full bg-home-bg border-2 border-accent shadow-sm transition-all duration-300 group-hover/milestone:shadow-[0_0_0_4px_rgba(139,115,85,0.18)] group-hover/milestone:border-accent">
+                <span className="h-1.5 w-1.5 rounded-full bg-accent transition-all duration-300 group-hover/milestone:scale-125" />
               </span>
 
-              <article className="group space-y-2 rounded-xl border border-border/60 bg-home-elevated p-5 sm:p-6 shadow-soft transition-all duration-200 hover:border-accent/40 hover:shadow-medium">
+              <article className="group space-y-2 rounded-xl border border-border/60 bg-home-elevated p-5 sm:p-6 shadow-soft transition-all duration-300 ease-out hover:border-accent/40 hover:shadow-medium hover:-translate-y-1.5" data-cursor="explore">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-display text-base font-medium text-accent">
                     {item.year || `Chapter 0${index + 1}`}
@@ -51,11 +51,11 @@ export function JourneyPreview({ entries }: JourneyPreviewProps) {
                   )}
                 </div>
 
-                <h3 className="font-display text-2xl text-foreground font-normal group-hover:text-accent transition-colors">
+                <h3 className="font-display text-2xl text-foreground font-normal group-hover:text-accent transition-colors duration-200">
                   {item.title}
                 </h3>
 
-                <p className="text-sm text-foreground-muted leading-relaxed font-sans line-clamp-2">
+                <p className="text-sm text-foreground-muted leading-relaxed font-sans line-clamp-2 transition-opacity duration-200 group-hover:opacity-100">
                   {item.short_story || item.full_story}
                 </p>
 
@@ -64,9 +64,10 @@ export function JourneyPreview({ entries }: JourneyPreviewProps) {
                     href={item.slug ? `/journey#${item.slug}` : '/journey'}
                     prefetch={true}
                     className="inline-flex items-center gap-1.5 text-xs text-accent hover:text-foreground font-medium font-sans uppercase tracking-wider transition-colors"
+                    aria-label={`Read chapter: ${item.title}`}
                   >
                     <span>Read this chapter</span>
-                    <ArrowRight className="h-3 w-3 transform group-hover:translate-x-1 transition-transform" />
+                    <ArrowRight className="h-3 w-3 transform transition-transform duration-200 group-hover:translate-x-1" />
                   </Link>
                 </div>
               </article>
