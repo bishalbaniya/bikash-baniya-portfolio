@@ -74,6 +74,17 @@ export default function AdminNotebookPage() {
     setModalOpen(true)
   }
 
+  // Auto-open create modal if navigated with ?new=true
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('new') === 'true' || params.get('create') === 'true') {
+        handleOpenAdd()
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const handleOpenEdit = (entry: NotebookEntry) => {
     setEditingEntry(entry)
     setModalOpen(true)
