@@ -12,6 +12,8 @@ import {
   BookOpen,
   LogOut,
   ExternalLink,
+  Menu,
+  X,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
@@ -32,6 +34,7 @@ export default function AdminLayout({
   const pathname = usePathname()
   const router = useRouter()
   const [userEmail, setUserEmail] = useState<string | null>(null)
+  const [mobileOpen, setMobileOpen] = useState(false)
   const supabase = createClient()
 
   useEffect(() => {
@@ -46,6 +49,11 @@ export default function AdminLayout({
     checkUser()
   }, [supabase])
 
+  // Close mobile menu on route change
+  useEffect(() => {
+    setMobileOpen(false)
+  }, [pathname])
+
   const handleLogout = async () => {
     await supabase.auth.signOut()
     router.push('/admin/login')
@@ -58,74 +66,156 @@ export default function AdminLayout({
   }
 
   return (
-    <div className="flex min-h-screen bg-neutral-950 text-neutral-100">
-      {/* Sidebar */}
-      <aside className="w-64 border-r border-neutral-800 bg-neutral-900/50 flex flex-col justify-between p-6">
-        <div>
-          {/* Logo / Header */}
-          <div className="mb-8">
-            <Link href="/admin" className="flex items-center gap-2">
-              <span className="font-display text-xl font-medium tracking-tight text-neutral-100">
-                Bikash <span className="text-amber-500 font-sans text-xs uppercase tracking-widest px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/20">Admin</span>
-              </span>
-            </Link>
-            <p className="mt-1 text-xs text-neutral-400">Digital Journey Content Studio</p>
-          </div>
+    <div className="min-h-screen bg-neutral-950 text-neutral-100">
+      {/* ── Mobile Top Bar ── */}
+      <header className="flex items-center justify-between border-b border-neutral-800 bg-neutral-900/80 backdrop-blur-sm px-4 py-3 md:hidden sticky top-0 z-40">
+        <Link href="/admin" className="flex items-center gap-2">
+          <span className="font-display text-lg font-medium tracking-tight text-neutral-100">
+            Bikash{' '}
+            <span className="text-amber-500 font-sans text-[10px] uppercase tracking-widest px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/20">
+              Admin
+            </span>
+          </span>
+        </Link>
 
-          {/* Navigation links */}
-          <nav className="space-y-1">
-            {navItems.map((item) => {
-              const Icon = item.icon
-              const isActive = pathname === item.href || (item.href !== '/admin' && pathname.startsWith(item.href))
-              return (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'bg-neutral-800 text-neutral-50 shadow-sm border border-neutral-700/60'
-                      : 'text-neutral-400 hover:bg-neutral-850 hover:text-neutral-200'
-                  }`}
-                >
-                  <Icon className={`h-4 w-4 ${isActive ? 'text-amber-400' : 'text-neutral-500'}`} />
-                  {item.name}
-                </Link>
-              )
-            })}
-          </nav>
-        </div>
+        <button
+          type="button"
+          onClick={() => setMobileOpen(!mobileOpen)}
+          aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-neutral-400 hover:bg-neutral-800 hover:text-neutral-200 transition-colors"
+        >
+          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
+      </header>
 
-        {/* Footer info & logout */}
-        <div className="space-y-4 pt-6 border-t border-neutral-800">
-          <Link
-            href="/"
-            target="_blank"
-            className="flex items-center justify-between text-xs text-neutral-400 hover:text-neutral-200 transition-colors"
-          >
-            <span>View Live Website</span>
-            <ExternalLink className="h-3.5 w-3.5" />
-          </Link>
+      {/* ── Mobile Nav Drawer ── */}
+      {mobileOpen && (
+        <div className="md:hidden border-b border-neutral-800 bg-neutral-900 px-4 pb-4 space-y-1 z-30">
+          {navItems.map((item) => {
+            const Icon = item.icon
+            const isActive =
+              pathname === item.href ||
+              (item.href !== '/admin' && pathname.startsWith(item.href))
+            return (
+              <Link
+                key={item.name}
+                href={item.href}
+                className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'bg-neutral-800 text-neutral-50 border border-neutral-700/60'
+                    : 'text-neutral-400 hover:bg-neutral-800/60 hover:text-neutral-200'
+                }`}
+              >
+                <Icon className={`h-4 w-4 ${isActive ? 'text-amber-400' : 'text-neutral-500'}`} />
+                {item.name}
+              </Link>
+            )
+          })}
 
-          <div className="flex items-center justify-between pt-2">
-            <div className="truncate pr-2">
-              <p className="text-xs text-neutral-500">Signed in as</p>
-              <p className="truncate text-xs font-medium text-neutral-300">{userEmail || 'admin@bikashbaniya.com'}</p>
+          <div className="pt-3 border-t border-neutral-800 flex items-center justify-between px-1">
+            <div className="min-w-0">
+              <p className="text-[10px] text-neutral-500">Signed in as</p>
+              <p className="truncate text-xs font-medium text-neutral-300">
+                {userEmail || 'admin@bikashbaniya.com'}
+              </p>
             </div>
-            <button
-              onClick={handleLogout}
-              className="rounded p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-red-400 transition-colors"
-              title="Sign Out"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
+            <div className="flex items-center gap-2">
+              <Link
+                href="/"
+                target="_blank"
+                className="inline-flex items-center gap-1 text-xs text-neutral-400 hover:text-neutral-200 transition-colors px-2 py-1"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+              </Link>
+              <button
+                onClick={handleLogout}
+                className="rounded p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-red-400 transition-colors"
+                title="Sign Out"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </div>
-      </aside>
+      )}
 
-      {/* Main Content Area */}
-      <main className="flex-1 overflow-y-auto bg-neutral-950 p-8">
-        <div className="mx-auto max-w-5xl">{children}</div>
-      </main>
+      {/* ── Desktop Layout ── */}
+      <div className="flex min-h-[calc(100vh-0px)] md:min-h-screen">
+        {/* Sidebar — desktop only */}
+        <aside className="hidden md:flex w-60 border-r border-neutral-800 bg-neutral-900/50 flex-col justify-between p-5 sticky top-0 h-screen">
+          <div>
+            {/* Logo */}
+            <div className="mb-8">
+              <Link href="/admin" className="flex items-center gap-2">
+                <span className="font-display text-xl font-medium tracking-tight text-neutral-100">
+                  Bikash{' '}
+                  <span className="text-amber-500 font-sans text-xs uppercase tracking-widest px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/20">
+                    Admin
+                  </span>
+                </span>
+              </Link>
+              <p className="mt-1 text-xs text-neutral-400">Content Studio</p>
+            </div>
+
+            {/* Navigation links */}
+            <nav className="space-y-1">
+              {navItems.map((item) => {
+                const Icon = item.icon
+                const isActive =
+                  pathname === item.href ||
+                  (item.href !== '/admin' && pathname.startsWith(item.href))
+                return (
+                  <Link
+                    key={item.name}
+                    href={item.href}
+                    className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'bg-neutral-800 text-neutral-50 shadow-sm border border-neutral-700/60'
+                        : 'text-neutral-400 hover:bg-neutral-800/60 hover:text-neutral-200'
+                    }`}
+                  >
+                    <Icon className={`h-4 w-4 ${isActive ? 'text-amber-400' : 'text-neutral-500'}`} />
+                    {item.name}
+                  </Link>
+                )
+              })}
+            </nav>
+          </div>
+
+          {/* Footer info & logout */}
+          <div className="space-y-4 pt-6 border-t border-neutral-800">
+            <Link
+              href="/"
+              target="_blank"
+              className="flex items-center justify-between text-xs text-neutral-400 hover:text-neutral-200 transition-colors"
+            >
+              <span>View Live Website</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </Link>
+
+            <div className="flex items-center justify-between pt-2">
+              <div className="truncate pr-2">
+                <p className="text-xs text-neutral-500">Signed in as</p>
+                <p className="truncate text-xs font-medium text-neutral-300">
+                  {userEmail || 'admin@bikashbaniya.com'}
+                </p>
+              </div>
+              <button
+                onClick={handleLogout}
+                className="rounded p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-red-400 transition-colors"
+                title="Sign Out"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        {/* Main Content Area */}
+        <main className="flex-1 overflow-y-auto bg-neutral-950 p-4 sm:p-6 md:p-8">
+          <div className="mx-auto max-w-5xl">{children}</div>
+        </main>
+      </div>
     </div>
   )
 }

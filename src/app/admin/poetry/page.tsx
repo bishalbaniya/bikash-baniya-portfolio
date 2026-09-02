@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import {
   Plus,
@@ -11,30 +11,22 @@ import {
   AlertCircle,
   X,
   Feather,
-  Star,
   Upload,
   Volume2,
-  Image as ImageIcon,
   Languages,
+  ChevronUp,
+  ChevronDown,
 } from 'lucide-react'
 import type { Poem } from '@/lib/types/database'
 import { CLOUDINARY_FOLDERS } from '@/lib/cloudinary-constants'
 
-const LANGUAGE_OPTIONS = [
-  { value: 'ne', label: 'Nepali (नेपाली)' },
-  { value: 'en', label: 'English' },
-  { value: 'hi', label: 'Hindi (हिन्दी)' },
-  { value: 'ko', label: 'Korean (한국어)' },
-  { value: 'ja', label: 'Japanese (日本語)' },
-  { value: 'mixed', label: 'Mixed (द्विभाषिक)' },
-]
-
-const POEM_TYPES = [
-  { value: 'poem', label: 'Poem (कविता)' },
-  { value: 'ghazal', label: 'Ghazal (गजल)' },
-  { value: 'free-verse', label: 'Free Verse (मुक्तक)' },
-  { value: 'haiku', label: 'Haiku (हाइकु)' },
-  { value: 'other', label: 'Other Writing' },
+const DEFAULT_LANGUAGES = [
+  { code: 'ne', label: 'Nepali (नेपाली)' },
+  { code: 'en', label: 'English' },
+  { code: 'hi', label: 'Hindi (हिन्दी)' },
+  { code: 'ko', label: 'Korean (한국어)' },
+  { code: 'ja', label: 'Japanese (日本語)' },
+  { code: 'mixed', label: 'Mixed (द्विभाषिक)' },
 ]
 
 interface TranslationData {
@@ -45,32 +37,30 @@ interface TranslationData {
 
 type TranslationsMap = Record<string, TranslationData>
 
+function emptyTranslation(): TranslationData {
+  return { title: '', content: '', audio_url: '' }
+}
+
 export default function AdminPoetryPage() {
   const [poems, setPoems] = useState<Poem[]>([])
   const [loading, setLoading] = useState(true)
   const [modalOpen, setModalOpen] = useState(false)
   const [editingPoem, setEditingPoem] = useState<Partial<Poem> | null>(null)
-  const [translations, setTranslations] = useState<TranslationsMap>({
-    en: { title: '', content: '', audio_url: '' },
-    ne: { title: '', content: '', audio_url: '' },
-    hi: { title: '', content: '', audio_url: '' },
-    ko: { title: '', content: '', audio_url: '' },
-    ja: { title: '', content: '', audio_url: '' },
-  })
-  const [activeTab, setActiveTab] = useState<'main' | 'en' | 'ne' | 'hi' | 'ko' | 'ja'>('main')
-  const [uploadingImage, setUploadingImage] = useState(false)
+  const [translations, setTranslations] = useState<TranslationsMap>({})
+  const [langTabs, setLangTabs] = useState<string[]>([]) // dynamic language tabs
+  const [activeTab, setActiveTab] = useState<string>('main')
+  const [newLangCode, setNewLangCode] = useState('')
   const [uploadingAudio, setUploadingAudio] = useState(false)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const supabase = createClient()
 
-  const loadPoems = React.useCallback(async () => {
+  const loadPoems = useCallback(async () => {
     try {
       const { data, error } = await supabase
         .from('poems')
         .select('*')
         .order('display_order', { ascending: true })
-
       if (data) setPoems(data)
       if (error) console.error('Poem load error:', error.message)
     } catch (err) {
@@ -87,7 +77,6 @@ export default function AdminPoetryPage() {
         .from('poems')
         .select('*')
         .order('display_order', { ascending: true })
-
       if (!ignore) {
         if (data) setPoems(data)
         if (error) console.error('Poem load error:', error.message)
@@ -95,9 +84,7 @@ export default function AdminPoetryPage() {
       }
     }
     fetchData()
-    return () => {
-      ignore = true
-    }
+    return () => { ignore = true }
   }, [supabase])
 
   const handleOpenAdd = () => {
@@ -105,64 +92,41 @@ export default function AdminPoetryPage() {
       title: '',
       slug: '',
       language: 'ne',
-      poem_type: 'poem',
+      poem_type: '',
       first_line: '',
       full_poem: '',
-      written_at: '',
-      written_location: '',
       audio_url: '',
-      cover_image: '',
-      homepage_featured: false,
       display_order: poems.length + 1,
     })
-    setTranslations({
-      en: { title: '', content: '', audio_url: '' },
-      ne: { title: '', content: '', audio_url: '' },
-      hi: { title: '', content: '', audio_url: '' },
-      ko: { title: '', content: '', audio_url: '' },
-      ja: { title: '', content: '', audio_url: '' },
-    })
+    setTranslations({})
+    setLangTabs([])
     setActiveTab('main')
+    setNewLangCode('')
     setModalOpen(true)
   }
 
   const handleOpenEdit = (poem: Poem) => {
     setEditingPoem(poem)
     const rawTr = (poem.translations as Record<string, { title?: string; content?: string; full_poem?: string; audio_url?: string }>) || {}
-    setTranslations({
-      en: {
-        title: rawTr.en?.title || '',
-        content: rawTr.en?.content || rawTr.en?.full_poem || '',
-        audio_url: rawTr.en?.audio_url || '',
-      },
-      ne: {
-        title: rawTr.ne?.title || '',
-        content: rawTr.ne?.content || rawTr.ne?.full_poem || '',
-        audio_url: rawTr.ne?.audio_url || '',
-      },
-      hi: {
-        title: rawTr.hi?.title || '',
-        content: rawTr.hi?.content || rawTr.hi?.full_poem || '',
-        audio_url: rawTr.hi?.audio_url || '',
-      },
-      ko: {
-        title: rawTr.ko?.title || '',
-        content: rawTr.ko?.content || rawTr.ko?.full_poem || '',
-        audio_url: rawTr.ko?.audio_url || '',
-      },
-      ja: {
-        title: rawTr.ja?.title || '',
-        content: rawTr.ja?.content || rawTr.ja?.full_poem || '',
-        audio_url: rawTr.ja?.audio_url || '',
-      },
+    const loadedTranslations: TranslationsMap = {}
+    const loadedLangTabs: string[] = []
+    Object.entries(rawTr).forEach(([lang, val]) => {
+      loadedTranslations[lang] = {
+        title: val.title || '',
+        content: val.content || val.full_poem || '',
+        audio_url: val.audio_url || '',
+      }
+      loadedLangTabs.push(lang)
     })
+    setTranslations(loadedTranslations)
+    setLangTabs(loadedLangTabs)
     setActiveTab('main')
+    setNewLangCode('')
     setModalOpen(true)
   }
 
   const handleDelete = async (id: string, title: string) => {
-    if (!confirm(`Are you sure you want to delete poem "${title}"?`)) return
-
+    if (!confirm(`Delete poem "${title}"?`)) return
     try {
       const { error } = await supabase.from('poems').delete().eq('id', id)
       if (error) throw error
@@ -174,65 +138,72 @@ export default function AdminPoetryPage() {
     }
   }
 
-  const handleToggleFeatured = async (poem: Poem) => {
-    try {
-      const nextState = !poem.homepage_featured
-      const { error } = await supabase
-        .from('poems')
-        .update({ homepage_featured: nextState, updated_at: new Date().toISOString() })
-        .eq('id', poem.id)
+  const handleMoveOrder = async (poem: Poem, direction: 'up' | 'down') => {
+    const idx = poems.findIndex((p) => p.id === poem.id)
+    const swapIdx = direction === 'up' ? idx - 1 : idx + 1
+    if (swapIdx < 0 || swapIdx >= poems.length) return
 
-      if (error) throw error
+    const swapPoem = poems[swapIdx]
+    try {
+      await Promise.all([
+        supabase
+          .from('poems')
+          .update({ display_order: swapPoem.display_order })
+          .eq('id', poem.id),
+        supabase
+          .from('poems')
+          .update({ display_order: poem.display_order })
+          .eq('id', swapPoem.id),
+      ])
       loadPoems()
     } catch (err) {
-      console.error('Featured toggle error:', err)
+      console.error('Reorder error:', err)
     }
   }
 
-  const handleMediaUpload = async (file: File, type: 'image' | 'audio', targetKey?: string) => {
-    if (type === 'image') setUploadingImage(true)
-    if (type === 'audio') setUploadingAudio(true)
+  const handleAddLanguageTab = () => {
+    const code = newLangCode.trim().toLowerCase().replace(/\s+/g, '-')
+    if (!code || langTabs.includes(code) || code === (editingPoem?.language || '')) return
+    setLangTabs((prev) => [...prev, code])
+    setTranslations((prev) => ({ ...prev, [code]: emptyTranslation() }))
+    setActiveTab(code)
+    setNewLangCode('')
+  }
 
+  const handleRemoveLanguageTab = (code: string) => {
+    setLangTabs((prev) => prev.filter((l) => l !== code))
+    setTranslations((prev) => {
+      const next = { ...prev }
+      delete next[code]
+      return next
+    })
+    if (activeTab === code) setActiveTab('main')
+  }
+
+  const handleAudioUpload = async (file: File, targetKey: string) => {
+    setUploadingAudio(true)
     try {
       const formData = new FormData()
       formData.append('file', file)
-      formData.append(
-        'folder',
-        type === 'image' ? CLOUDINARY_FOLDERS.poetryCovers : CLOUDINARY_FOLDERS.poetryAudio
-      )
+      formData.append('folder', CLOUDINARY_FOLDERS.poetryAudio)
 
-      const res = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-      })
-
+      const res = await fetch('/api/upload', { method: 'POST', body: formData })
       const data = await res.json()
-      if (!res.ok || !data.url) {
-        throw new Error(data.error || 'Upload failed')
-      }
+      if (!res.ok || !data.url) throw new Error(data.error || 'Upload failed')
 
-      if (type === 'image') {
-        setEditingPoem((prev) => (prev ? { ...prev, cover_image: data.url } : null))
-      } else if (type === 'audio') {
-        if (targetKey && targetKey !== 'main') {
-          setTranslations((prev) => ({
-            ...prev,
-            [targetKey]: {
-              ...prev[targetKey],
-              audio_url: data.url,
-            },
-          }))
-        } else {
-          setEditingPoem((prev) => (prev ? { ...prev, audio_url: data.url } : null))
-        }
+      if (targetKey === 'main') {
+        setEditingPoem((prev) => (prev ? { ...prev, audio_url: data.url } : null))
+      } else {
+        setTranslations((prev) => ({
+          ...prev,
+          [targetKey]: { ...prev[targetKey], audio_url: data.url },
+        }))
       }
-
-      setMessage({ type: 'success', text: `${type === 'image' ? 'Image' : 'Voice track'} uploaded!` })
+      setMessage({ type: 'success', text: 'Audio uploaded!' })
       setTimeout(() => setMessage(null), 3000)
     } catch (err: unknown) {
       setMessage({ type: 'error', text: err instanceof Error ? err.message : 'Upload failed' })
     } finally {
-      setUploadingImage(false)
       setUploadingAudio(false)
     }
   }
@@ -251,7 +222,6 @@ export default function AdminPoetryPage() {
       'poem'
 
     try {
-      // Clean up empty translation objects
       const cleanTranslations: Record<string, TranslationData> = {}
       Object.entries(translations).forEach(([lang, val]) => {
         if (val.title || val.content || val.audio_url) {
@@ -277,65 +247,72 @@ export default function AdminPoetryPage() {
 
       if (error) throw error
 
-      setMessage({ type: 'success', text: 'Poem & translations saved successfully!' })
+      setMessage({ type: 'success', text: 'Poem saved!' })
       setModalOpen(false)
       setEditingPoem(null)
       loadPoems()
       setTimeout(() => setMessage(null), 3000)
     } catch (err: unknown) {
-      console.error('Save poem error:', err)
       setMessage({ type: 'error', text: err instanceof Error ? err.message : 'Failed to save poem' })
     } finally {
       setSaving(false)
     }
   }
 
+  // Helper to get language label
+  function getLangLabel(code: string): string {
+    return DEFAULT_LANGUAGES.find((l) => l.code === code)?.label.split(' ')[0] || code.toUpperCase()
+  }
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
+      {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-display text-3xl font-medium tracking-tight text-neutral-100 flex items-center gap-3">
-            <Feather className="h-7 w-7 text-amber-400" />
-            Poetry & Ghazals Studio
+          <h1 className="font-display text-2xl sm:text-3xl font-medium tracking-tight text-neutral-100 flex items-center gap-2.5">
+            <Feather className="h-6 w-6 text-amber-400 shrink-0" />
+            Poetry
           </h1>
           <p className="mt-1 text-sm text-neutral-400">
-            Manage poems, ghazals, multi-language translations (EN/NE/HI/KO/JA), and spoken voice recitations.
+            Poems, ghazals, and multilingual recitations.
           </p>
         </div>
 
         <button
           onClick={handleOpenAdd}
-          className="flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-medium text-neutral-950 hover:bg-amber-400 transition-colors cursor-pointer"
+          className="flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-medium text-neutral-950 hover:bg-amber-400 transition-colors cursor-pointer self-start sm:self-auto"
         >
           <Plus className="h-4 w-4" />
-          <span>New Poem / Ghazal</span>
+          <span>New Poem</span>
         </button>
       </div>
 
+      {/* Message */}
       {message && (
         <div
-          className={`flex items-center gap-2 rounded-lg p-4 text-sm ${
+          className={`flex items-center gap-2 rounded-lg p-3 text-sm ${
             message.type === 'success'
               ? 'border border-emerald-500/20 bg-emerald-500/10 text-emerald-300'
               : 'border border-red-500/20 bg-red-500/10 text-red-300'
           }`}
         >
           {message.type === 'success' ? (
-            <Check className="h-4 w-4 text-emerald-400" />
+            <Check className="h-4 w-4 text-emerald-400 shrink-0" />
           ) : (
-            <AlertCircle className="h-4 w-4 text-red-400" />
+            <AlertCircle className="h-4 w-4 text-red-400 shrink-0" />
           )}
           <span>{message.text}</span>
         </div>
       )}
 
+      {/* Poem List */}
       {loading ? (
         <div className="flex h-48 items-center justify-center">
           <Loader2 className="h-8 w-8 animate-spin text-amber-500" />
         </div>
       ) : poems.length === 0 ? (
         <div className="rounded-xl border border-neutral-800 bg-neutral-900/40 p-12 text-center">
-          <p className="text-neutral-400">No poems or ghazals found in archive database.</p>
+          <p className="text-neutral-400">No poems yet.</p>
           <button
             onClick={handleOpenAdd}
             className="mt-4 inline-flex items-center gap-2 text-sm text-amber-400 hover:underline"
@@ -344,124 +321,110 @@ export default function AdminPoetryPage() {
           </button>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900/50">
-          <table className="w-full text-left text-sm text-neutral-300">
-            <thead className="border-b border-neutral-800 bg-neutral-900 text-xs uppercase tracking-wider text-neutral-400">
-              <tr>
-                <th className="px-4 py-3.5 w-12">Featured</th>
-                <th className="px-4 py-3.5 w-16">Order</th>
-                <th className="px-4 py-3.5">Title & Excerpt</th>
-                <th className="px-4 py-3.5">Type / Language</th>
-                <th className="px-4 py-3.5">Audio & Translations</th>
-                <th className="px-4 py-3.5">Location & Date</th>
-                <th className="px-4 py-3.5 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-neutral-800">
-              {poems.map((poem) => {
-                const tr = (poem.translations as Record<string, unknown>) || {}
-                const langCount = Object.keys(tr).length
+        <div className="space-y-2">
+          {poems.map((poem, idx) => {
+            const tr = (poem.translations as Record<string, unknown>) || {}
+            const langCount = Object.keys(tr).length
 
-                return (
-                  <tr key={poem.id} className="hover:bg-neutral-850 transition-colors">
-                    <td className="px-4 py-4 text-center">
-                      <button
-                        onClick={() => handleToggleFeatured(poem)}
-                        title={poem.homepage_featured ? 'Featured on home' : 'Click to feature on home'}
-                        className={`p-1 rounded transition-colors ${
-                          poem.homepage_featured
-                            ? 'text-amber-400 hover:text-amber-300'
-                            : 'text-neutral-600 hover:text-neutral-400'
-                        }`}
-                      >
-                        <Star className={`h-4 w-4 ${poem.homepage_featured ? 'fill-amber-400' : ''}`} />
-                      </button>
-                    </td>
-                    <td className="px-4 py-4 font-mono text-xs text-amber-400">
-                      #{poem.display_order}
-                    </td>
-                    <td className="px-4 py-4">
-                      <div className="font-medium text-neutral-100">{poem.title}</div>
-                      {poem.first_line && (
-                        <div className="text-xs text-neutral-400 truncate max-w-sm">
-                          {poem.first_line}
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-4 py-4">
-                      <div className="flex items-center gap-1.5">
-                        <span className="rounded bg-neutral-800 px-2 py-0.5 text-xs text-neutral-300 font-medium">
-                          {poem.poem_type}
-                        </span>
-                        <span className="rounded bg-neutral-800/60 px-1.5 py-0.5 text-xs text-neutral-400 uppercase font-mono">
-                          {poem.language}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-4 text-xs">
-                      <div className="flex items-center gap-2">
-                        {poem.audio_url ? (
-                          <span className="inline-flex items-center gap-1 text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded">
-                            <Volume2 className="h-3 w-3" /> Voice
-                          </span>
-                        ) : (
-                          <span className="text-neutral-500 text-[11px]">No audio</span>
-                        )}
-                        {langCount > 0 && (
-                          <span className="text-amber-400 bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 rounded text-[11px] font-mono">
-                            +{langCount} lang
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-4 py-4 text-neutral-400 text-xs">
-                      {poem.written_location || poem.written_at || '—'}
-                    </td>
-                    <td className="px-4 py-4 text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <button
-                          onClick={() => handleOpenEdit(poem)}
-                          className="rounded p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-amber-300 transition-colors"
-                          title="Edit"
-                        >
-                          <Edit2 className="h-4 w-4" />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(poem.id, poem.title)}
-                          className="rounded p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-red-400 transition-colors"
-                          title="Delete"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+            return (
+              <div
+                key={poem.id}
+                className="flex items-center gap-3 rounded-xl border border-neutral-800 bg-neutral-900/50 p-3 sm:p-4 hover:bg-neutral-900 transition-colors"
+              >
+                {/* Order Controls */}
+                <div className="flex flex-col items-center gap-0.5 shrink-0">
+                  <button
+                    onClick={() => handleMoveOrder(poem, 'up')}
+                    disabled={idx === 0}
+                    className="p-0.5 text-neutral-600 hover:text-amber-400 disabled:opacity-20 transition-colors cursor-pointer"
+                    title="Move up"
+                  >
+                    <ChevronUp className="h-3.5 w-3.5" />
+                  </button>
+                  <span className="font-mono text-xs text-amber-400/80 leading-none">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <button
+                    onClick={() => handleMoveOrder(poem, 'down')}
+                    disabled={idx === poems.length - 1}
+                    className="p-0.5 text-neutral-600 hover:text-amber-400 disabled:opacity-20 transition-colors cursor-pointer"
+                    title="Move down"
+                  >
+                    <ChevronDown className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+
+                {/* Main Info */}
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-neutral-100 truncate">{poem.title}</p>
+                  {poem.first_line && (
+                    <p className="text-xs text-neutral-500 truncate mt-0.5">{poem.first_line}</p>
+                  )}
+                  <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                    {poem.poem_type && (
+                      <span className="rounded bg-neutral-800 px-1.5 py-0.5 text-[10px] text-neutral-300 font-medium">
+                        {poem.poem_type}
+                      </span>
+                    )}
+                    <span className="rounded bg-neutral-800/60 px-1.5 py-0.5 text-[10px] text-neutral-400 uppercase font-mono">
+                      {poem.language}
+                    </span>
+                    {poem.audio_url && (
+                      <span className="inline-flex items-center gap-1 text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded text-[10px]">
+                        <Volume2 className="h-2.5 w-2.5" /> Audio
+                      </span>
+                    )}
+                    {langCount > 0 && (
+                      <span className="inline-flex items-center gap-1 text-amber-400 bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 rounded text-[10px] font-mono">
+                        <Languages className="h-2.5 w-2.5" /> +{langCount}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Actions */}
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    onClick={() => handleOpenEdit(poem)}
+                    className="rounded p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-amber-300 transition-colors"
+                    title="Edit"
+                  >
+                    <Edit2 className="h-4 w-4" />
+                  </button>
+                  <button
+                    onClick={() => handleDelete(poem.id, poem.title)}
+                    className="rounded p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-red-400 transition-colors"
+                    title="Delete"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            )
+          })}
         </div>
       )}
 
-      {/* Modal Dialog */}
+      {/* Modal */}
       {modalOpen && editingPoem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm overflow-y-auto">
-          <div className="relative my-8 w-full max-w-3xl rounded-xl border border-neutral-800 bg-neutral-900 p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-neutral-800 pb-4">
-              <h2 className="text-lg font-semibold text-neutral-100 flex items-center gap-2">
-                <Feather className="h-5 w-5 text-amber-400" />
-                <span>{editingPoem.id ? 'Edit Poem & Translations' : 'Compose New Poem / Ghazal'}</span>
+        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/80 p-3 sm:p-6 backdrop-blur-sm overflow-y-auto">
+          <div className="relative my-4 sm:my-8 w-full max-w-2xl rounded-xl border border-neutral-800 bg-neutral-900 shadow-2xl">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between border-b border-neutral-800 px-5 py-4">
+              <h2 className="text-base font-semibold text-neutral-100 flex items-center gap-2">
+                <Feather className="h-4 w-4 text-amber-400" />
+                <span>{editingPoem.id ? 'Edit Poem' : 'New Poem'}</span>
               </h2>
               <button
                 onClick={() => setModalOpen(false)}
-                className="rounded p-1.5 text-neutral-400 hover:text-neutral-200"
+                className="rounded p-1.5 text-neutral-400 hover:text-neutral-200 transition-colors"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            {/* Language and Translation Navigation Tabs */}
-            <div className="mt-4 flex flex-wrap gap-1 border-b border-neutral-800 pb-2">
+            {/* Language Tabs */}
+            <div className="flex flex-wrap gap-1 px-5 pt-4 pb-2 border-b border-neutral-800">
               <button
                 type="button"
                 onClick={() => setActiveTab('main')}
@@ -471,29 +434,62 @@ export default function AdminPoetryPage() {
                     : 'text-neutral-400 hover:bg-neutral-800 hover:text-neutral-200'
                 }`}
               >
-                Primary Poem ({editingPoem.language?.toUpperCase() || 'NE'})
+                Primary ({getLangLabel(editingPoem.language || 'ne')})
               </button>
-              {(['en', 'ne', 'hi', 'ko', 'ja'] as const).map((lang) => (
-                <button
-                  key={lang}
-                  type="button"
-                  onClick={() => setActiveTab(lang)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md flex items-center gap-1 transition-colors ${
-                    activeTab === lang
-                      ? 'bg-amber-500 text-neutral-950'
-                      : 'text-neutral-400 hover:bg-neutral-800 hover:text-neutral-200'
-                  }`}
-                >
-                  <Languages className="h-3 w-3" />
-                  <span>{lang.toUpperCase()} Translation</span>
-                  {translations[lang]?.content ? <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> : null}
-                </button>
+
+              {langTabs.map((lang) => (
+                <div key={lang} className="relative group/tab">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab(lang)}
+                    className={`pl-3 pr-7 py-1.5 text-xs font-medium rounded-md flex items-center gap-1 transition-colors ${
+                      activeTab === lang
+                        ? 'bg-amber-500 text-neutral-950'
+                        : 'text-neutral-400 hover:bg-neutral-800 hover:text-neutral-200'
+                    }`}
+                  >
+                    <Languages className="h-3 w-3" />
+                    <span>{getLangLabel(lang)}</span>
+                    {translations[lang]?.content ? (
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 ml-0.5" />
+                    ) : null}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveLanguageTab(lang)}
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 text-neutral-600 hover:text-red-400 transition-colors"
+                    title={`Remove ${lang} translation`}
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
               ))}
+
+              {/* Add Language */}
+              <div className="flex items-center gap-1">
+                <input
+                  type="text"
+                  value={newLangCode}
+                  onChange={(e) => setNewLangCode(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddLanguageTab() }}}
+                  placeholder="en / hi / ko…"
+                  className="w-20 rounded-md border border-neutral-700 bg-neutral-950 px-2 py-1 text-xs text-neutral-200 placeholder-neutral-600 focus:border-amber-500 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddLanguageTab}
+                  className="p-1.5 rounded-md border border-neutral-700 text-neutral-400 hover:bg-neutral-800 hover:text-amber-300 transition-colors"
+                  title="Add language"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
 
-            <form onSubmit={handleSave} className="mt-5 space-y-5">
+            <form onSubmit={handleSave} className="px-5 py-5 space-y-5">
               {activeTab === 'main' ? (
                 <>
+                  {/* Title + Slug */}
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                       <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
@@ -511,19 +507,20 @@ export default function AdminPoetryPage() {
 
                     <div>
                       <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-                        Slug (URL identifier)
+                        Slug <span className="text-neutral-600 normal-case font-normal">(auto if blank)</span>
                       </label>
                       <input
                         type="text"
                         value={editingPoem.slug || ''}
                         onChange={(e) => setEditingPoem({ ...editingPoem, slug: e.target.value })}
-                        className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
-                        placeholder="manahari / lines-in-transit"
+                        className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 font-mono focus:border-amber-500 focus:outline-none"
+                        placeholder="manahari"
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  {/* Language + Type */}
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                       <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
                         Original Language
@@ -533,8 +530,8 @@ export default function AdminPoetryPage() {
                         onChange={(e) => setEditingPoem({ ...editingPoem, language: e.target.value })}
                         className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
                       >
-                        {LANGUAGE_OPTIONS.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
+                        {DEFAULT_LANGUAGES.map((opt) => (
+                          <option key={opt.code} value={opt.code}>
                             {opt.label}
                           </option>
                         ))}
@@ -543,36 +540,19 @@ export default function AdminPoetryPage() {
 
                     <div>
                       <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-                        Poem Type
-                      </label>
-                      <select
-                        value={editingPoem.poem_type || 'poem'}
-                        onChange={(e) => setEditingPoem({ ...editingPoem, poem_type: e.target.value })}
-                        className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
-                      >
-                        {POEM_TYPES.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-                        Display Order
+                        Type <span className="text-neutral-600 normal-case font-normal">(poem, ghazal, etc.)</span>
                       </label>
                       <input
-                        type="number"
-                        value={editingPoem.display_order ?? 0}
-                        onChange={(e) =>
-                          setEditingPoem({ ...editingPoem, display_order: parseInt(e.target.value, 10) || 0 })
-                        }
+                        type="text"
+                        value={editingPoem.poem_type || ''}
+                        onChange={(e) => setEditingPoem({ ...editingPoem, poem_type: e.target.value })}
                         className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
+                        placeholder="poem / ghazal / free verse…"
                       />
                     </div>
                   </div>
 
+                  {/* First Line */}
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
                       First Line / Excerpt
@@ -582,141 +562,68 @@ export default function AdminPoetryPage() {
                       value={editingPoem.first_line || ''}
                       onChange={(e) => setEditingPoem({ ...editingPoem, first_line: e.target.value })}
                       className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
-                      placeholder="घरको छाना, मा बाच्छेको आवाज़..."
+                      placeholder="घरको छाना, मा बाच्छेको आवाज़…"
                     />
                   </div>
 
+                  {/* Full Poem */}
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-                      Full Poem Content (Double enters separate stanzas)
+                      Full Poem <span className="text-neutral-600 normal-case font-normal">(blank line between stanzas)</span>
                     </label>
                     <textarea
-                      rows={8}
+                      rows={9}
                       required
                       value={editingPoem.full_poem || ''}
                       onChange={(e) => setEditingPoem({ ...editingPoem, full_poem: e.target.value })}
-                      className="w-full font-serif leading-relaxed rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2.5 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
-                      placeholder="कविताको मूल पाठ..."
+                      className="w-full font-serif leading-relaxed rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2.5 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none resize-y"
+                      placeholder="कविताको मूल पाठ…"
                     />
                   </div>
 
-                  {/* Media uploads: Voice Audio & Cover Image */}
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 pt-2 border-t border-neutral-800">
-                    <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5 flex items-center gap-1.5">
-                        <Volume2 className="h-3.5 w-3.5 text-amber-400" />
-                        <span>Spoken Voice Recitation (Audio)</span>
-                      </label>
-                      <div className="flex gap-2">
-                        <input
-                          type="text"
-                          value={editingPoem.audio_url || ''}
-                          onChange={(e) => setEditingPoem({ ...editingPoem, audio_url: e.target.value })}
-                          className="flex-1 rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-1.5 text-xs text-neutral-100 focus:border-amber-500 focus:outline-none font-mono"
-                          placeholder="https://res.cloudinary.com/... or /audio/..."
-                        />
-                        <label className="inline-flex items-center gap-1 rounded-lg border border-neutral-700 bg-neutral-800 px-3 py-1.5 text-xs text-neutral-200 hover:bg-neutral-700 cursor-pointer">
-                          {uploadingAudio ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
-                          <span>Upload</span>
-                          <input
-                            type="file"
-                            accept="audio/*"
-                            className="hidden"
-                            onChange={(e) => {
-                              const f = e.target.files?.[0]
-                              if (f) handleMediaUpload(f, 'audio', 'main')
-                            }}
-                          />
-                        </label>
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5 flex items-center gap-1.5">
-                        <ImageIcon className="h-3.5 w-3.5 text-amber-400" />
-                        <span>Cover Image (Cloudinary)</span>
-                      </label>
-                      <div className="flex gap-2">
-                        <input
-                          type="text"
-                          value={editingPoem.cover_image || ''}
-                          onChange={(e) => setEditingPoem({ ...editingPoem, cover_image: e.target.value })}
-                          className="flex-1 rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-1.5 text-xs text-neutral-100 focus:border-amber-500 focus:outline-none font-mono"
-                          placeholder="https://res.cloudinary.com/..."
-                        />
-                        <label className="inline-flex items-center gap-1 rounded-lg border border-neutral-700 bg-neutral-800 px-3 py-1.5 text-xs text-neutral-200 hover:bg-neutral-700 cursor-pointer">
-                          {uploadingImage ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
-                          <span>Upload</span>
-                          <input
-                            type="file"
-                            accept="image/*"
-                            className="hidden"
-                            onChange={(e) => {
-                              const f = e.target.files?.[0]
-                              if (f) handleMediaUpload(f, 'image')
-                            }}
-                          />
-                        </label>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-                        Written Location
-                      </label>
-                      <input
-                        type="text"
-                        value={editingPoem.written_location || ''}
-                        onChange={(e) => setEditingPoem({ ...editingPoem, written_location: e.target.value })}
-                        className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
-                        placeholder="Manahari, Nepal / Seoul, South Korea"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-                        Written Date / Year
-                      </label>
-                      <input
-                        type="text"
-                        value={editingPoem.written_at || ''}
-                        onChange={(e) => setEditingPoem({ ...editingPoem, written_at: e.target.value })}
-                        className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
-                        placeholder="2023 / 2079 BS"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3 pt-2">
-                    <input
-                      type="checkbox"
-                      id="featured"
-                      checked={editingPoem.homepage_featured || false}
-                      onChange={(e) =>
-                        setEditingPoem({ ...editingPoem, homepage_featured: e.target.checked })
-                      }
-                      className="h-4 w-4 rounded border-neutral-700 bg-neutral-950 text-amber-500 focus:ring-amber-500"
-                    />
-                    <label htmlFor="featured" className="text-xs text-neutral-300 cursor-pointer">
-                      Feature this poem on the Homepage (&quot;Words Along The Way&quot;)
+                  {/* Audio */}
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5 flex items-center gap-1.5">
+                      <Volume2 className="h-3.5 w-3.5 text-amber-400" />
+                      <span>Spoken Voice Recitation</span>
                     </label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={editingPoem.audio_url || ''}
+                        onChange={(e) => setEditingPoem({ ...editingPoem, audio_url: e.target.value })}
+                        className="flex-1 rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-1.5 text-xs text-neutral-100 focus:border-amber-500 focus:outline-none font-mono"
+                        placeholder="https://… or paste URL"
+                      />
+                      <label className="inline-flex items-center gap-1 rounded-lg border border-neutral-700 bg-neutral-800 px-3 py-1.5 text-xs text-neutral-200 hover:bg-neutral-700 cursor-pointer transition-colors">
+                        {uploadingAudio ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+                        <span>Upload</span>
+                        <input
+                          type="file"
+                          accept="audio/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            const f = e.target.files?.[0]
+                            if (f) handleAudioUpload(f, 'main')
+                          }}
+                        />
+                      </label>
+                    </div>
                   </div>
                 </>
               ) : (
                 /* Language Translation Tab */
-                <div className="space-y-4 rounded-lg border border-neutral-800 bg-neutral-950/60 p-4">
+                <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-semibold text-neutral-200 uppercase tracking-wider">
-                      {activeTab.toUpperCase()} Translation Details
+                    <h3 className="text-sm font-semibold text-neutral-200 flex items-center gap-1.5">
+                      <Languages className="h-4 w-4 text-amber-400" />
+                      {getLangLabel(activeTab)} Translation
                     </h3>
-                    <span className="text-xs text-neutral-500">Stored in JSONB translations</span>
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-                      Translated Title ({activeTab.toUpperCase()})
+                      Translated Title
                     </label>
                     <input
                       type="text"
@@ -728,16 +635,16 @@ export default function AdminPoetryPage() {
                         })
                       }
                       className="w-full rounded-lg border border-neutral-700 bg-neutral-900 px-3.5 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
-                      placeholder={`Title in ${activeTab.toUpperCase()}...`}
+                      placeholder={`Title in ${getLangLabel(activeTab)}…`}
                     />
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-                      Translated Poem Content ({activeTab.toUpperCase()})
+                      Translated Poem Content
                     </label>
                     <textarea
-                      rows={8}
+                      rows={9}
                       value={translations[activeTab]?.content || ''}
                       onChange={(e) =>
                         setTranslations({
@@ -745,15 +652,15 @@ export default function AdminPoetryPage() {
                           [activeTab]: { ...translations[activeTab], content: e.target.value },
                         })
                       }
-                      className="w-full font-serif leading-relaxed rounded-lg border border-neutral-700 bg-neutral-900 px-3.5 py-2.5 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
-                      placeholder={`Translated poem content in ${activeTab.toUpperCase()}...`}
+                      className="w-full font-serif leading-relaxed rounded-lg border border-neutral-700 bg-neutral-900 px-3.5 py-2.5 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none resize-y"
+                      placeholder={`Poem in ${getLangLabel(activeTab)}…`}
                     />
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5 flex items-center gap-1.5">
                       <Volume2 className="h-3.5 w-3.5 text-amber-400" />
-                      <span>Spoken Voice Recitation in {activeTab.toUpperCase()}</span>
+                      <span>Recitation in {getLangLabel(activeTab)}</span>
                     </label>
                     <div className="flex gap-2">
                       <input
@@ -766,18 +673,18 @@ export default function AdminPoetryPage() {
                           })
                         }
                         className="flex-1 rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-1.5 text-xs text-neutral-100 focus:border-amber-500 focus:outline-none font-mono"
-                        placeholder="https://res.cloudinary.com/... or /audio/..."
+                        placeholder="https://… or paste URL"
                       />
-                      <label className="inline-flex items-center gap-1 rounded-lg border border-neutral-700 bg-neutral-800 px-3 py-1.5 text-xs text-neutral-200 hover:bg-neutral-700 cursor-pointer">
+                      <label className="inline-flex items-center gap-1 rounded-lg border border-neutral-700 bg-neutral-800 px-3 py-1.5 text-xs text-neutral-200 hover:bg-neutral-700 cursor-pointer transition-colors">
                         {uploadingAudio ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
-                        <span>Upload Voice</span>
+                        <span>Upload</span>
                         <input
                           type="file"
                           accept="audio/*"
                           className="hidden"
                           onChange={(e) => {
                             const f = e.target.files?.[0]
-                            if (f) handleMediaUpload(f, 'audio', activeTab)
+                            if (f) handleAudioUpload(f, activeTab)
                           }}
                         />
                       </label>
@@ -786,21 +693,22 @@ export default function AdminPoetryPage() {
                 </div>
               )}
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-neutral-800">
+              {/* Actions */}
+              <div className="flex justify-end gap-3 pt-3 border-t border-neutral-800">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-lg border border-neutral-700 bg-neutral-800 px-4 py-2 text-sm font-medium text-neutral-300 hover:bg-neutral-700 cursor-pointer"
+                  className="rounded-lg border border-neutral-700 bg-neutral-800 px-4 py-2 text-sm font-medium text-neutral-300 hover:bg-neutral-700 cursor-pointer transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex items-center gap-2 rounded-lg bg-amber-500 px-5 py-2 text-sm font-medium text-neutral-950 hover:bg-amber-400 disabled:opacity-50 cursor-pointer"
+                  className="flex items-center gap-2 rounded-lg bg-amber-500 px-5 py-2 text-sm font-medium text-neutral-950 hover:bg-amber-400 disabled:opacity-50 cursor-pointer transition-colors"
                 >
                   {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-                  <span>Save Poem & Multilingual Data</span>
+                  <span>Save Poem</span>
                 </button>
               </div>
             </form>

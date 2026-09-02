@@ -6,13 +6,25 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, Feather, BookOpen, X } from "lucide-react";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { PoemAudioPlayer } from "@/components/audio/PoemAudioPlayer";
-import { CoverImage } from "@/components/media/CoverImage";
 import type { Poem } from "@/lib/types/database";
 
 interface PoemReaderProps {
 	poem: Poem;
 	previous?: Poem | null;
 	next?: Poem | null;
+}
+
+const LANGUAGE_LABELS: Record<string, string> = {
+	ne: "नेपाली",
+	en: "English",
+	hi: "Hindi",
+	ko: "한국어",
+	ja: "日本語",
+	mixed: "Mixed",
+};
+
+function getLanguageLabel(code: string): string {
+	return LANGUAGE_LABELS[code] || code.toUpperCase();
 }
 
 export function PoemReader({ poem, previous, next }: PoemReaderProps) {
@@ -35,26 +47,41 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
 			}
 		> | null) || null;
 
+	// Build available languages — primary + any translation with real content
+	const availableLanguages: Array<{ code: string; label: string }> = [
+		{ code: poem.language || "en", label: getLanguageLabel(poem.language || "en") },
+	];
+	if (translations) {
+		for (const [code, data] of Object.entries(translations)) {
+			if (code !== poem.language && (data?.title || data?.content || data?.full_poem)) {
+				availableLanguages.push({ code, label: getLanguageLabel(code) });
+			}
+		}
+	}
+
 	// Resolve active language content & audio
+	const isOriginalLanguage = selectedLanguage === poem.language;
 	const activeTranslation = translations ? translations[selectedLanguage] : null;
-	const currentTitle = activeTranslation?.title || poem.title;
-	const currentFirstLine = activeTranslation?.first_line || poem.first_line;
+	const currentTitle = (!isOriginalLanguage && activeTranslation?.title) || poem.title;
 	const currentFullPoem =
-		activeTranslation?.content ||
-		activeTranslation?.full_poem ||
+		(!isOriginalLanguage && (activeTranslation?.content || activeTranslation?.full_poem)) ||
 		poem.full_poem;
-	const currentAudioUrl =
-		activeTranslation?.audio_url ||
-		(selectedLanguage === poem.language ? poem.audio_url : null) ||
-		poem.audio_url;
-	const currentWrittenLocation =
-		activeTranslation?.written_location || poem.written_location;
+	const currentFirstLine =
+		(!isOriginalLanguage && activeTranslation?.first_line) || poem.first_line;
+
+	// Audio: for the selected language, check translation audio first, then original if same language
+	const currentAudioUrl: string | null = isOriginalLanguage
+		? poem.audio_url || null
+		: activeTranslation?.audio_url || null;
+
 	const isNepali = selectedLanguage === "ne";
 
 	// Split poem into stanzas
 	const stanzas = currentFullPoem
 		? currentFullPoem.split(/\n\s*\n/).filter((s) => s.trim().length > 0)
 		: [currentFirstLine || ""];
+
+	const showLanguageSwitch = availableLanguages.length > 1;
 
 	return (
 		<div
@@ -101,7 +128,7 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
 								<span>Poetry Collection</span>
 							</Link>
 
-							<div className="flex items-center gap-3">
+							<div className="flex items-center gap-3 flex-wrap">
 								{/* Reading Mode Toggle */}
 								<button
 									type="button"
@@ -114,11 +141,14 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
 									<span className="hidden sm:inline">Reading Mode</span>
 								</button>
 
-								{/* Interactive Language Switcher */}
-								<LanguageSwitch
-									currentLanguage={selectedLanguage}
-									onLanguageChange={(lang) => setSelectedLanguage(lang)}
-								/>
+								{/* Language Switch — only when multiple langs available */}
+								{showLanguageSwitch && (
+									<LanguageSwitch
+										currentLanguage={selectedLanguage}
+										availableLanguages={availableLanguages}
+										onLanguageChange={(lang) => setSelectedLanguage(lang)}
+									/>
+								)}
 							</div>
 						</motion.div>
 					)}
@@ -174,11 +204,10 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
 						{/* Signature */}
 						<div className="pt-6 flex items-baseline justify-between text-xs text-poetry-muted font-sans italic max-w-xl">
 							<span>— Bikash Baniya</span>
-							{currentWrittenLocation && <span>{currentWrittenLocation}</span>}
 						</div>
 					</motion.div>
 
-					{/* RIGHT: Audio + Cover — hidden in reading mode */}
+					{/* RIGHT: Audio — hidden in reading mode */}
 					{!readingMode && (
 						<motion.aside
 							initial={{ opacity: 0, y: 16 }}
@@ -186,16 +215,21 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
 							transition={{ duration: 0.5, delay: 0.1, ease: "easeOut" }}
 							className="lg:col-span-4 lg:sticky lg:top-24 space-y-6"
 						>
-							<div className="space-y-6">
+							<motion.div
+								key={`audio-${selectedLanguage}`}
+								initial={{ opacity: 0 }}
+								animate={{ opacity: 1 }}
+								transition={{ duration: 0.3 }}
+							>
 								{currentAudioUrl ? (
-									<div className="rounded-2xl border border-poetry-border/80 bg-poetry-elevated p-6 sm:p-7 shadow-soft space-y-4">
+									<div className="rounded-2xl border border-poetry-border/80 bg-poetry-elevated p-5 sm:p-6 shadow-soft space-y-4">
 										<div className="flex items-center justify-between">
 											<span className="text-[11px] font-sans font-medium uppercase tracking-widest text-poetry-accent flex items-center gap-1.5">
 												<Feather className="h-3.5 w-3.5" />
-												<span>Recitation</span>
+												<span>Listen</span>
 											</span>
 											<span className="text-xs text-poetry-muted font-sans font-medium">
-												{isNepali ? "नेपाली वाचन" : "English Voice"}
+												{isNepali ? "नेपाली वाचन" : getLanguageLabel(selectedLanguage)}
 											</span>
 										</div>
 										<PoemAudioPlayer
@@ -206,24 +240,14 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
 										/>
 									</div>
 								) : (
-									<div className="rounded-2xl border border-poetry-border/60 bg-poetry-elevated/60 p-6 text-center space-y-2">
-										<span className="text-xs text-poetry-muted font-sans italic">
-											Audio recording in {isNepali ? "Nepali" : "English"} coming
-											soon.
-										</span>
+									<div className="rounded-2xl border border-poetry-border/40 bg-poetry-elevated/40 p-5 text-center space-y-1.5">
+										<Feather className="h-4 w-4 text-poetry-accent/40 mx-auto" />
+										<p className="text-xs text-poetry-muted font-sans italic">
+											{getLanguageLabel(selectedLanguage)} recording coming soon.
+										</p>
 									</div>
 								)}
-
-								{poem.cover_image && (
-									<div className="overflow-hidden rounded-xl memory-frame" data-cursor="image">
-										<CoverImage
-											src={poem.cover_image}
-											alt={currentTitle}
-											aspectRatio="book"
-										/>
-									</div>
-								)}
-							</div>
+							</motion.div>
 						</motion.aside>
 					)}
 				</div>
