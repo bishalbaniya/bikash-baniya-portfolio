@@ -14,6 +14,7 @@ import {
   ExternalLink,
   Menu,
   X,
+  Languages,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
@@ -22,6 +23,7 @@ const navItems = [
   { name: 'Profile', href: '/admin/profile', icon: User },
   { name: 'Journey', href: '/admin/journey', icon: Compass },
   { name: 'Poetry & Ghazals', href: '/admin/poetry', icon: Feather },
+  { name: 'Languages', href: '/admin/languages', icon: Languages },
   { name: 'Memories / Gallery', href: '/admin/memories', icon: ImageIcon },
   { name: 'Notebook', href: '/admin/notebook', icon: BookOpen },
 ]

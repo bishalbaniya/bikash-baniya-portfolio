@@ -104,9 +104,32 @@ export interface NotebookEntry {
   updated_at?: string
 }
 
+export interface Language {
+  id: string
+  code: string
+  name: string
+  created_at?: string
+}
+
 export interface Database {
   public: {
     Tables: {
+      languages: {
+        Row: Language
+        Insert: {
+          id?: string
+          code: string
+          name: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          code?: string
+          name?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
       profile: {
         Row: Profile
         Insert: {

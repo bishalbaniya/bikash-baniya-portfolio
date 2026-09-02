@@ -85,58 +85,40 @@ export function PoemAudioPlayer({ audioUrl, title, className = '' }: PoemAudioPl
   }
 
   return (
-    <div className={`rounded-xl border border-accent/30 bg-background-elevated p-4 shadow-soft max-w-md ${className}`}>
+    <div className={`flex items-center gap-3 ${className}`}>
       <audio ref={audioRef} src={audioUrl} preload="metadata" />
 
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={togglePlay}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-background hover:bg-accent-light transition-colors shadow-sm cursor-pointer"
-          aria-label={isPlaying ? 'Pause poem recitation' : 'Play poem recitation'}
-        >
-          {isPlaying ? <Pause className="h-4 w-4 fill-current" /> : <Play className="h-4 w-4 fill-current ml-0.5" />}
-        </button>
+      {/* Play/Pause Button */}
+      <button
+        type="button"
+        onClick={togglePlay}
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-poetry-accent/30 text-poetry-accent hover:bg-poetry-accent hover:text-poetry-bg transition-colors cursor-pointer"
+        aria-label={isPlaying ? 'Pause' : 'Play'}
+      >
+        {isPlaying ? <Pause className="h-3 w-3 fill-current" /> : <Play className="h-3 w-3 fill-current ml-0.5" />}
+      </button>
 
-        <div className="flex-1 space-y-1.5 min-w-0">
-          <div className="flex items-center justify-between text-[11px] font-sans">
-            <span className="font-medium text-foreground truncate flex items-center gap-1.5">
-              <Volume2 className="h-3 w-3 text-accent shrink-0" />
-              <span>{title ? `Recitation · ${title}` : 'Voice Recitation'}</span>
-            </span>
-            <span className="text-foreground-muted shrink-0 tabular-nums">
-              {formatTime(currentTime)} / {formatTime(duration)}
-            </span>
-          </div>
-
-          {/* Timeline progress bar */}
-          <input
-            type="range"
-            min={0}
-            max={duration || 100}
-            value={currentTime}
-            onChange={handleSeek}
-            className="h-1 w-full cursor-pointer appearance-none rounded-full bg-border accent-accent"
-            aria-label="Audio playback progress"
-          />
+      <div className="flex flex-col flex-1 gap-1">
+        <div className="flex items-center justify-between">
+          <span className="text-[10px] font-sans font-medium uppercase tracking-widest text-poetry-muted">
+            {isPlaying ? 'Listening...' : 'Listen'}
+          </span>
+          <span className="text-[10px] font-sans text-poetry-muted tabular-nums">
+            {formatTime(currentTime)} / {formatTime(duration)}
+          </span>
         </div>
 
-        <button
-          type="button"
-          onClick={restart}
-          className="p-2 text-foreground-muted hover:text-foreground transition-colors cursor-pointer"
-          aria-label="Restart recitation"
-        >
-          <RotateCcw className="h-3.5 w-3.5" />
-        </button>
+        {/* Minimal Timeline */}
+        <input
+          type="range"
+          min={0}
+          max={duration || 100}
+          value={currentTime}
+          onChange={handleSeek}
+          className="h-[2px] w-full cursor-pointer appearance-none rounded-full bg-poetry-border accent-poetry-accent hover:h-1 transition-all"
+          aria-label="Progress"
+        />
       </div>
-
-      {isPlaying && (
-        <div className="mt-2.5 pt-2 border-t border-border/40 flex items-center justify-center gap-1.5 text-[10px] text-accent font-sans font-medium uppercase tracking-wider animate-pulse">
-          <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-          <span>Listening to recitation</span>
-        </div>
-      )}
     </div>
   )
 }

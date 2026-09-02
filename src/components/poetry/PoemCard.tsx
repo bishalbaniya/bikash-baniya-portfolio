@@ -20,7 +20,7 @@ export function PoemCard({ poem, index = 0 }: PoemCardProps) {
      Content Block (Title, First Line)
   ---------------------------------------------------- */
 	const PoemContentBlock = (
-		<div className="space-y-3 flex-1">
+		<div className={`space-y-3 flex-1 ${isOdd ? "sm:text-right" : "sm:text-left"}`}>
 			<Link
 				href={`/poetry/${poem.slug}`}
 				prefetch={true}
@@ -37,6 +37,8 @@ export function PoemCard({ poem, index = 0 }: PoemCardProps) {
 				{poem.first_line && (
 					<p
 						className={`text-base sm:text-lg text-poetry-muted leading-relaxed italic max-w-xl ${
+							isOdd ? "sm:ml-auto" : ""
+						} ${
 							isNepali ? "font-devanagari" : "font-display"
 						}`}
 					>

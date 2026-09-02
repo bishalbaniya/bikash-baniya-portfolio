@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, Feather, BookOpen, X } from "lucide-react";
+import { ArrowLeft, Feather } from "lucide-react";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { PoemAudioPlayer } from "@/components/audio/PoemAudioPlayer";
 import type { Poem } from "@/lib/types/database";
@@ -31,7 +31,6 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
 	const [selectedLanguage, setSelectedLanguage] = useState<string>(
 		poem.language || "en",
 	);
-	const [readingMode, setReadingMode] = useState(false);
 
 	// Parse translations if present
 	const translations =
@@ -85,34 +84,12 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
 
 	return (
 		<div
-			className={`bg-poetry-bg text-poetry-text min-h-screen transition-all duration-500 ${
-				readingMode ? "py-12 sm:py-16 md:py-20" : "py-6 sm:py-10 md:py-14"
-			}`}
+			className="bg-poetry-bg text-poetry-text min-h-screen transition-all duration-500 py-6 sm:py-10 md:py-14"
 		>
-			{/* Reading Mode — Floating Exit Button */}
-			<AnimatePresence>
-				{readingMode && (
-					<motion.button
-						initial={{ opacity: 0, y: -8 }}
-						animate={{ opacity: 1, y: 0 }}
-						exit={{ opacity: 0, y: -8 }}
-						transition={{ duration: 0.25 }}
-						type="button"
-						onClick={() => setReadingMode(false)}
-						aria-label="Exit reading mode"
-						className="fixed top-5 right-5 z-50 inline-flex items-center gap-1.5 rounded-full border border-poetry-border/80 bg-poetry-elevated/90 backdrop-blur-sm px-3.5 py-1.5 text-xs font-sans font-medium text-poetry-muted hover:text-poetry-text hover:border-poetry-accent transition-all shadow-soft cursor-pointer"
-					>
-						<X className="h-3 w-3" />
-						<span>Exit</span>
-					</motion.button>
-				)}
-			</AnimatePresence>
-
 			<div className="mx-auto max-w-6xl lg:max-w-7xl px-6 sm:px-8 md:px-12 space-y-8 sm:space-y-10">
-				{/* Navigation & Reading Mode Toggle — hidden in reading mode */}
+				{/* Navigation */}
 				<AnimatePresence>
-					{!readingMode && (
-						<motion.div
+					<motion.div
 							initial={{ opacity: 1 }}
 							exit={{ opacity: 0 }}
 							transition={{ duration: 0.2 }}
@@ -129,18 +106,6 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
 							</Link>
 
 							<div className="flex items-center gap-3 flex-wrap">
-								{/* Reading Mode Toggle */}
-								<button
-									type="button"
-									onClick={() => setReadingMode(true)}
-									aria-label="Enter reading mode"
-									title="Reading mode — focused view"
-									className="inline-flex items-center gap-1.5 rounded-full border border-poetry-border/70 bg-poetry-elevated/60 px-3 py-1 text-xs font-sans font-medium text-poetry-muted hover:text-poetry-accent hover:border-poetry-accent/60 transition-all cursor-pointer"
-								>
-									<BookOpen className="h-3.5 w-3.5" />
-									<span className="hidden sm:inline">Reading Mode</span>
-								</button>
-
 								{/* Language Switch — only when multiple langs available */}
 								{showLanguageSwitch && (
 									<LanguageSwitch
@@ -151,14 +116,11 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
 								)}
 							</div>
 						</motion.div>
-					)}
 				</AnimatePresence>
 
-				{/* 2-Column Grid — collapsed in reading mode */}
+				{/* 2-Column Grid */}
 				<div
-					className={`grid grid-cols-1 gap-10 lg:gap-16 items-start ${
-						readingMode ? "" : "lg:grid-cols-12"
-					}`}
+					className="grid grid-cols-1 gap-10 lg:gap-16 items-start lg:grid-cols-12"
 				>
 					{/* LEFT: Title, Stanzas, Signature */}
 					<motion.div
@@ -166,17 +128,11 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
 						initial={{ opacity: 0, y: 12 }}
 						animate={{ opacity: 1, y: 0 }}
 						transition={{ duration: 0.4, ease: "easeOut" }}
-						className={`space-y-6 sm:space-y-8 ${
-							readingMode ? "max-w-2xl mx-auto" : "lg:col-span-8"
-						}`}
+						className="space-y-6 sm:space-y-8 lg:col-start-2 lg:col-span-6"
 					>
 						<div className="space-y-3">
 							<h1
-								className={`text-poetry-text font-normal tracking-tight leading-[1.18] transition-all duration-500 ${
-									readingMode
-										? "text-4xl sm:text-5xl md:text-6xl"
-										: "text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem]"
-								} ${isNepali ? "font-devanagari font-medium" : "font-display"}`}
+								className={`text-poetry-text font-normal tracking-tight leading-[1.18] transition-all duration-500 text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] ${isNepali ? "font-devanagari font-medium" : "font-display"}`}
 							>
 								{currentTitle}
 							</h1>
@@ -185,16 +141,12 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
 						{/* Poem Body */}
 						<article
 							data-cursor="poetry"
-							className={`space-y-6 sm:space-y-8 pt-2 border-l-2 border-poetry-accent/25 transition-all duration-500 ${
-								readingMode ? "pl-6 sm:pl-8" : "pl-4 sm:pl-6"
-							}`}
+							className="space-y-6 sm:space-y-8 pt-2 border-l-2 border-poetry-accent/25 transition-all duration-500 pl-4 sm:pl-6"
 						>
 							{stanzas.map((stanza, idx) => (
 								<div
 									key={idx}
-									className={`space-y-2 whitespace-pre-line text-poetry-text transition-all duration-500 ${
-										readingMode ? "text-xl sm:text-2xl leading-[1.8]" : ""
-									} ${isNepali ? "poem-reading-stanza ne" : "poem-reading-stanza"}`}
+									className={`space-y-2 whitespace-pre-line text-poetry-text transition-all duration-500 ${isNepali ? "poem-reading-stanza ne" : "poem-reading-stanza"}`}
 								>
 									{stanza}
 								</div>
@@ -207,9 +159,8 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
 						</div>
 					</motion.div>
 
-					{/* RIGHT: Audio — hidden in reading mode */}
-					{!readingMode && (
-						<motion.aside
+					{/* RIGHT: Audio */}
+					<motion.aside
 							initial={{ opacity: 0, y: 16 }}
 							animate={{ opacity: 1, y: 0 }}
 							transition={{ duration: 0.5, delay: 0.1, ease: "easeOut" }}
@@ -249,12 +200,10 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
 								)}
 							</motion.div>
 						</motion.aside>
-					)}
 				</div>
 
-				{/* Prev / Next — hidden in reading mode */}
-				{!readingMode && (
-					<nav
+				{/* Prev / Next */}
+				<nav
 						aria-label="Poem navigation"
 						className="grid grid-cols-2 gap-4 pt-8 text-xs font-sans"
 					>
@@ -294,7 +243,6 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
 							<div />
 						)}
 					</nav>
-				)}
 			</div>
 		</div>
 	);

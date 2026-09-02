@@ -251,3 +251,33 @@ INSERT INTO public.notebook (
 ('Observation II', 'observation-ii', 'A place changes slowly when you begin to call it familiar.', 'South Korea', '2024-03-10', true),
 ('Observation III', 'observation-iii', 'Distance has a way of making small memories feel larger.', 'South Korea', '2024-06-22', true)
 ON CONFLICT (slug) DO NOTHING;
+
+-- ============================================================================
+-- 6. Languages Table (Multilingual Poetry)
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS public.languages (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  code TEXT NOT NULL UNIQUE, -- 'en', 'ne', 'hi', etc.
+  name TEXT NOT NULL,        -- 'English', 'Nepali (नेपाली)'
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE public.languages ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Public languages are viewable by everyone."
+  ON public.languages FOR SELECT
+  USING (true);
+
+CREATE POLICY "Admins can manage languages."
+  ON public.languages FOR ALL
+  TO authenticated
+  USING (true)
+  WITH CHECK (true);
+
+INSERT INTO public.languages (code, name) VALUES 
+  ('ne', 'Nepali (नेपाली)'),
+  ('en', 'English'),
+  ('hi', 'Hindi (हिन्दी)'),
+  ('ko', 'Korean (한국어)'),
+  ('ja', 'Japanese (日本語)'),
+  ('mixed', 'Mixed (द्विभाषिक)')
+ON CONFLICT (code) DO NOTHING;

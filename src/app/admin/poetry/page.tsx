@@ -20,13 +20,11 @@ import {
 import type { Poem } from '@/lib/types/database'
 import { CLOUDINARY_FOLDERS } from '@/lib/cloudinary-constants'
 
-const DEFAULT_LANGUAGES = [
-  { code: 'ne', label: 'Nepali (नेपाली)' },
-  { code: 'en', label: 'English' },
-  { code: 'hi', label: 'Hindi (हिन्दी)' },
-  { code: 'ko', label: 'Korean (한국어)' },
-  { code: 'ja', label: 'Japanese (日本語)' },
-  { code: 'mixed', label: 'Mixed (द्विभाषिक)' },
+// We will fetch languages from the database instead of using static ones.
+// Default fallback if database fetch fails or is empty.
+const FALLBACK_LANGUAGES = [
+  { code: 'ne', name: 'Nepali (नेपाली)' },
+  { code: 'en', name: 'English' },
 ]
 
 interface TranslationData {
@@ -43,6 +41,7 @@ function emptyTranslation(): TranslationData {
 
 export default function AdminPoetryPage() {
   const [poems, setPoems] = useState<Poem[]>([])
+  const [dbLanguages, setDbLanguages] = useState<{code: string, name: string}[]>([])
   const [loading, setLoading] = useState(true)
   const [modalOpen, setModalOpen] = useState(false)
   const [editingPoem, setEditingPoem] = useState<Partial<Poem> | null>(null)
@@ -57,12 +56,19 @@ export default function AdminPoetryPage() {
 
   const loadPoems = useCallback(async () => {
     try {
-      const { data, error } = await supabase
-        .from('poems')
-        .select('*')
-        .order('display_order', { ascending: true })
-      if (data) setPoems(data)
-      if (error) console.error('Poem load error:', error.message)
+      const [poemsRes, langsRes] = await Promise.all([
+        supabase.from('poems').select('*').order('display_order', { ascending: true }),
+        supabase.from('languages').select('code, name').order('created_at', { ascending: true })
+      ])
+      
+      if (poemsRes.data) setPoems(poemsRes.data)
+      if (poemsRes.error) console.error('Poem load error:', poemsRes.error.message)
+      
+      if (langsRes.data && langsRes.data.length > 0) {
+        setDbLanguages(langsRes.data)
+      } else {
+        setDbLanguages(FALLBACK_LANGUAGES)
+      }
     } catch (err) {
       console.error('Failed to load poems:', err)
     } finally {
@@ -73,13 +79,20 @@ export default function AdminPoetryPage() {
   useEffect(() => {
     let ignore = false
     async function fetchData() {
-      const { data, error } = await supabase
-        .from('poems')
-        .select('*')
-        .order('display_order', { ascending: true })
+      const [poemsRes, langsRes] = await Promise.all([
+        supabase.from('poems').select('*').order('display_order', { ascending: true }),
+        supabase.from('languages').select('code, name').order('created_at', { ascending: true })
+      ])
+      
       if (!ignore) {
-        if (data) setPoems(data)
-        if (error) console.error('Poem load error:', error.message)
+        if (poemsRes.data) setPoems(poemsRes.data)
+        if (poemsRes.error) console.error('Poem load error:', poemsRes.error.message)
+        
+        if (langsRes.data && langsRes.data.length > 0) {
+          setDbLanguages(langsRes.data)
+        } else {
+          setDbLanguages(FALLBACK_LANGUAGES)
+        }
         setLoading(false)
       }
     }
@@ -261,7 +274,9 @@ export default function AdminPoetryPage() {
 
   // Helper to get language label
   function getLangLabel(code: string): string {
-    return DEFAULT_LANGUAGES.find((l) => l.code === code)?.label.split(' ')[0] || code.toUpperCase()
+    const lang = dbLanguages.find((l) => l.code === code)
+    if (lang) return lang.name.split(' ')[0]
+    return code.toUpperCase()
   }
 
   return (
@@ -530,9 +545,9 @@ export default function AdminPoetryPage() {
                         onChange={(e) => setEditingPoem({ ...editingPoem, language: e.target.value })}
                         className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
                       >
-                        {DEFAULT_LANGUAGES.map((opt) => (
+                        {dbLanguages.map((opt) => (
                           <option key={opt.code} value={opt.code}>
-                            {opt.label}
+                            {opt.name}
                           </option>
                         ))}
                       </select>

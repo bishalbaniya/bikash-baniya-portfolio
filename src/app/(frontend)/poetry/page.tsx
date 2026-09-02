@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+i import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { PoemCard } from "@/components/poetry/PoemCard";
@@ -40,10 +40,10 @@ export default async function PoetryPage() {
 		<div className="bg-poetry-bg text-poetry-text min-h-screen">
 			<StructuredData scripts={structuredDataPromise} />
 
-			<Section spacing="chapter" className="pt-4 sm:pt-6 pb-12 md:pb-16">
-				<Container width="wide" className="max-w-5xl">
+			<Section className="pt-8 sm:pt-10 pb-12 md:pb-16">
+				<Container width="wide" className="max-w-3xl">
 					{/* Quiet Reading Room Header */}
-					<ScrollReveal className="space-y-1 mb-4 sm:mb-6">
+					<ScrollReveal className="space-y-1 mb-6 sm:mb-8">
 						<h1 className="font-display text-3xl sm:text-4xl lg:text-5xl text-poetry-text font-normal tracking-tight">
 							Words written along the way.
 						</h1>
