@@ -18,15 +18,18 @@ const BackgroundMusicContext = createContext<BackgroundMusicContextType | null>(
 interface BackgroundMusicProviderProps {
   children: React.ReactNode
   audioSrc?: string
+  enabled?: boolean
 }
 
 export function BackgroundMusicProvider({
   children,
   audioSrc = '/audio/ambient/calm-journal.mp3',
+  enabled = true,
 }: BackgroundMusicProviderProps) {
+  const isEnabled = enabled && Boolean(audioSrc) && audioSrc !== 'none' && audioSrc !== 'disabled'
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const rampTimerRef = useRef<NodeJS.Timeout | null>(null)
-  const [isPlaying, setIsPlaying] = useState(true)
+  const [isPlaying, setIsPlaying] = useState(false)
   const [isMuted, setIsMuted] = useState(false)
   const [volume, setVolumeState] = useState(0.25)
   const [isDucked, setIsDucked] = useState(false)
@@ -70,6 +73,7 @@ export function BackgroundMusicProvider({
 
   // Audio mount behaviour on every page load / refresh
   useEffect(() => {
+    if (!isEnabled) return
     const audio = audioRef.current
     if (!audio) return
 
@@ -217,12 +221,14 @@ export function BackgroundMusicProvider({
         setVolume,
       }}
     >
-      <audio
-        ref={audioRef}
-        src={audioSrc}
-        loop
-        preload="auto"
-      />
+      {isEnabled && (
+        <audio
+          ref={audioRef}
+          src={audioSrc}
+          loop
+          preload="auto"
+        />
+      )}
       {children}
     </BackgroundMusicContext.Provider>
   )

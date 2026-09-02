@@ -87,6 +87,17 @@ export default function AdminMemoriesPage() {
     setModalOpen(true)
   }
 
+  // Auto-open create modal if navigated with ?new=true
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('new') === 'true' || params.get('create') === 'true') {
+        handleOpenAdd()
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const handleOpenEdit = (memory: Memory) => {
     setEditingMemory(memory)
     setModalOpen(true)

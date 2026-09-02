@@ -3,6 +3,7 @@
 import React, { useState, useRef } from 'react'
 import { SmartImage } from '@/components/media/SmartImage'
 import { UploadCloud, X, Loader2 } from 'lucide-react'
+import { compressImageToWebP } from '@/lib/image-compression'
 
 interface ImageUploaderProps {
   value?: string | null
@@ -36,8 +37,11 @@ export function ImageUploader({
     setError(null)
 
     try {
+      // Automatically compress to WebP format with balanced quality & reduced size
+      const optimizedFile = await compressImageToWebP(file)
+
       const formData = new FormData()
-      formData.append('file', file)
+      formData.append('file', optimizedFile)
       formData.append('folder', folder)
 
       const response = await fetch('/api/upload', {

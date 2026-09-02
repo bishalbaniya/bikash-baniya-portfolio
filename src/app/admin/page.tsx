@@ -8,7 +8,6 @@ import {
   User,
   ArrowUpRight,
   PlusCircle,
-  Download,
   Music,
   Headphones,
   Sliders,
@@ -125,15 +124,6 @@ export default async function AdminDashboardPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <a
-            href="/api/backup"
-            download="bikash-backup.json"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-700 bg-neutral-900 px-3.5 py-2 text-xs font-medium text-neutral-200 hover:bg-neutral-800 transition-colors shadow-sm"
-          >
-            <Download className="h-3.5 w-3.5 text-amber-400" />
-            <span>Export Archive (JSON)</span>
-          </a>
-
           <Link
             href="/"
             target="_blank"
@@ -153,25 +143,25 @@ export default async function AdminDashboardPage() {
           </span>
           <div className="flex flex-wrap gap-2">
             <Link
-              href="/admin/journey"
+              href="/admin/journey?new=true"
               className="inline-flex items-center gap-1 rounded-md bg-neutral-800/80 border border-neutral-700/60 px-3 py-1.5 text-xs text-neutral-200 hover:bg-neutral-750 hover:text-white transition-colors"
             >
               <PlusCircle className="h-3 w-3 text-amber-400" /> Add Journey Chapter
             </Link>
             <Link
-              href="/admin/poetry"
+              href="/admin/poetry?new=true"
               className="inline-flex items-center gap-1 rounded-md bg-neutral-800/80 border border-neutral-700/60 px-3 py-1.5 text-xs text-neutral-200 hover:bg-neutral-750 hover:text-white transition-colors"
             >
               <PlusCircle className="h-3 w-3 text-amber-400" /> Add Poem / Translation
             </Link>
             <Link
-              href="/admin/memories"
+              href="/admin/memories?new=true"
               className="inline-flex items-center gap-1 rounded-md bg-neutral-800/80 border border-neutral-700/60 px-3 py-1.5 text-xs text-neutral-200 hover:bg-neutral-750 hover:text-white transition-colors"
             >
               <PlusCircle className="h-3 w-3 text-amber-400" /> Add Memory Story
             </Link>
             <Link
-              href="/admin/notebook"
+              href="/admin/notebook?new=true"
               className="inline-flex items-center gap-1 rounded-md bg-neutral-800/80 border border-neutral-700/60 px-3 py-1.5 text-xs text-neutral-200 hover:bg-neutral-750 hover:text-white transition-colors"
             >
               <PlusCircle className="h-3 w-3 text-amber-400" /> Add Notebook Entry

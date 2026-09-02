@@ -13,11 +13,21 @@ export default async function FrontendLayout({
 }) {
   const settings = await getSiteSettings()
   const siteName = settings?.siteName || 'Bikash Baniya'
+  const musicUrl = settings?.background_music_url
+  const isMusicEnabled =
+    Boolean(musicUrl) &&
+    musicUrl !== 'none' &&
+    musicUrl !== 'disabled' &&
+    musicUrl !== '' &&
+    settings?.background_music_enabled !== false
 
   return (
     <ThemeAtmosphere>
-      <BackgroundMusicProvider audioSrc={settings?.background_music_url || '/audio/ambient/calm-journal.mp3'}>
-        <Header siteName={siteName} />
+      <BackgroundMusicProvider
+        audioSrc={isMusicEnabled ? (musicUrl || '/audio/ambient/calm-journal.mp3') : undefined}
+        enabled={isMusicEnabled}
+      >
+        <Header siteName={siteName} logoUrl={settings?.logo_url || null} />
 
         <main id="main-content" className="flex-1 flex flex-col">
           <PageTransition>
@@ -25,7 +35,7 @@ export default async function FrontendLayout({
           </PageTransition>
         </main>
 
-        <MusicControl />
+        {isMusicEnabled && <MusicControl />}
         <SiteFooter />
       </BackgroundMusicProvider>
     </ThemeAtmosphere>

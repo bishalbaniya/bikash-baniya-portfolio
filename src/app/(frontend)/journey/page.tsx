@@ -5,7 +5,7 @@ import { JourneyChapter } from '@/features/journey/JourneyChapter'
 import { JourneyPoetryInterlude } from '@/features/journey/JourneyPoetryInterlude'
 import { JourneyStickyTimeline } from '@/features/journey/JourneyStickyTimeline'
 import { getJourneyEntries, getJourneyRelatedContent } from '@/lib/queries/journey'
-import { getSiteSettings } from '@/lib/cms-queries'
+import { getSiteSettings, getJourneyFeaturedPoem } from '@/lib/cms-queries'
 import { buildMetadata } from '@/lib/seo'
 import { getJourneyStructuredData } from '@/lib/structured-data'
 import { StructuredData } from '@/components/seo/StructuredData'
@@ -26,7 +26,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function JourneyPage() {
-  const entries = await getJourneyEntries()
+  const [entries, journeyPoem] = await Promise.all([
+    getJourneyEntries(),
+    getJourneyFeaturedPoem(),
+  ])
 
   // Resolve related content from uuid[] arrays already stored on each entry
   const relationsMap = await Promise.all(
@@ -69,7 +72,7 @@ export default async function JourneyPage() {
         </div>
       </div>
 
-      <JourneyPoetryInterlude />
+      <JourneyPoetryInterlude poem={journeyPoem} />
     </div>
   )
 }

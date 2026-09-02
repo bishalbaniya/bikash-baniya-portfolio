@@ -97,6 +97,42 @@ export const getFeaturedPoems = cache(
 	},
 );
 
+export const getJourneyFeaturedPoem = cache(
+	async function getJourneyFeaturedPoem(): Promise<Poem | null> {
+		const { docs: allPoems } = await getPoems();
+		if (allPoems.length === 0) return null;
+
+		if (isSupabaseConfigured()) {
+			try {
+				const supabase = createPublicClient();
+				const { data: profile } = await supabase
+					.from("profile")
+					.select("social_links")
+					.eq("id", 1)
+					.maybeSingle();
+
+				if (
+					profile?.social_links &&
+					typeof profile.social_links === "object" &&
+					!Array.isArray(profile.social_links)
+				) {
+					const meta = profile.social_links as Record<string, string>;
+					if (meta.journey_featured_poem_id) {
+						const matched = allPoems.find((p) => p.id === meta.journey_featured_poem_id);
+						if (matched) return matched;
+					}
+				}
+			} catch (error) {
+				console.error("[getJourneyFeaturedPoem] Error fetching featured poem:", error);
+			}
+		}
+
+		// Fallback: pick poem with location, or first poem
+		const withLocation = allPoems.find((p) => p.written_location);
+		return withLocation || allPoems[0] || null;
+	},
+);
+
 export const getPoemBySlug = cache(async function getPoemBySlug(
 	slug: string,
 ): Promise<Poem | null> {

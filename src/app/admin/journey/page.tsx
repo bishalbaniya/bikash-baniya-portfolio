@@ -117,6 +117,8 @@ export default function AdminJourneyPage() {
   const [poems, setPoems] = useState<Poem[]>([])
   const [memories, setMemories] = useState<Memory[]>([])
   const [notebook, setNotebook] = useState<NotebookEntry[]>([])
+  const [featuredPoemId, setFeaturedPoemId] = useState<string | null>(null)
+  const [savingFeaturedPoem, setSavingFeaturedPoem] = useState(false)
   const [loading, setLoading] = useState(true)
   const [modalOpen, setModalOpen] = useState(false)
   const [editingEntry, setEditingEntry] = useState<Partial<JourneyEntry> | null>(null)
@@ -142,23 +144,52 @@ export default function AdminJourneyPage() {
   useEffect(() => {
     let ignore = false
     async function fetchAll() {
-      const [journeyRes, poemsRes, memoriesRes, notebookRes] = await Promise.all([
+      const [journeyRes, poemsRes, memoriesRes, notebookRes, profileRes] = await Promise.all([
         supabase.from('journey').select('*').order('display_order', { ascending: true }),
-        supabase.from('poems').select('id,title,slug').order('display_order', { ascending: true }),
+        supabase.from('poems').select('id,title,slug,language,written_location,first_line').order('display_order', { ascending: true }),
         supabase.from('memories').select('id,title,location,category').order('display_order', { ascending: true }),
         supabase.from('notebook').select('id,title,slug').order('is_featured', { ascending: false }),
+        supabase.from('profile').select('social_links').eq('id', 1).maybeSingle(),
       ])
       if (!ignore) {
         if (journeyRes.data) setEntries(journeyRes.data)
         if (poemsRes.data) setPoems(poemsRes.data as Poem[])
         if (memoriesRes.data) setMemories(memoriesRes.data as Memory[])
         if (notebookRes.data) setNotebook(notebookRes.data as NotebookEntry[])
+        if (profileRes.data?.social_links && typeof profileRes.data.social_links === 'object' && !Array.isArray(profileRes.data.social_links)) {
+          const meta = profileRes.data.social_links as Record<string, string>
+          if (meta.journey_featured_poem_id) setFeaturedPoemId(meta.journey_featured_poem_id)
+        }
         setLoading(false)
       }
     }
     fetchAll()
     return () => { ignore = true }
   }, [supabase])
+
+  const handleSetFeaturedPoem = async (poemId: string) => {
+    setSavingFeaturedPoem(true)
+    try {
+      const { data: profile } = await supabase.from('profile').select('social_links').eq('id', 1).maybeSingle()
+      const currentMeta = (profile?.social_links && typeof profile.social_links === 'object' && !Array.isArray(profile.social_links))
+        ? (profile.social_links as Record<string, unknown>)
+        : {}
+      const { error } = await supabase.from('profile').update({
+        social_links: {
+          ...currentMeta,
+          journey_featured_poem_id: poemId || null,
+        },
+      }).eq('id', 1)
+      if (error) throw error
+      setFeaturedPoemId(poemId || null)
+      setMessage({ type: 'success', text: 'Journey featured poem updated successfully!' })
+      setTimeout(() => setMessage(null), 3000)
+    } catch (err: unknown) {
+      setMessage({ type: 'error', text: err instanceof Error ? err.message : 'Failed to update featured poem' })
+    } finally {
+      setSavingFeaturedPoem(false)
+    }
+  }
 
   const handleOpenAdd = () => {
     const nextOrder = entries.length > 0 ? Math.max(...entries.map(e => e.display_order || 0)) + 1 : 1
@@ -182,6 +213,17 @@ export default function AdminJourneyPage() {
     })
     setModalOpen(true)
   }
+
+  // Auto-open create modal if navigated with ?new=true
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('new') === 'true' || params.get('create') === 'true') {
+        handleOpenAdd()
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const handleOpenEdit = (entry: JourneyEntry) => {
     setEditingEntry(entry)
@@ -327,6 +369,69 @@ export default function AdminJourneyPage() {
           <span>{message.text}</span>
         </div>
       )}
+
+      {/* Words Along the Way — Featured Interlude Poem */}
+      <div className="rounded-xl border border-neutral-800 bg-neutral-900/60 p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-800 pb-3">
+          <div className="flex items-center gap-2.5">
+            <Feather className="h-5 w-5 text-amber-400 shrink-0" />
+            <div>
+              <h2 className="text-base font-semibold text-neutral-100">Words Along the Way (Poetry Interlude)</h2>
+              <p className="text-xs text-neutral-400">Featured verse displayed as the poetic interlude on the Journey page.</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <select
+              value={featuredPoemId || ''}
+              onChange={(e) => handleSetFeaturedPoem(e.target.value)}
+              disabled={savingFeaturedPoem}
+              className="rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-xs text-neutral-200 focus:border-amber-500 focus:outline-none cursor-pointer max-w-[240px] truncate"
+            >
+              <option value="">Select a poem from collection...</option>
+              {poems.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.title} ({p.language?.toUpperCase() || 'EN'})
+                </option>
+              ))}
+            </select>
+            {savingFeaturedPoem && <Loader2 className="h-4 w-4 animate-spin text-amber-400" />}
+          </div>
+        </div>
+
+        {/* Active featured poem preview */}
+        {(() => {
+          const currentFeaturedPoem = poems.find((p) => p.id === featuredPoemId)
+          if (currentFeaturedPoem) {
+            return (
+              <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-semibold text-amber-400 tracking-wider uppercase">Active Journey Verse</span>
+                    <span className="rounded bg-neutral-800 px-1.5 py-0.5 text-[10px] text-neutral-400 uppercase font-mono">
+                      {currentFeaturedPoem.language || 'en'}
+                    </span>
+                  </div>
+                  <p className="font-display text-lg text-neutral-100 font-medium truncate">{currentFeaturedPoem.title}</p>
+                  {currentFeaturedPoem.first_line && (
+                    <p className="text-xs text-neutral-400 italic truncate">&ldquo;{currentFeaturedPoem.first_line}&rdquo;</p>
+                  )}
+                  {currentFeaturedPoem.written_location && (
+                    <p className="text-[11px] text-neutral-500">— {currentFeaturedPoem.written_location}</p>
+                  )}
+                </div>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 text-xs text-emerald-400 shrink-0">
+                  <Check className="h-3 w-3" /> Live on /journey
+                </span>
+              </div>
+            )
+          }
+          return (
+            <p className="text-xs text-neutral-500 italic">
+              No poem explicitly selected. Defaulting to the first available poem in your poetry collection.
+            </p>
+          )
+        })()}
+      </div>
 
       {loading ? (
         <div className="flex h-48 items-center justify-center">

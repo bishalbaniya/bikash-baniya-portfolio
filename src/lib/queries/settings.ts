@@ -8,7 +8,9 @@ export interface SiteSettings {
   siteDescription?: string
   site_title?: string
   site_description?: string
+  logo_url?: string | null
   background_music_url?: string
+  background_music_enabled?: boolean
   default_music_volume?: number
   contact_email?: string
   defaultSocialImage?: string | null
@@ -38,20 +40,28 @@ export const getSiteSettings = cache(async function getSiteSettings(): Promise<S
 
   try {
     const supabase = createPublicClient()
-    const { data, error } = await supabase
-      .from('site_settings')
-      .select('*')
-      .limit(1)
-      .maybeSingle()
+    const [settingsRes, profileRes] = await Promise.all([
+      supabase.from('site_settings').select('*').limit(1).maybeSingle(),
+      supabase.from('profile').select('social_links').eq('id', 1).maybeSingle(),
+    ])
 
-    if (error || !data) {
+    const data = settingsRes.data
+    if (settingsRes.error || !data) {
       return null
     }
+
+    const meta =
+      profileRes.data?.social_links &&
+      typeof profileRes.data.social_links === 'object' &&
+      !Array.isArray(profileRes.data.social_links)
+        ? (profileRes.data.social_links as Record<string, string>)
+        : {}
 
     return {
       ...data,
       siteName: data.site_title || data.siteName,
       siteDescription: data.site_description || data.siteDescription,
+      logo_url: ((data as Record<string, unknown>).logo_url as string) || meta.logo_url || null,
     } as SiteSettings
   } catch (error) {
     console.error('[getSiteSettings] Error:', error)

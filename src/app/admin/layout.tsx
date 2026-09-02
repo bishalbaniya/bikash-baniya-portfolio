@@ -108,7 +108,7 @@ export default function AdminLayout({
       {/* ── Mobile Backdrop Overlay (Click outside to collapse) ── */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 top-[53px] bg-black/60 backdrop-blur-sm z-40 md:hidden"
+          className="fixed inset-0 top-[53px] bg-transparent z-40 md:hidden"
           onClick={() => setMobileOpen(false)}
           aria-hidden="true"
         />

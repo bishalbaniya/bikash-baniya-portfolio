@@ -8,6 +8,7 @@ import { Menu, X } from 'lucide-react'
 
 type HeaderProps = {
   siteName?: string
+  logoUrl?: string | null
 }
 
 const navItems = [
@@ -18,7 +19,10 @@ const navItems = [
   { href: '/about', label: 'About' },
 ]
 
-export function Header({ siteName = 'Bikash Baniya' }: HeaderProps) {
+export function Header({
+  siteName = 'Bikash Baniya',
+  logoUrl = null,
+}: HeaderProps) {
   const pathname = usePathname()
   const [scrolled, setScrolled] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -54,7 +58,7 @@ export function Header({ siteName = 'Bikash Baniya' }: HeaderProps) {
       {/* Mobile Backdrop Overlay - Click outside to collapse */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-30 bg-background/60 backdrop-blur-sm md:hidden"
+          className="fixed inset-0 z-30 bg-transparent md:hidden"
           onClick={() => setMobileMenuOpen(false)}
           aria-hidden="true"
         />
@@ -63,7 +67,7 @@ export function Header({ siteName = 'Bikash Baniya' }: HeaderProps) {
       <header
         className={`sticky top-0 z-40 transition-all duration-300 ${
           scrolled
-            ? 'border-b border-border/20 bg-background/20 backdrop-blur-md py-3 shadow-[0_2px_12px_rgba(0,0,0,0.02)]'
+            ? 'border-b border-border/40 bg-background/60 backdrop-blur-md py-3 shadow-[0_2px_12px_rgba(0,0,0,0.03)]'
             : 'border-b border-transparent bg-transparent py-4 md:py-5'
         }`}
       >
@@ -71,9 +75,17 @@ export function Header({ siteName = 'Bikash Baniya' }: HeaderProps) {
           <Link
             href="/"
             prefetch={true}
-            className="group inline-block py-1"
+            className="group inline-flex items-center gap-2.5 sm:gap-3 py-1"
             aria-label={`${siteName} — Home`}
           >
+            {logoUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={logoUrl}
+                alt={siteName}
+                className="h-7 sm:h-8 w-auto max-w-[140px] object-contain transition-transform duration-200 group-hover:scale-105 rounded-sm"
+              />
+            )}
             <span className="font-display text-xl sm:text-2xl font-medium tracking-tight text-foreground transition-colors group-hover:text-accent">
               {siteName}
             </span>

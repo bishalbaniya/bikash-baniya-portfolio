@@ -17,6 +17,7 @@ import {
   ChevronUp,
   ChevronDown,
   Star,
+  Compass,
 } from 'lucide-react'
 import type { Poem } from '@/lib/types/database'
 import { CLOUDINARY_FOLDERS } from '@/lib/cloudinary-constants'
@@ -43,6 +44,7 @@ function emptyTranslation(): TranslationData {
 export default function AdminPoetryPage() {
   const [poems, setPoems] = useState<Poem[]>([])
   const [dbLanguages, setDbLanguages] = useState<{code: string, name: string}[]>([])
+  const [journeyFeaturedPoemId, setJourneyFeaturedPoemId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [modalOpen, setModalOpen] = useState(false)
   const [editingPoem, setEditingPoem] = useState<Partial<Poem> | null>(null)
@@ -56,9 +58,10 @@ export default function AdminPoetryPage() {
 
   const loadPoems = useCallback(async () => {
     try {
-      const [poemsRes, langsRes] = await Promise.all([
+      const [poemsRes, langsRes, profileRes] = await Promise.all([
         supabase.from('poems').select('*').order('display_order', { ascending: true }),
-        supabase.from('languages').select('code, name').order('created_at', { ascending: true })
+        supabase.from('languages').select('code, name').order('created_at', { ascending: true }),
+        supabase.from('profile').select('social_links').eq('id', 1).maybeSingle(),
       ])
       
       if (poemsRes.data) setPoems(poemsRes.data)
@@ -68,6 +71,11 @@ export default function AdminPoetryPage() {
         setDbLanguages(langsRes.data)
       } else {
         setDbLanguages(FALLBACK_LANGUAGES)
+      }
+
+      if (profileRes.data?.social_links && typeof profileRes.data.social_links === 'object' && !Array.isArray(profileRes.data.social_links)) {
+        const meta = profileRes.data.social_links as Record<string, string>
+        if (meta.journey_featured_poem_id) setJourneyFeaturedPoemId(meta.journey_featured_poem_id)
       }
     } catch (err) {
       console.error('Failed to load poems:', err)
@@ -79,9 +87,10 @@ export default function AdminPoetryPage() {
   useEffect(() => {
     let ignore = false
     async function fetchData() {
-      const [poemsRes, langsRes] = await Promise.all([
+      const [poemsRes, langsRes, profileRes] = await Promise.all([
         supabase.from('poems').select('*').order('display_order', { ascending: true }),
-        supabase.from('languages').select('code, name').order('created_at', { ascending: true })
+        supabase.from('languages').select('code, name').order('created_at', { ascending: true }),
+        supabase.from('profile').select('social_links').eq('id', 1).maybeSingle(),
       ])
       
       if (!ignore) {
@@ -92,6 +101,11 @@ export default function AdminPoetryPage() {
           setDbLanguages(langsRes.data)
         } else {
           setDbLanguages(FALLBACK_LANGUAGES)
+        }
+
+        if (profileRes.data?.social_links && typeof profileRes.data.social_links === 'object' && !Array.isArray(profileRes.data.social_links)) {
+          const meta = profileRes.data.social_links as Record<string, string>
+          if (meta.journey_featured_poem_id) setJourneyFeaturedPoemId(meta.journey_featured_poem_id)
         }
         setLoading(false)
       }
@@ -116,6 +130,17 @@ export default function AdminPoetryPage() {
     setActiveTab('main')
     setModalOpen(true)
   }
+
+  // Auto-open create modal if navigated with ?new=true
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('new') === 'true' || params.get('create') === 'true') {
+        handleOpenAdd()
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const handleOpenEdit = (poem: Poem) => {
     setEditingPoem(poem)
@@ -200,6 +225,35 @@ export default function AdminPoetryPage() {
     } catch (err: unknown) {
       console.error('Featured error:', err)
       setMessage({ type: 'error', text: err instanceof Error ? err.message : 'Failed to update featured verse' })
+    }
+  }
+
+  const handleToggleJourneyFeatured = async (poem: Poem) => {
+    try {
+      const isCurrentlyJourneyFeatured = journeyFeaturedPoemId === poem.id
+      const newId = isCurrentlyJourneyFeatured ? null : poem.id
+      const { data: profile } = await supabase.from('profile').select('social_links').eq('id', 1).maybeSingle()
+      const currentMeta = (profile?.social_links && typeof profile.social_links === 'object' && !Array.isArray(profile.social_links))
+        ? (profile.social_links as Record<string, unknown>)
+        : {}
+      const { error } = await supabase.from('profile').update({
+        social_links: {
+          ...currentMeta,
+          journey_featured_poem_id: newId,
+        },
+      }).eq('id', 1)
+      if (error) throw error
+      setJourneyFeaturedPoemId(newId)
+      setMessage({
+        type: 'success',
+        text: isCurrentlyJourneyFeatured
+          ? `Removed "${poem.title}" from Journey Interlude`
+          : `Set "${poem.title}" as Journey Interlude Verse ("Words Along the Way")!`,
+      })
+      setTimeout(() => setMessage(null), 3000)
+    } catch (err: unknown) {
+      console.error('Journey featured error:', err)
+      setMessage({ type: 'error', text: err instanceof Error ? err.message : 'Failed to update Journey featured verse' })
     }
   }
 
@@ -446,7 +500,27 @@ export default function AdminPoetryPage() {
                   >
                     <Star className={`h-3.5 w-3.5 ${poem.homepage_featured ? 'fill-amber-400 text-amber-400' : ''}`} />
                     <span className="hidden sm:inline">
-                      {poem.homepage_featured ? 'Featured Verse' : 'Feature'}
+                      {poem.homepage_featured ? 'Home Verse' : 'Home'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleToggleJourneyFeatured(poem)}
+                    className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium transition-all ${
+                      journeyFeaturedPoemId === poem.id
+                        ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40 shadow-sm'
+                        : 'text-neutral-500 hover:text-neutral-300 hover:bg-neutral-800'
+                    }`}
+                    title={
+                      journeyFeaturedPoemId === poem.id
+                        ? 'Currently Featured in Journey Interlude (Click to toggle)'
+                        : 'Set as Journey Interlude Verse ("Words Along the Way")'
+                    }
+                  >
+                    <Compass className={`h-3.5 w-3.5 ${journeyFeaturedPoemId === poem.id ? 'text-sky-400' : ''}`} />
+                    <span className="hidden sm:inline">
+                      {journeyFeaturedPoemId === poem.id ? 'Journey Verse' : 'Journey'}
                     </span>
                   </button>
 

@@ -13,14 +13,17 @@ import {
   Save,
   Globe,
   Mail,
+  Image as ImageIcon,
 } from 'lucide-react'
 import type { SiteSettings } from '@/lib/queries/settings'
 import { CLOUDINARY_FOLDERS } from '@/lib/cloudinary-constants'
+import { ImageUploader } from '@/components/admin/ImageUploader'
 
 export default function AdminSettingsPage() {
   const [initialSettings, setInitialSettings] = useState<Partial<SiteSettings>>({
     site_title: '',
     site_description: '',
+    logo_url: '',
     background_music_url: '',
     default_music_volume: 0.25,
     contact_email: '',
@@ -28,6 +31,7 @@ export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<Partial<SiteSettings>>({
     site_title: '',
     site_description: '',
+    logo_url: '',
     background_music_url: '',
     default_music_volume: 0.25,
     contact_email: '',
@@ -38,9 +42,12 @@ export default function AdminSettingsPage() {
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const supabase = createClient()
 
+  const [lastMusicUrl, setLastMusicUrl] = useState<string>('/audio/ambient/calm-journal.mp3')
+
   const isDirty =
     (settings.site_title || '') !== (initialSettings.site_title || '') ||
     (settings.site_description || '') !== (initialSettings.site_description || '') ||
+    (settings.logo_url || '') !== (initialSettings.logo_url || '') ||
     (settings.background_music_url || '') !== (initialSettings.background_music_url || '') ||
     Number(settings.default_music_volume ?? 0.25) !== Number(initialSettings.default_music_volume ?? 0.25) ||
     (settings.contact_email || '') !== (initialSettings.contact_email || '')
@@ -48,17 +55,34 @@ export default function AdminSettingsPage() {
   useEffect(() => {
     async function loadSettings() {
       try {
-        const { data, error } = await supabase
-          .from('site_settings')
-          .select('*')
-          .limit(1)
-          .maybeSingle()
+        const [settingsRes, profileRes] = await Promise.all([
+          supabase.from('site_settings').select('*').limit(1).maybeSingle(),
+          supabase.from('profile').select('social_links').eq('id', 1).maybeSingle(),
+        ])
 
-        if (data) {
-          setSettings(data)
-          setInitialSettings(data)
-        } else if (error) {
-          console.warn('Settings fetch note:', error.message)
+        const meta =
+          profileRes.data?.social_links &&
+          typeof profileRes.data.social_links === 'object' &&
+          !Array.isArray(profileRes.data.social_links)
+            ? (profileRes.data.social_links as Record<string, string>)
+            : {}
+
+        const currentLogoUrl = (settingsRes.data?.logo_url as string) || meta.logo_url || ''
+
+        if (settingsRes.data) {
+          const merged = { ...settingsRes.data, logo_url: currentLogoUrl }
+          setSettings(merged)
+          setInitialSettings(merged)
+          if (
+            settingsRes.data.background_music_url &&
+            settingsRes.data.background_music_url !== 'none' &&
+            settingsRes.data.background_music_url !== 'disabled'
+          ) {
+            setLastMusicUrl(settingsRes.data.background_music_url)
+          }
+        } else {
+          setSettings((prev) => ({ ...prev, logo_url: currentLogoUrl }))
+          setInitialSettings((prev) => ({ ...prev, logo_url: currentLogoUrl }))
         }
       } catch (err) {
         console.error('Failed to load settings:', err)
@@ -125,6 +149,27 @@ export default function AdminSettingsPage() {
 
       if (error) throw error
 
+      // Update profile.social_links.logo_url
+      try {
+        const { data: profile } = await supabase.from('profile').select('social_links').eq('id', 1).maybeSingle()
+        const currentMeta =
+          profile?.social_links && typeof profile.social_links === 'object' && !Array.isArray(profile.social_links)
+            ? (profile.social_links as Record<string, unknown>)
+            : {}
+
+        await supabase
+          .from('profile')
+          .update({
+            social_links: {
+              ...currentMeta,
+              logo_url: settings.logo_url || null,
+            },
+          })
+          .eq('id', 1)
+      } catch (profileErr) {
+        console.warn('Profile logo save warning:', profileErr)
+      }
+
       setInitialSettings({ ...settings })
       setMessage({ type: 'success', text: 'Settings updated successfully!' })
       setTimeout(() => setMessage(null), 4000)
@@ -184,80 +229,142 @@ export default function AdminSettingsPage() {
       <form onSubmit={handleSubmit} className="space-y-8">
         {/* Atmosphere & Ambient Audio */}
         <div className="rounded-xl border border-neutral-800 bg-neutral-900/50 p-6 space-y-6">
-          <div className="flex items-center gap-2 border-b border-neutral-800 pb-4">
-            <Music className="h-5 w-5 text-amber-400" />
-            <h2 className="text-base font-semibold text-neutral-100">Ambient Background Music</h2>
-          </div>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-neutral-800 pb-4">
+            <div className="flex items-center gap-2.5">
+              <Music className="h-5 w-5 text-amber-400 shrink-0" />
+              <div>
+                <h2 className="text-base font-semibold text-neutral-100">Ambient Background Music</h2>
+                <p className="text-xs text-neutral-400">
+                  Soundscape soundtrack played softly across the website. Automatically ducks when poems are read.
+                </p>
+              </div>
+            </div>
 
-          <p className="text-xs text-neutral-400 leading-relaxed">
-            The quiet soundtrack played throughout the website. Automatically ducks when a poem audio recitation is playing.
-          </p>
+            {/* Toggle ON/OFF Switch */}
+            {(() => {
+              const isMusicEnabled =
+                Boolean(settings.background_music_url) &&
+                settings.background_music_url !== 'none' &&
+                settings.background_music_url !== 'disabled' &&
+                settings.background_music_url !== ''
 
-          <div className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5 flex items-center gap-1.5">
-                <Volume2 className="h-3.5 w-3.5 text-amber-400" />
-                <span>Audio File URL</span>
-              </label>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={settings.background_music_url || ''}
-                  onChange={(e) =>
-                    setSettings({ ...settings, background_music_url: e.target.value })
-                  }
-                  className="flex-1 rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 font-mono focus:border-amber-500 focus:outline-none"
-                  placeholder="https://res.cloudinary.com/... or /audio/ambient-calm.mp3"
-                />
-                <label className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-700 bg-neutral-800 px-4 py-2 text-xs font-medium text-neutral-200 hover:bg-neutral-700 cursor-pointer transition-colors shrink-0">
-                  {uploadingAudio ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Upload className="h-3.5 w-3.5" />
-                  )}
-                  <span>Upload Audio</span>
-                  <input
-                    type="file"
-                    accept="audio/*"
-                    className="hidden"
-                    onChange={(e) => {
-                      const f = e.target.files?.[0]
-                      if (f) handleAudioUpload(f)
+              return (
+                <div className="flex items-center gap-3 shrink-0">
+                  <span
+                    className={`text-xs font-semibold uppercase tracking-wider ${
+                      isMusicEnabled ? 'text-emerald-400' : 'text-neutral-500'
+                    }`}
+                  >
+                    {isMusicEnabled ? 'Enabled' : 'Turned Off'}
+                  </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={isMusicEnabled}
+                    onClick={() => {
+                      if (isMusicEnabled) {
+                        if (settings.background_music_url && settings.background_music_url !== 'none') {
+                          setLastMusicUrl(settings.background_music_url)
+                        }
+                        setSettings({ ...settings, background_music_url: 'none' })
+                      } else {
+                        setSettings({
+                          ...settings,
+                          background_music_url: lastMusicUrl || '/audio/ambient/calm-journal.mp3',
+                        })
+                      }
                     }}
-                  />
-                </label>
-              </div>
-            </div>
-
-            {/* Default Volume Slider */}
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
-                  Default Ambience Volume
-                </label>
-                <span className="font-mono text-xs text-amber-400">
-                  {Math.round((settings.default_music_volume ?? 0.25) * 100)}%
-                </span>
-              </div>
-              <input
-                type="range"
-                min="0.05"
-                max="1"
-                step="0.05"
-                value={settings.default_music_volume ?? 0.25}
-                onChange={(e) =>
-                  setSettings({
-                    ...settings,
-                    default_music_volume: parseFloat(e.target.value),
-                  })
-                }
-                className="w-full h-1.5 bg-neutral-800 rounded-lg appearance-none cursor-pointer accent-amber-500"
-              />
-              <p className="mt-1 text-[11px] text-neutral-500">
-                Recommended between 20% – 35% for a subtle, quiet background feel.
-              </p>
-            </div>
+                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                      isMusicEnabled ? 'bg-amber-500' : 'bg-neutral-800'
+                    }`}
+                  >
+                    <span
+                      className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
+                        isMusicEnabled ? 'translate-x-5' : 'translate-x-0'
+                      }`}
+                    />
+                  </button>
+                </div>
+              )
+            })()}
           </div>
+
+          {settings.background_music_url === 'none' ||
+          settings.background_music_url === 'disabled' ||
+          !settings.background_music_url ? (
+            <div className="rounded-lg border border-neutral-800 bg-neutral-950/60 p-4 text-xs text-neutral-400 flex items-center gap-2.5">
+              <AlertCircle className="h-4 w-4 text-amber-400/80 shrink-0" />
+              <span>
+                Ambient background music is currently <strong>turned off</strong>. The soundtrack and the floating audio button are completely removed from the entire website.
+              </span>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5 flex items-center gap-1.5">
+                  <Volume2 className="h-3.5 w-3.5 text-amber-400" />
+                  <span>Audio File URL</span>
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={settings.background_music_url || ''}
+                    onChange={(e) =>
+                      setSettings({ ...settings, background_music_url: e.target.value })
+                    }
+                    className="flex-1 rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 font-mono focus:border-amber-500 focus:outline-none"
+                    placeholder="https://res.cloudinary.com/... or /audio/ambient-calm.mp3"
+                  />
+                  <label className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-700 bg-neutral-800 px-4 py-2 text-xs font-medium text-neutral-200 hover:bg-neutral-700 cursor-pointer transition-colors shrink-0">
+                    {uploadingAudio ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Upload className="h-3.5 w-3.5" />
+                    )}
+                    <span>Upload Audio</span>
+                    <input
+                      type="file"
+                      accept="audio/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0]
+                        if (f) handleAudioUpload(f)
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              {/* Default Volume Slider */}
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
+                    Default Ambience Volume
+                  </label>
+                  <span className="font-mono text-xs text-amber-400">
+                    {Math.round((settings.default_music_volume ?? 0.25) * 100)}%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="0.05"
+                  max="1"
+                  step="0.05"
+                  value={settings.default_music_volume ?? 0.25}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      default_music_volume: parseFloat(e.target.value),
+                    })
+                  }
+                  className="w-full h-1.5 bg-neutral-800 rounded-lg appearance-none cursor-pointer accent-amber-500"
+                />
+                <p className="mt-1 text-[11px] text-neutral-500">
+                  Recommended between 20% – 35% for a subtle, quiet background feel.
+                </p>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Global Identity & Metadata */}
@@ -308,6 +415,27 @@ export default function AdminSettingsPage() {
                 className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2.5 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
                 placeholder="hello@bikashbaniya.com"
               />
+            </div>
+
+            {/* Custom Brand Logo */}
+            <div className="pt-4 border-t border-neutral-800/80 space-y-2">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 flex items-center gap-1.5">
+                <ImageIcon className="h-3.5 w-3.5 text-amber-400" />
+                <span>Custom Brand Logo</span>
+              </label>
+              <p className="text-xs text-neutral-400 leading-relaxed">
+                Upload your custom logo emblem to display in the website navigation and footer. All images are automatically compressed to WebP with pristine quality. Leave empty to use the clean typographical name.
+              </p>
+              <div className="pt-1">
+                <ImageUploader
+                  label=""
+                  value={settings.logo_url}
+                  onChange={(url) => setSettings({ ...settings, logo_url: url })}
+                  onRemove={() => setSettings({ ...settings, logo_url: '' })}
+                  folder="bikash-website/branding"
+                  aspectRatio="auto"
+                />
+              </div>
             </div>
           </div>
         </div>

@@ -8,7 +8,7 @@ import type {
 } from './cms-types'
 import { getProfile as fetchProfile } from './queries/profile'
 import { getJourneyEntries as fetchJourney } from './queries/journey'
-import { getPoems as fetchPoems, getFeaturedPoems as fetchFeaturedPoems, getPoemBySlug as fetchPoemBySlug } from './queries/poems'
+import { getPoems as fetchPoems, getFeaturedPoems as fetchFeaturedPoems, getPoemBySlug as fetchPoemBySlug, getJourneyFeaturedPoem as fetchJourneyFeaturedPoem } from './queries/poems'
 import { getMemories as fetchMemories, getFeaturedMemories as fetchFeaturedMemories } from './queries/memories'
 import { getNotebookEntries as fetchNotebook, getNotebookEntryBySlug as fetchNotebookBySlug, getFeaturedNotebookEntries as fetchFeaturedNotebook } from './queries/notebook'
 import { getSiteSettings as fetchSettings } from './queries/settings'
@@ -115,6 +115,29 @@ export async function getFeaturedPoems(): Promise<{ docs: Poems[]; totalDocs: nu
       createdAt: p.created_at,
     })),
     totalDocs,
+  }
+}
+
+export async function getJourneyFeaturedPoem(): Promise<Poems | null> {
+  const p = await fetchJourneyFeaturedPoem()
+  if (!p) return null
+
+  return {
+    id: p.id,
+    title: p.title,
+    slug: p.slug,
+    language: p.language,
+    poemType: p.poem_type,
+    excerpt: p.first_line,
+    body: p.full_poem,
+    coverImage: p.cover_image || undefined,
+    audioReading: p.audio_url || undefined,
+    writtenAt: p.written_at || undefined,
+    writtenLocation: p.written_location || undefined,
+    featured: p.homepage_featured,
+    featuredOrder: p.display_order,
+    updatedAt: p.updated_at,
+    createdAt: p.created_at,
   }
 }
 
