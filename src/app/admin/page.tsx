@@ -117,7 +117,7 @@ export default async function AdminDashboardPage() {
             <span className="text-xs uppercase tracking-wider text-neutral-400 font-mono">Digital Archive Studio</span>
           </div>
           <h1 className="mt-1 font-display text-3xl font-medium tracking-tight text-neutral-100">
-            Welcome back, {profile?.short_name || 'Bikash'}
+            Welcome back, {profile?.short_name || 'Admin'}
           </h1>
           <p className="text-sm text-neutral-400">
             A quiet digital memory archive of poems, journey milestones, photographs, and journal reflections.
@@ -229,23 +229,23 @@ export default async function AdminDashboardPage() {
             <div>
               <span className="text-xs font-medium uppercase tracking-wider text-neutral-500">Current Chapter</span>
               <p className="mt-1 text-sm font-medium text-neutral-200">
-                {profile?.current_chapter_label || 'South Korea'}
+                {profile?.current_chapter_label || 'Not set'}
               </p>
               <p className="mt-0.5 text-xs text-neutral-400">
-                {profile?.current_chapter_description || 'Continuing undergraduate studies'}
+                {profile?.current_chapter_description || 'No description available'}
               </p>
             </div>
 
             <div>
               <span className="text-xs font-medium uppercase tracking-wider text-neutral-500">Origin & Present</span>
-              <p className="mt-1 text-sm text-neutral-200">{profile?.birth_place || 'Manahari, Nepal'}</p>
-              <p className="mt-0.5 text-xs text-neutral-400">Presently in: {profile?.location || 'South Korea'}</p>
+              <p className="mt-1 text-sm text-neutral-200">{profile?.birth_place || 'Not set'}</p>
+              <p className="mt-0.5 text-xs text-neutral-400">Presently in: {profile?.location || 'Not set'}</p>
             </div>
 
             <div className="md:col-span-2 pt-2 border-t border-neutral-800/60">
               <span className="text-xs font-medium uppercase tracking-wider text-neutral-500">Short Introduction</span>
               <p className="mt-1 text-xs text-neutral-300 leading-relaxed line-clamp-3">
-                {profile?.introduction || 'Personal narrative and poetry archive'}
+                {profile?.introduction || 'No introduction provided.'}
               </p>
             </div>
           </div>
@@ -262,7 +262,7 @@ export default async function AdminDashboardPage() {
               <div>
                 <span className="text-xs font-medium uppercase tracking-wider text-neutral-500">Ambient Music</span>
                 <p className="mt-1 text-xs font-mono text-neutral-300 truncate">
-                  {settings?.background_music_url || '/audio/ambient/calm-journal.mp3'}
+                  {settings?.background_music_url || 'No audio set'}
                 </p>
               </div>
               <div>

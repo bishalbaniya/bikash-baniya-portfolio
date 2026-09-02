@@ -95,20 +95,18 @@ export function GalleryViewer({ items, currentIndex, onClose, onPrevious, onNext
       {/* Centered Archival Photograph Card */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative max-h-[92vh] max-w-4xl w-full flex flex-col items-center gap-4 memory-frame bg-[#FCFBF8] p-4 sm:p-6 rounded-md shadow-2xl border border-[#C9C3B9]"
+        className="relative max-h-[95vh] max-w-[95vw] sm:max-w-4xl w-auto flex flex-col items-center gap-4 memory-frame bg-[#FCFBF8] p-4 sm:p-6 rounded-md shadow-2xl border border-[#C9C3B9] overflow-y-auto"
       >
-        <div className="relative h-[55vh] sm:h-[65vh] w-full flex items-center justify-center overflow-hidden rounded-[2px] bg-transparent">
+        <div className="relative flex items-center justify-center overflow-hidden rounded-[2px] bg-transparent">
           {item.src ? (
-            <SmartImage
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
               src={item.src}
               alt={item.alt || item.title || 'Archival photograph'}
-              fill
-              priority
-              className="object-contain"
-              sizes="(max-width: 1024px) 90vw, 800px"
+              className="max-h-[65vh] sm:max-h-[70vh] w-auto object-contain rounded-[2px]"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center rounded border border-border bg-background-elevated">
+            <div className="flex h-[30vh] w-[30vh] items-center justify-center rounded border border-border bg-background-elevated">
               <span className="text-sm text-foreground-muted">{item.title || 'Memory'}</span>
             </div>
           )}

@@ -31,9 +31,9 @@ const fallbackSettings: SiteSettings = {
   contact_email: 'bikashbaniya.kr@gmail.com',
 }
 
-export const getSiteSettings = cache(async function getSiteSettings(): Promise<SiteSettings> {
+export const getSiteSettings = cache(async function getSiteSettings(): Promise<SiteSettings | null> {
   if (!isSupabaseConfigured()) {
-    return fallbackSettings
+    return null
   }
 
   try {
@@ -45,18 +45,17 @@ export const getSiteSettings = cache(async function getSiteSettings(): Promise<S
       .maybeSingle()
 
     if (error || !data) {
-      return fallbackSettings
+      return null
     }
 
     return {
-      ...fallbackSettings,
       ...data,
-      siteName: data.site_title || data.siteName || fallbackSettings.siteName,
-      siteDescription: data.site_description || data.siteDescription || fallbackSettings.siteDescription,
+      siteName: data.site_title || data.siteName,
+      siteDescription: data.site_description || data.siteDescription,
     } as SiteSettings
   } catch (error) {
     console.error('[getSiteSettings] Error:', error)
-    return fallbackSettings
+    return null
   }
 })
 

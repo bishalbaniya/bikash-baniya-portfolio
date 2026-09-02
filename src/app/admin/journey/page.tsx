@@ -161,6 +161,7 @@ export default function AdminJourneyPage() {
   }, [supabase])
 
   const handleOpenAdd = () => {
+    const nextOrder = entries.length > 0 ? Math.max(...entries.map(e => e.display_order || 0)) + 1 : 1
     setEditingEntry({
       chapter: '',
       title: '',
@@ -176,7 +177,7 @@ export default function AdminJourneyPage() {
       related_memories: [],
       related_poems: [],
       related_notebook: [],
-      display_order: entries.length + 1,
+      display_order: nextOrder,
       is_featured: true,
     })
     setModalOpen(true)
@@ -192,6 +193,19 @@ export default function AdminJourneyPage() {
     try {
       const { error } = await supabase.from('journey').delete().eq('id', id)
       if (error) throw error
+
+      // Automatically re-sequence remaining entries to prevent gaps
+      const remaining = entries
+        .filter((e) => e.id !== id)
+        .sort((a, b) => (a.display_order || 0) - (b.display_order || 0))
+      
+      for (let i = 0; i < remaining.length; i++) {
+        await supabase
+          .from('journey')
+          .update({ display_order: i + 1 })
+          .eq('id', remaining[i].id)
+      }
+
       setMessage({ type: 'success', text: `Deleted "${title}"` })
       loadEntries()
       setTimeout(() => setMessage(null), 3000)
@@ -265,6 +279,7 @@ export default function AdminJourneyPage() {
         </div>
 
         <button
+          type="button"
           onClick={handleOpenAdd}
           className="flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-medium text-neutral-950 hover:bg-amber-400 transition-colors cursor-pointer"
         >
@@ -298,6 +313,7 @@ export default function AdminJourneyPage() {
         <div className="rounded-xl border border-neutral-800 bg-neutral-900/40 p-12 text-center">
           <p className="text-neutral-400">No journey milestones found in database.</p>
           <button
+            type="button"
             onClick={handleOpenAdd}
             className="mt-4 inline-flex items-center gap-2 text-sm text-amber-400 hover:underline"
           >
@@ -348,6 +364,7 @@ export default function AdminJourneyPage() {
                     <td className="px-4 py-4 text-right">
                       <div className="flex items-center justify-end gap-2">
                         <button
+                          type="button"
                           onClick={() => handleOpenEdit(entry)}
                           className="rounded p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-amber-300 transition-colors"
                           title="Edit"
@@ -355,6 +372,7 @@ export default function AdminJourneyPage() {
                           <Edit2 className="h-4 w-4" />
                         </button>
                         <button
+                          type="button"
                           onClick={() => handleDelete(entry.id, entry.title)}
                           className="rounded p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-red-400 transition-colors"
                           title="Delete"
@@ -380,6 +398,7 @@ export default function AdminJourneyPage() {
                 {editingEntry.id ? 'Edit Journey Milestone' : 'Add New Journey Milestone'}
               </h2>
               <button
+                type="button"
                 onClick={() => setModalOpen(false)}
                 className="rounded p-1.5 text-neutral-400 hover:text-neutral-200"
               >

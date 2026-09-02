@@ -5,7 +5,7 @@ import { dummyProfile } from '../dummy-content'
 
 export const getProfile = cache(async function getProfile(): Promise<Profile | null> {
   if (!isSupabaseConfigured()) {
-    return dummyProfile as unknown as Profile
+    return null
   }
 
   try {
@@ -17,13 +17,13 @@ export const getProfile = cache(async function getProfile(): Promise<Profile | n
       .maybeSingle()
 
     if (error || !data) {
-      return dummyProfile as unknown as Profile
+      return null
     }
 
     return data as Profile
   } catch (error) {
     console.error('[getProfile] Error fetching profile:', error)
-    return dummyProfile as unknown as Profile
+    return null
   }
 })
 
