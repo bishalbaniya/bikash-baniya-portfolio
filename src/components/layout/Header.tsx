@@ -4,8 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 import { Container } from '@/components/ui/Container'
-import { Menu, X, Search } from 'lucide-react'
-import { SearchModal } from '@/components/search/SearchModal'
+import { Menu, X } from 'lucide-react'
 
 type HeaderProps = {
   siteName?: string
@@ -23,10 +22,6 @@ export function Header({ siteName = 'Bikash Baniya' }: HeaderProps) {
   const pathname = usePathname()
   const [scrolled, setScrolled] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [searchOpen, setSearchOpen] = useState(false)
-
-  const openSearch = useCallback(() => setSearchOpen(true), [])
-  const closeSearch = useCallback(() => setSearchOpen(false), [])
   const [prevPathname, setPrevPathname] = useState(pathname)
 
   // Adjust state during render when pathname changes
@@ -44,17 +39,6 @@ export function Header({ siteName = 'Bikash Baniya' }: HeaderProps) {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  // Cmd+K / Ctrl+K shortcut
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault()
-        setSearchOpen((prev) => !prev)
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
 
   return (
     <header
@@ -106,16 +90,6 @@ export function Header({ siteName = 'Bikash Baniya' }: HeaderProps) {
             })}
           </ul>
 
-          {/* Search Trigger — Desktop */}
-          <button
-            type="button"
-            onClick={openSearch}
-            aria-label="Search (Cmd+K)"
-            title="Search (⌘K)"
-            className="ml-4 p-1.5 text-foreground-muted hover:text-foreground transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
-          >
-            <Search className="h-4 w-4" />
-          </button>
         </nav>
 
         {/* Mobile Navigation Toggle */}
@@ -128,20 +102,9 @@ export function Header({ siteName = 'Bikash Baniya' }: HeaderProps) {
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
-          {/* Search Trigger — Mobile */}
-          <button
-            type="button"
-            onClick={openSearch}
-            aria-label="Search"
-            className="ml-2 p-1.5 text-foreground-muted hover:text-foreground transition-colors"
-          >
-            <Search className="h-4 w-4" />
-          </button>
         </div>
       </Container>
 
-      {/* Search Modal — portal rendered */}
-      {searchOpen && <SearchModal onClose={closeSearch} />}
 
       {/* Mobile Slide-down Navigation Panel */}
       {mobileMenuOpen && (

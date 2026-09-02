@@ -33,7 +33,7 @@ const body = Manrope({
 const devanagari = Noto_Serif_Devanagari({
 	variable: "--font-noto-serif-devanagari",
 	subsets: ["devanagari"],
-	weight: ["300", "400", "500", "600", "700"],
+	weight: ["200", "300", "400", "500", "600", "700"],
 	display: "swap",
 	fallback: ["Georgia", "serif"],
 });

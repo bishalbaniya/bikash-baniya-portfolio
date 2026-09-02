@@ -27,8 +27,8 @@ export function PoemCard({ poem, index = 0 }: PoemCardProps) {
 				className="group/title block space-y-2"
 			>
 				<h2
-					className={`text-2xl sm:text-3xl lg:text-[2.25rem] text-poetry-text font-normal tracking-tight group-hover/title:text-poetry-accent transition-colors ${
-						isNepali ? "font-devanagari font-light" : "font-display italic"
+					className={`text-2xl sm:text-3xl lg:text-[2.25rem] text-poetry-text tracking-tight group-hover/title:text-poetry-accent transition-colors ${
+						isNepali ? "font-devanagari nepali-title-weight" : "font-display font-normal italic"
 					}`}
 				>
 					{poem.title}
@@ -100,8 +100,8 @@ export function PoemCard({ poem, index = 0 }: PoemCardProps) {
 						className="space-y-2 block"
 					>
 						<h2
-							className={`text-2xl text-poetry-text font-normal tracking-tight ${
-								isNepali ? "font-devanagari font-medium" : "font-display italic"
+							className={`text-2xl text-poetry-text tracking-tight ${
+								isNepali ? "font-devanagari nepali-title-weight" : "font-display font-normal italic"
 							}`}
 						>
 							{poem.title}
@@ -110,7 +110,7 @@ export function PoemCard({ poem, index = 0 }: PoemCardProps) {
 						{poem.first_line && (
 							<p
 								className={`text-sm text-poetry-muted leading-relaxed italic ${
-									isNepali ? "font-devanagari" : "font-display"
+									isNepali ? "font-devanagari font-light" : "font-display"
 								}`}
 							>
 								&ldquo;{poem.first_line}&rdquo;

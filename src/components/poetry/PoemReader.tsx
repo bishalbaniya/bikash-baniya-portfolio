@@ -132,7 +132,7 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
 					>
 						<div className="space-y-3">
 							<h1
-								className={`text-poetry-text font-normal tracking-tight leading-[1.18] transition-all duration-500 text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] ${isNepali ? "font-devanagari font-light" : "font-display"}`}
+								className={`text-poetry-text tracking-tight leading-[1.18] transition-all duration-500 text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] ${isNepali ? "font-devanagari nepali-title-weight" : "font-display font-normal"}`}
 							>
 								{currentTitle}
 							</h1>

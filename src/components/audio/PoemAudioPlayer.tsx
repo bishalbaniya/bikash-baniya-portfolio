@@ -46,18 +46,29 @@ export function PoemAudioPlayer({ audioUrl, title, className = '' }: PoemAudioPl
 
   const togglePlay = () => {
     const audio = audioRef.current
-    if (!audio) return
+    if (!audio) {
+      console.error("Audio ref is null")
+      return
+    }
 
     if (isPlaying) {
       audio.pause()
       setIsPlaying(false)
       window.dispatchEvent(new CustomEvent('poem-audio-stop'))
     } else {
+      console.log("Attempting to play audio:", audioUrl)
+      // Optimistically update UI so it feels responsive
+      setIsPlaying(true)
+      
+      // audio.load() is removed because it interrupts play()
+
       audio.play().then(() => {
-        setIsPlaying(true)
+        console.log("Audio playback started successfully")
         window.dispatchEvent(new CustomEvent('poem-audio-play'))
-      }).catch(() => {
+      }).catch((error) => {
+        console.error("Audio playback failed:", error)
         setIsPlaying(false)
+        alert("Failed to play audio. Error: " + (error?.name || "Unknown") + " - " + (error?.message || "Unknown error"))
       })
     }
   }
@@ -81,7 +92,10 @@ export function PoemAudioPlayer({ audioUrl, title, className = '' }: PoemAudioPl
 
   return (
     <div className={`flex items-center gap-3 ${className}`}>
-      <audio ref={audioRef} src={audioUrl} preload="metadata" />
+      <audio ref={audioRef} preload="auto">
+        <source src={audioUrl} type="audio/mpeg" />
+        <source src={audioUrl} />
+      </audio>
 
       {/* Play/Pause Button */}
       <button
@@ -95,9 +109,13 @@ export function PoemAudioPlayer({ audioUrl, title, className = '' }: PoemAudioPl
 
       <div className="flex flex-col flex-1 gap-1">
         <div className="flex items-center justify-between">
-          <span className="text-[10px] font-sans font-medium uppercase tracking-widest text-poetry-muted">
+          <button 
+            type="button" 
+            onClick={togglePlay}
+            className="text-[10px] font-sans font-medium uppercase tracking-widest text-poetry-muted hover:text-poetry-accent transition-colors cursor-pointer"
+          >
             {isPlaying ? 'Listening...' : 'Listen'}
-          </span>
+          </button>
         </div>
 
         {/* Minimal Timeline */}
