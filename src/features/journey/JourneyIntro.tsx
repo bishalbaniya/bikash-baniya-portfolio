@@ -1,7 +1,6 @@
 import { Container } from '@/components/ui/Container'
 import { Section } from '@/components/ui/Section'
 import { ScrollReveal } from '@/components/common/ScrollReveal'
-import { LifeMap } from '@/components/journey/LifeMap'
 
 export function JourneyIntro() {
   return (
@@ -20,10 +19,6 @@ export function JourneyIntro() {
             </p>
           </ScrollReveal>
 
-          {/* Poetic Life Map — desktop right column */}
-          <ScrollReveal delay={100} className="hidden lg:block pt-2 shrink-0">
-            <LifeMap />
-          </ScrollReveal>
         </div>
       </Container>
     </Section>

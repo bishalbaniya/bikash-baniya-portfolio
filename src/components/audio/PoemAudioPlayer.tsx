@@ -77,12 +77,7 @@ export function PoemAudioPlayer({ audioUrl, title, className = '' }: PoemAudioPl
     setCurrentTime(newTime)
   }
 
-  const formatTime = (seconds: number) => {
-    if (isNaN(seconds)) return '0:00'
-    const mins = Math.floor(seconds / 60)
-    const secs = Math.floor(seconds % 60)
-    return `${mins}:${secs < 10 ? '0' : ''}${secs}`
-  }
+
 
   return (
     <div className={`flex items-center gap-3 ${className}`}>
@@ -102,9 +97,6 @@ export function PoemAudioPlayer({ audioUrl, title, className = '' }: PoemAudioPl
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-sans font-medium uppercase tracking-widest text-poetry-muted">
             {isPlaying ? 'Listening...' : 'Listen'}
-          </span>
-          <span className="text-[10px] font-sans text-poetry-muted tabular-nums">
-            {formatTime(currentTime)} / {formatTime(duration)}
           </span>
         </div>
 

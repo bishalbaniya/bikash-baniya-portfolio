@@ -1,4 +1,4 @@
-i import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { PoemCard } from "@/components/poetry/PoemCard";
@@ -50,7 +50,7 @@ export default async function PoetryPage() {
 					</ScrollReveal>
 
 					{/* Wide Asymmetric Poetry Archive List */}
-					<div className="space-y-4">
+					<div className="space-y-4 w-[90%] mx-auto">
 						{poems.map((poem, index) => (
 							<PoemCard key={poem.id || poem.slug} poem={poem} index={index} />
 						))}

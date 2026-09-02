@@ -28,7 +28,7 @@ export function PoemCard({ poem, index = 0 }: PoemCardProps) {
 			>
 				<h2
 					className={`text-2xl sm:text-3xl lg:text-[2.25rem] text-poetry-text font-normal tracking-tight group-hover/title:text-poetry-accent transition-colors ${
-						isNepali ? "font-devanagari font-medium" : "font-display italic"
+						isNepali ? "font-devanagari font-light" : "font-display italic"
 					}`}
 				>
 					{poem.title}
@@ -39,7 +39,7 @@ export function PoemCard({ poem, index = 0 }: PoemCardProps) {
 						className={`text-base sm:text-lg text-poetry-muted leading-relaxed italic max-w-xl ${
 							isOdd ? "sm:ml-auto" : ""
 						} ${
-							isNepali ? "font-devanagari" : "font-display"
+							isNepali ? "font-devanagari font-light" : "font-display"
 						}`}
 					>
 						&ldquo;{poem.first_line}&rdquo;

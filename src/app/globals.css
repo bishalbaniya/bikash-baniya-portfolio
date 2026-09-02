@@ -116,6 +116,7 @@ body {
   font-family: var(--font-devanagari), var(--font-display);
   line-height: 2.1;
   font-size: clamp(1.2rem, 2vw, 1.55rem);
+  font-weight: 300;
 }
 
 /* Timeline subtle divider */

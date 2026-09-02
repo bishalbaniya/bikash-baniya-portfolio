@@ -128,11 +128,11 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
 						initial={{ opacity: 0, y: 12 }}
 						animate={{ opacity: 1, y: 0 }}
 						transition={{ duration: 0.4, ease: "easeOut" }}
-						className="space-y-6 sm:space-y-8 lg:col-start-2 lg:col-span-6"
+						className="space-y-6 sm:space-y-8 lg:col-start-3 lg:col-span-6"
 					>
 						<div className="space-y-3">
 							<h1
-								className={`text-poetry-text font-normal tracking-tight leading-[1.18] transition-all duration-500 text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] ${isNepali ? "font-devanagari font-medium" : "font-display"}`}
+								className={`text-poetry-text font-normal tracking-tight leading-[1.18] transition-all duration-500 text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] ${isNepali ? "font-devanagari font-light" : "font-display"}`}
 							>
 								{currentTitle}
 							</h1>
