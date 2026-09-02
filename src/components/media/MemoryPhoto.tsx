@@ -6,7 +6,7 @@ import { SmartImage } from './SmartImage'
 interface MemoryPhotoProps {
   src?: string | null
   alt: string
-  aspectRatio?: 'square' | 'portrait' | 'landscape' | 'golden'
+  aspectRatio?: 'square' | 'portrait' | 'landscape' | 'golden' | 'auto'
   caption?: string
   date?: string
   location?: string
@@ -25,7 +25,7 @@ const aspectClasses = {
 export function MemoryPhoto({
   src,
   alt,
-  aspectRatio = 'portrait',
+  aspectRatio = 'auto',
   caption,
   date,
   location,
@@ -33,22 +33,42 @@ export function MemoryPhoto({
   className = '',
   onClick,
 }: MemoryPhotoProps) {
+  const isFixedAspect = aspectRatio !== 'auto' && aspectClasses[aspectRatio]
+
   return (
     <div
       data-cursor="image"
       onClick={onClick}
       className={`memory-frame group flex flex-col ${onClick ? 'cursor-pointer' : ''} ${className}`}
     >
-      <div className={`relative w-full overflow-hidden rounded-[1px] bg-transparent ${aspectClasses[aspectRatio]}`}>
-        <SmartImage
-          src={src}
-          alt={alt}
-          fill
-          priority={priority}
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className="transition-transform duration-700 ease-out group-hover:scale-[1.025]"
-        />
-      </div>
+      {isFixedAspect ? (
+        <div className={`relative w-full overflow-hidden rounded-[1px] bg-transparent ${aspectClasses[aspectRatio]}`}>
+          <SmartImage
+            src={src}
+            alt={alt}
+            fill
+            priority={priority}
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            className="transition-transform duration-700 ease-out group-hover:scale-[1.025]"
+          />
+        </div>
+      ) : (
+        <div className="relative w-full overflow-hidden rounded-[1px] bg-transparent">
+          {src ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={src}
+              alt={alt}
+              loading={priority ? 'eager' : 'lazy'}
+              className="w-full h-auto object-contain rounded-[1px] transition-transform duration-700 ease-out group-hover:scale-[1.025] block"
+            />
+          ) : (
+            <div className="aspect-[4/5] w-full flex items-center justify-center bg-neutral-900/40 text-neutral-600 text-xs">
+              No image
+            </div>
+          )}
+        </div>
+      )}
 
       {(caption || location || date) && (
         <div className="mt-2.5 flex items-baseline justify-between px-1 text-[11px] text-foreground-muted font-sans gap-2">

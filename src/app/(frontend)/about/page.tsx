@@ -15,7 +15,7 @@ export const revalidate = 3600
 export async function generateMetadata(): Promise<Metadata> {
   const [profile, settings] = await Promise.all([getProfile(), getSiteSettings()])
   const description = profile?.introduction || settings?.siteDescription || 'A little about Bikash Baniya.'
-  const portrait = profile?.profile_image || undefined
+  const portrait = profile?.secondary_image || profile?.profile_image || undefined
 
   return buildMetadata({
     title: 'About | Bikash Baniya',
@@ -35,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AboutPage() {
   const profile = await getProfile()
-  const photoUrl = profile?.profile_image || '/images/profile-portrait.webp'
+  const photoUrl = profile?.secondary_image || profile?.profile_image || '/images/profile-portrait.webp'
   const email = profile?.contact_email || 'bikashbaniya@example.com'
 
   return (

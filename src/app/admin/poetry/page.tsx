@@ -16,6 +16,7 @@ import {
   Languages,
   ChevronUp,
   ChevronDown,
+  Star,
 } from 'lucide-react'
 import type { Poem } from '@/lib/types/database'
 import { CLOUDINARY_FOLDERS } from '@/lib/cloudinary-constants'
@@ -48,7 +49,6 @@ export default function AdminPoetryPage() {
   const [translations, setTranslations] = useState<TranslationsMap>({})
   const [langTabs, setLangTabs] = useState<string[]>([]) // dynamic language tabs
   const [activeTab, setActiveTab] = useState<string>('main')
-  const [newLangCode, setNewLangCode] = useState('')
   const [uploadingAudio, setUploadingAudio] = useState(false)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
@@ -114,7 +114,6 @@ export default function AdminPoetryPage() {
     setTranslations({})
     setLangTabs([])
     setActiveTab('main')
-    setNewLangCode('')
     setModalOpen(true)
   }
 
@@ -134,7 +133,6 @@ export default function AdminPoetryPage() {
     setTranslations(loadedTranslations)
     setLangTabs(loadedLangTabs)
     setActiveTab('main')
-    setNewLangCode('')
     setModalOpen(true)
   }
 
@@ -174,13 +172,42 @@ export default function AdminPoetryPage() {
     }
   }
 
-  const handleAddLanguageTab = () => {
-    const code = newLangCode.trim().toLowerCase().replace(/\s+/g, '-')
+  const handleToggleFeatured = async (poem: Poem) => {
+    try {
+      if (poem.homepage_featured) {
+        const { error } = await supabase
+          .from('poems')
+          .update({ homepage_featured: false })
+          .eq('id', poem.id)
+        if (error) throw error
+        setMessage({ type: 'success', text: `Unfeatured "${poem.title}"` })
+      } else {
+        // Unfeature all other poems first so only ONE is featured
+        await supabase
+          .from('poems')
+          .update({ homepage_featured: false })
+          .neq('id', poem.id)
+
+        const { error } = await supabase
+          .from('poems')
+          .update({ homepage_featured: true })
+          .eq('id', poem.id)
+        if (error) throw error
+        setMessage({ type: 'success', text: `Set "${poem.title}" as Homepage Featured Verse!` })
+      }
+      loadPoems()
+      setTimeout(() => setMessage(null), 3000)
+    } catch (err: unknown) {
+      console.error('Featured error:', err)
+      setMessage({ type: 'error', text: err instanceof Error ? err.message : 'Failed to update featured verse' })
+    }
+  }
+
+  const handleAddLanguageCode = (code: string) => {
     if (!code || langTabs.includes(code) || code === (editingPoem?.language || '')) return
     setLangTabs((prev) => [...prev, code])
     setTranslations((prev) => ({ ...prev, [code]: emptyTranslation() }))
     setActiveTab(code)
-    setNewLangCode('')
   }
 
   const handleRemoveLanguageTab = (code: string) => {
@@ -247,6 +274,14 @@ export default function AdminPoetryPage() {
         slug,
         translations: cleanTranslations,
         updated_at: new Date().toISOString(),
+      }
+
+      if (payload.homepage_featured) {
+        // Ensure all others are unfeatured so only one poem is featured
+        await supabase
+          .from('poems')
+          .update({ homepage_featured: false })
+          .neq('id', editingPoem.id || '')
       }
 
       let error
@@ -398,7 +433,23 @@ export default function AdminPoetryPage() {
                 </div>
 
                 {/* Actions */}
-                <div className="flex items-center gap-1 shrink-0">
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleToggleFeatured(poem)}
+                    className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium transition-all ${
+                      poem.homepage_featured
+                        ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm'
+                        : 'text-neutral-500 hover:text-neutral-300 hover:bg-neutral-800'
+                    }`}
+                    title={poem.homepage_featured ? 'Currently Featured on Homepage (Click to toggle)' : 'Set as Featured Homepage Verse'}
+                  >
+                    <Star className={`h-3.5 w-3.5 ${poem.homepage_featured ? 'fill-amber-400 text-amber-400' : ''}`} />
+                    <span className="hidden sm:inline">
+                      {poem.homepage_featured ? 'Featured Verse' : 'Feature'}
+                    </span>
+                  </button>
+
                   <button
                     onClick={() => handleOpenEdit(poem)}
                     className="rounded p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-amber-300 transition-colors"
@@ -480,30 +531,61 @@ export default function AdminPoetryPage() {
                 </div>
               ))}
 
-              {/* Add Language */}
-              <div className="flex items-center gap-1">
-                <input
-                  type="text"
-                  value={newLangCode}
-                  onChange={(e) => setNewLangCode(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddLanguageTab() }}}
-                  placeholder="en / hi / ko…"
-                  className="w-20 rounded-md border border-neutral-700 bg-neutral-950 px-2 py-1 text-xs text-neutral-200 placeholder-neutral-600 focus:border-amber-500 focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={handleAddLanguageTab}
-                  className="p-1.5 rounded-md border border-neutral-700 text-neutral-400 hover:bg-neutral-800 hover:text-amber-300 transition-colors"
-                  title="Add language"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                </button>
-              </div>
+              {/* Add Language Dropdown */}
+              {(() => {
+                const availableNewLanguages = dbLanguages.filter(
+                  (l) => l.code !== editingPoem.language && !langTabs.includes(l.code)
+                )
+                if (availableNewLanguages.length === 0) return null
+                return (
+                  <div className="relative inline-flex items-center">
+                    <select
+                      value=""
+                      onChange={(e) => {
+                        const code = e.target.value
+                        if (code) handleAddLanguageCode(code)
+                      }}
+                      className="appearance-none rounded-md border border-dashed border-neutral-700 bg-neutral-950/80 pl-2.5 pr-7 py-1 text-xs text-neutral-300 hover:border-amber-500/60 hover:text-amber-400 cursor-pointer focus:border-amber-500 focus:outline-none transition-colors"
+                    >
+                      <option value="" disabled>+ Add Translation...</option>
+                      {availableNewLanguages.map((l) => (
+                        <option key={l.code} value={l.code}>
+                          {l.name}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-2 h-3 w-3 text-neutral-500" />
+                  </div>
+                )
+              })()}
             </div>
 
             <form onSubmit={handleSave} className="px-5 py-5 space-y-5">
               {activeTab === 'main' ? (
                 <>
+                  {/* Featured on Homepage Toggle */}
+                  <div className="rounded-lg border border-neutral-800 bg-neutral-950/60 p-3">
+                    <label className="flex items-center gap-3 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={!!editingPoem.homepage_featured}
+                        onChange={(e) =>
+                          setEditingPoem({ ...editingPoem, homepage_featured: e.target.checked })
+                        }
+                        className="h-4 w-4 rounded border-neutral-700 bg-neutral-900 text-amber-500 focus:ring-amber-500/40"
+                      />
+                      <div className="flex-1">
+                        <span className="text-xs font-semibold uppercase tracking-wider text-neutral-200 flex items-center gap-1.5">
+                          <Star className={`h-3.5 w-3.5 ${editingPoem.homepage_featured ? 'fill-amber-400 text-amber-400' : 'text-neutral-500'}`} />
+                          Feature as Homepage Verse
+                        </span>
+                        <p className="text-[11px] text-neutral-500 mt-0.5">
+                          This poem will be displayed on the homepage. Only one poem can be featured at a time.
+                        </p>
+                      </div>
+                    </label>
+                  </div>
+
                   {/* Title + Slug */}
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>

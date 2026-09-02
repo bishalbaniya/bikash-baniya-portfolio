@@ -15,6 +15,7 @@ import {
   Menu,
   X,
   Languages,
+  Sliders,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
@@ -26,6 +27,7 @@ const navItems = [
   { name: 'Languages', href: '/admin/languages', icon: Languages },
   { name: 'Memories / Gallery', href: '/admin/memories', icon: ImageIcon },
   { name: 'Notebook', href: '/admin/notebook', icon: BookOpen },
+  { name: 'Settings & Audio', href: '/admin/settings', icon: Sliders },
 ]
 
 export default function AdminLayout({

@@ -1,0 +1,317 @@
+'use client'
+
+import React, { useState, useEffect } from 'react'
+import { createClient } from '@/lib/supabase/client'
+import {
+  Sliders,
+  Music,
+  Upload,
+  Volume2,
+  Loader2,
+  Check,
+  AlertCircle,
+  Save,
+  Globe,
+  Mail,
+} from 'lucide-react'
+import type { SiteSettings } from '@/lib/queries/settings'
+import { CLOUDINARY_FOLDERS } from '@/lib/cloudinary-constants'
+
+export default function AdminSettingsPage() {
+  const [settings, setSettings] = useState<Partial<SiteSettings>>({
+    site_title: '',
+    site_description: '',
+    background_music_url: '',
+    default_music_volume: 0.25,
+    contact_email: '',
+  })
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [uploadingAudio, setUploadingAudio] = useState(false)
+  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+  const supabase = createClient()
+
+  useEffect(() => {
+    async function loadSettings() {
+      try {
+        const { data, error } = await supabase
+          .from('site_settings')
+          .select('*')
+          .limit(1)
+          .maybeSingle()
+
+        if (data) {
+          setSettings(data)
+        } else if (error) {
+          console.warn('Settings fetch note:', error.message)
+        }
+      } catch (err) {
+        console.error('Failed to load settings:', err)
+      } finally {
+        setLoading(false)
+      }
+    }
+    loadSettings()
+  }, [supabase])
+
+  const handleAudioUpload = async (file: File) => {
+    setUploadingAudio(true)
+    try {
+      const formData = new FormData()
+      formData.append('file', file)
+      formData.append('folder', CLOUDINARY_FOLDERS.music || 'bikash-website/music')
+
+      const res = await fetch('/api/upload', { method: 'POST', body: formData })
+      const data = await res.json()
+      if (!res.ok || !data.url) throw new Error(data.error || 'Upload failed')
+
+      setSettings((prev) => ({ ...prev, background_music_url: data.url }))
+      setMessage({ type: 'success', text: 'Audio uploaded successfully!' })
+      setTimeout(() => setMessage(null), 3500)
+    } catch (err: unknown) {
+      setMessage({ type: 'error', text: err instanceof Error ? err.message : 'Upload failed' })
+    } finally {
+      setUploadingAudio(false)
+    }
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setSaving(true)
+    setMessage(null)
+
+    try {
+      const { data: existing } = await supabase
+        .from('site_settings')
+        .select('id')
+        .limit(1)
+        .maybeSingle()
+
+      const payload = {
+        site_title: settings.site_title || null,
+        site_description: settings.site_description || null,
+        background_music_url: settings.background_music_url || null,
+        default_music_volume: settings.default_music_volume ?? 0.25,
+        contact_email: settings.contact_email || null,
+        updated_at: new Date().toISOString(),
+      }
+
+      let error
+      if (existing?.id) {
+        const res = await supabase
+          .from('site_settings')
+          .update(payload)
+          .eq('id', existing.id)
+        error = res.error
+      } else {
+        const res = await supabase.from('site_settings').insert([payload])
+        error = res.error
+      }
+
+      if (error) throw error
+
+      setMessage({ type: 'success', text: 'Settings updated successfully!' })
+      setTimeout(() => setMessage(null), 4000)
+    } catch (err: unknown) {
+      console.error('Failed to save settings:', err)
+      setMessage({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Failed to save changes',
+      })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="flex h-64 items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-amber-500" />
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <h1 className="font-display text-3xl font-medium tracking-tight text-neutral-100 flex items-center gap-2.5">
+          <Sliders className="h-7 w-7 text-amber-400" />
+          Atmosphere &amp; Site Settings
+        </h1>
+        <p className="mt-1 text-sm text-neutral-400">
+          Control the ambient background music soundscape, site identity, and global defaults.
+        </p>
+      </div>
+
+      {message && (
+        <div
+          className={`flex items-center gap-2 rounded-lg p-4 text-sm ${
+            message.type === 'success'
+              ? 'border border-emerald-500/20 bg-emerald-500/10 text-emerald-300'
+              : 'border border-red-500/20 bg-red-500/10 text-red-300'
+          }`}
+        >
+          {message.type === 'success' ? (
+            <Check className="h-4 w-4 text-emerald-400 shrink-0" />
+          ) : (
+            <AlertCircle className="h-4 w-4 text-red-400 shrink-0" />
+          )}
+          <span>{message.text}</span>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-8">
+        {/* Atmosphere & Ambient Audio */}
+        <div className="rounded-xl border border-neutral-800 bg-neutral-900/50 p-6 space-y-6">
+          <div className="flex items-center gap-2 border-b border-neutral-800 pb-4">
+            <Music className="h-5 w-5 text-amber-400" />
+            <h2 className="text-base font-semibold text-neutral-100">Ambient Background Music</h2>
+          </div>
+
+          <p className="text-xs text-neutral-400 leading-relaxed">
+            The quiet soundtrack played throughout the website. Automatically ducks when a poem audio recitation is playing.
+          </p>
+
+          <div className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5 flex items-center gap-1.5">
+                <Volume2 className="h-3.5 w-3.5 text-amber-400" />
+                <span>Audio File URL</span>
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={settings.background_music_url || ''}
+                  onChange={(e) =>
+                    setSettings({ ...settings, background_music_url: e.target.value })
+                  }
+                  className="flex-1 rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 font-mono focus:border-amber-500 focus:outline-none"
+                  placeholder="https://res.cloudinary.com/... or /audio/ambient-calm.mp3"
+                />
+                <label className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-700 bg-neutral-800 px-4 py-2 text-xs font-medium text-neutral-200 hover:bg-neutral-700 cursor-pointer transition-colors shrink-0">
+                  {uploadingAudio ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Upload className="h-3.5 w-3.5" />
+                  )}
+                  <span>Upload Audio</span>
+                  <input
+                    type="file"
+                    accept="audio/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0]
+                      if (f) handleAudioUpload(f)
+                    }}
+                  />
+                </label>
+              </div>
+            </div>
+
+            {/* Default Volume Slider */}
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
+                  Default Ambience Volume
+                </label>
+                <span className="font-mono text-xs text-amber-400">
+                  {Math.round((settings.default_music_volume ?? 0.25) * 100)}%
+                </span>
+              </div>
+              <input
+                type="range"
+                min="0.05"
+                max="1"
+                step="0.05"
+                value={settings.default_music_volume ?? 0.25}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    default_music_volume: parseFloat(e.target.value),
+                  })
+                }
+                className="w-full h-1.5 bg-neutral-800 rounded-lg appearance-none cursor-pointer accent-amber-500"
+              />
+              <p className="mt-1 text-[11px] text-neutral-500">
+                Recommended between 20% – 35% for a subtle, quiet background feel.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Global Identity & Metadata */}
+        <div className="rounded-xl border border-neutral-800 bg-neutral-900/50 p-6 space-y-6">
+          <div className="flex items-center gap-2 border-b border-neutral-800 pb-4">
+            <Globe className="h-5 w-5 text-amber-400" />
+            <h2 className="text-base font-semibold text-neutral-100">Site Identity &amp; SEO</h2>
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
+                Site Title
+              </label>
+              <input
+                type="text"
+                value={settings.site_title || ''}
+                onChange={(e) => setSettings({ ...settings, site_title: e.target.value })}
+                className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2.5 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
+                placeholder="Bikash Baniya · Journey, Poems & Memories"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
+                Site Meta Description
+              </label>
+              <textarea
+                rows={3}
+                value={settings.site_description || ''}
+                onChange={(e) =>
+                  setSettings({ ...settings, site_description: e.target.value })
+                }
+                className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2.5 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
+                placeholder="A quiet digital memory archive, poetry collection, and personal journey of Bikash Baniya."
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5 flex items-center gap-1.5">
+                <Mail className="h-3.5 w-3.5 text-amber-400" />
+                <span>Site Contact Email</span>
+              </label>
+              <input
+                type="email"
+                value={settings.contact_email || ''}
+                onChange={(e) => setSettings({ ...settings, contact_email: e.target.value })}
+                className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2.5 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
+                placeholder="hello@bikashbaniya.com"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Save Button */}
+        <div className="flex justify-end">
+          <button
+            type="submit"
+            disabled={saving}
+            className="flex items-center gap-2 rounded-lg bg-amber-500 px-6 py-2.5 text-sm font-medium text-neutral-950 hover:bg-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500 disabled:opacity-50 transition-all cursor-pointer"
+          >
+            {saving ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>Saving Settings...</span>
+              </>
+            ) : (
+              <>
+                <Save className="h-4 w-4" />
+                <span>Save Atmosphere &amp; Settings</span>
+              </>
+            )}
+          </button>
+        </div>
+      </form>
+    </div>
+  )
+}

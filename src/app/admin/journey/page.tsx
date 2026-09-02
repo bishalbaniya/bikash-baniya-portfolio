@@ -214,6 +214,29 @@ export default function AdminJourneyPage() {
     }
   }
 
+  const handleMoveOrder = async (entry: JourneyEntry, direction: 'up' | 'down') => {
+    const idx = entries.findIndex((e) => e.id === entry.id)
+    const swapIdx = direction === 'up' ? idx - 1 : idx + 1
+    if (swapIdx < 0 || swapIdx >= entries.length) return
+
+    const swapEntry = entries[swapIdx]
+    try {
+      await Promise.all([
+        supabase
+          .from('journey')
+          .update({ display_order: swapEntry.display_order })
+          .eq('id', entry.id),
+        supabase
+          .from('journey')
+          .update({ display_order: entry.display_order })
+          .eq('id', swapEntry.id),
+      ])
+      loadEntries()
+    } catch (err) {
+      console.error('Reorder error:', err)
+    }
+  }
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!editingEntry) return
@@ -334,15 +357,37 @@ export default function AdminJourneyPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-800">
-              {entries.map((entry) => {
+              {entries.map((entry, idx) => {
                 const connCount =
                   (entry.related_poems?.length ?? 0) +
                   (entry.related_memories?.length ?? 0) +
                   (entry.related_notebook?.length ?? 0)
                 return (
                   <tr key={entry.id} className="hover:bg-neutral-850 transition-colors">
-                    <td className="px-4 py-4 font-mono text-xs text-amber-400">
-                      #{entry.display_order}
+                    <td className="px-4 py-3">
+                      <div className="flex flex-col items-center gap-0.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleMoveOrder(entry, 'up')}
+                          disabled={idx === 0}
+                          className="p-0.5 text-neutral-600 hover:text-amber-400 disabled:opacity-20 transition-colors cursor-pointer"
+                          title="Move up"
+                        >
+                          <ChevronUp className="h-3.5 w-3.5" />
+                        </button>
+                        <span className="font-mono text-xs text-amber-400/80 leading-none">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleMoveOrder(entry, 'down')}
+                          disabled={idx === entries.length - 1}
+                          className="p-0.5 text-neutral-600 hover:text-amber-400 disabled:opacity-20 transition-colors cursor-pointer"
+                          title="Move down"
+                        >
+                          <ChevronDown className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </td>
                     <td className="px-4 py-4">
                       <div className="font-medium text-neutral-100">{entry.title}</div>
@@ -436,8 +481,8 @@ export default function AdminJourneyPage() {
                 </div>
               </div>
 
-              {/* Chapter + Year + Order */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              {/* Chapter + Year */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
                     Chapter Label
@@ -461,19 +506,6 @@ export default function AdminJourneyPage() {
                     onChange={(e) => setEditingEntry({ ...editingEntry, year: e.target.value })}
                     className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
                     placeholder="Early years / 2065-2072"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-                    Display Order
-                  </label>
-                  <input
-                    type="number"
-                    value={editingEntry.display_order ?? 0}
-                    onChange={(e) =>
-                      setEditingEntry({ ...editingEntry, display_order: parseInt(e.target.value, 10) || 0 })
-                    }
-                    className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
                   />
                 </div>
               </div>

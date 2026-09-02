@@ -61,7 +61,9 @@ const nextConfig: NextConfig = {
 
 							"img-src 'self' data: blob: https: res.cloudinary.com",
 
-							`connect-src 'self' ${siteUrl} ${supabaseUrl} https://*.supabase.co https://api.cloudinary.com`,
+							"media-src 'self' data: blob: https: res.cloudinary.com https://res.cloudinary.com",
+
+							`connect-src 'self' ${siteUrl} ${supabaseUrl} https://*.supabase.co https://api.cloudinary.com https://res.cloudinary.com`,
 
 							"frame-ancestors 'none'",
 

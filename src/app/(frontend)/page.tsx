@@ -58,6 +58,11 @@ export default async function Home() {
 	const featuredPoem = featuredPoemsResult.docs[0] || null;
 	const memories = featuredMemoriesResult.docs;
 
+	const chapterMeta =
+		profile?.social_links && typeof profile.social_links === 'object' && !Array.isArray(profile.social_links)
+			? (profile.social_links as Record<string, string>)
+			: {};
+
 	return (
 		<>
 			<StructuredData scripts={getHomepageStructuredData()} />
@@ -84,6 +89,10 @@ export default async function Home() {
 				label={profile?.current_chapter_label}
 				description={profile?.current_chapter_description}
 				location={profile?.location}
+				badge={chapterMeta.chapter_badge}
+				subtitle={chapterMeta.chapter_subtitle}
+				status={chapterMeta.chapter_status}
+				sublocation={chapterMeta.chapter_sublocation}
 			/>
 
 			{/* 6. Closing Thought */}

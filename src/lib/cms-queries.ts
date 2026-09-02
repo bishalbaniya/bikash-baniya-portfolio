@@ -242,6 +242,7 @@ export async function getNotebookEntryBySlug(slug: string): Promise<NotebookEntr
   }
 }
 
-export async function getSiteSettings(): Promise<SiteSettings> {
-  return fetchSettings()
+export async function getSiteSettings(): Promise<SiteSettings | null> {
+  const settings = await fetchSettings()
+  return (settings as unknown as SiteSettings) || null
 }

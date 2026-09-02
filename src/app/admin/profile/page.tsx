@@ -22,6 +22,10 @@ export default function AdminProfilePage() {
   })
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [chapterBadge, setChapterBadge] = useState('Present Chapter')
+  const [chapterSubtitle, setChapterSubtitle] = useState('Still becoming')
+  const [chapterStatus, setChapterStatus] = useState('Active chapter in progress')
+  const [chapterSublocation, setChapterSublocation] = useState('Seoul & Incheon')
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const supabase = createClient()
 
@@ -36,6 +40,13 @@ export default function AdminProfilePage() {
 
         if (data) {
           setProfile(data)
+          if (data.social_links && typeof data.social_links === 'object' && !Array.isArray(data.social_links)) {
+            const meta = data.social_links as Record<string, string>
+            if (meta.chapter_badge !== undefined) setChapterBadge(meta.chapter_badge)
+            if (meta.chapter_subtitle !== undefined) setChapterSubtitle(meta.chapter_subtitle)
+            if (meta.chapter_status !== undefined) setChapterStatus(meta.chapter_status)
+            if (meta.chapter_sublocation !== undefined) setChapterSublocation(meta.chapter_sublocation)
+          }
         } else if (error) {
           console.warn('Profile fetch note:', error.message)
         }
@@ -54,11 +65,22 @@ export default function AdminProfilePage() {
     setMessage(null)
 
     try {
+      const updatedSocialLinks = {
+        ...(typeof profile.social_links === 'object' && !Array.isArray(profile.social_links)
+          ? profile.social_links
+          : {}),
+        chapter_badge: chapterBadge,
+        chapter_subtitle: chapterSubtitle,
+        chapter_status: chapterStatus,
+        chapter_sublocation: chapterSublocation,
+      }
+
       const { error } = await supabase
         .from('profile')
         .upsert({
           id: 1,
           ...profile,
+          social_links: updatedSocialLinks,
           updated_at: new Date().toISOString(),
         })
 
@@ -214,11 +236,17 @@ export default function AdminProfilePage() {
 
         {/* Current Chapter */}
         <div className="rounded-xl border border-neutral-800 bg-neutral-900/50 p-6 space-y-5">
-          <h2 className="text-base font-semibold text-neutral-100">Present Chapter Settings</h2>
+          <div className="border-b border-neutral-800 pb-3">
+            <h2 className="text-base font-semibold text-neutral-100">Present Chapter Settings (Homepage)</h2>
+            <p className="text-xs text-neutral-400 mt-0.5">
+              Everything in the homepage &ldquo;Present Chapter&rdquo; card is editable from here.
+            </p>
+          </div>
+
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-                Chapter Label
+                Chapter Title
               </label>
               <input
                 type="text"
@@ -233,16 +261,68 @@ export default function AdminProfilePage() {
 
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-                Chapter Description
+                Subtitle Tag
               </label>
               <input
                 type="text"
+                value={chapterSubtitle}
+                onChange={(e) => setChapterSubtitle(e.target.value)}
+                className="w-full rounded-lg border border-neutral-700 bg-neutral-950/80 px-3.5 py-2.5 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
+                placeholder="Still becoming"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
+                Top Badge Text
+              </label>
+              <input
+                type="text"
+                value={chapterBadge}
+                onChange={(e) => setChapterBadge(e.target.value)}
+                className="w-full rounded-lg border border-neutral-700 bg-neutral-950/80 px-3.5 py-2.5 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
+                placeholder="Present Chapter"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
+                Footer Status Text
+              </label>
+              <input
+                type="text"
+                value={chapterStatus}
+                onChange={(e) => setChapterStatus(e.target.value)}
+                className="w-full rounded-lg border border-neutral-700 bg-neutral-950/80 px-3.5 py-2.5 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
+                placeholder="Active chapter in progress"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
+                Sublocation / City
+              </label>
+              <input
+                type="text"
+                value={chapterSublocation}
+                onChange={(e) => setChapterSublocation(e.target.value)}
+                className="w-full rounded-lg border border-neutral-700 bg-neutral-950/80 px-3.5 py-2.5 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
+                placeholder="Seoul & Incheon"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
+                Chapter Reflection Quote / Description
+              </label>
+              <textarea
+                rows={3}
                 value={profile.current_chapter_description || ''}
                 onChange={(e) =>
                   setProfile({ ...profile, current_chapter_description: e.target.value })
                 }
                 className="w-full rounded-lg border border-neutral-700 bg-neutral-950/80 px-3.5 py-2.5 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
-                placeholder="A new place, a different rhythm, and another chapter still being written."
+                placeholder="Continuing undergraduate studies, exploring new rhythms, and writing quiet observations of life in between."
               />
             </div>
           </div>
@@ -250,14 +330,16 @@ export default function AdminProfilePage() {
 
         {/* Portraits & Images */}
         <div className="rounded-xl border border-neutral-800 bg-neutral-900/50 p-6 space-y-6">
-          <h2 className="text-base font-semibold text-neutral-100">Portraits & Imagery</h2>
-          <p className="text-xs text-neutral-400">
-            Uploaded images are automatically converted to WebP and optimized via Cloudinary.
-          </p>
+          <div className="border-b border-neutral-800 pb-3">
+            <h2 className="text-base font-semibold text-neutral-100">Portraits &amp; Imagery</h2>
+            <p className="text-xs text-neutral-400 mt-0.5">
+              Separate portraits for Homepage Hero and About page. Automatically optimized via Cloudinary.
+            </p>
+          </div>
 
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <ImageUploader
-              label="Primary Portrait (Hero & Meta)"
+              label="Homepage Hero Portrait"
               value={profile.profile_image}
               onChange={(url) => setProfile({ ...profile, profile_image: url })}
               onRemove={() => setProfile({ ...profile, profile_image: '' })}
@@ -266,7 +348,7 @@ export default function AdminProfilePage() {
             />
 
             <ImageUploader
-              label="Secondary Portrait (About / Present Chapter)"
+              label="About Page Portrait"
               value={profile.secondary_image}
               onChange={(url) => setProfile({ ...profile, secondary_image: url })}
               onRemove={() => setProfile({ ...profile, secondary_image: '' })}

@@ -276,10 +276,10 @@ export default async function AdminDashboardPage() {
 
           <div className="mt-6 pt-4 border-t border-neutral-800">
             <Link
-              href="/admin/profile"
+              href="/admin/settings"
               className="text-xs font-medium text-amber-400 hover:underline flex items-center justify-between"
             >
-              <span>Manage Profile & Media</span>
+              <span>Manage Atmosphere &amp; Settings</span>
               <span>→</span>
             </Link>
           </div>

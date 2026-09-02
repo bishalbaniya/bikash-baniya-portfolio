@@ -21,7 +21,7 @@ export function HomeHero({
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-8 sm:gap-10 md:gap-14">
           
           {/* Book Opening Prose with Emotional Pauses */}
-          <div className="md:max-w-lg lg:max-w-xl space-y-4 sm:space-y-5">
+          <div className="md:max-w-lg lg:max-w-xl space-y-4 sm:space-y-5 -translate-y-1 md:-translate-y-3">
             
             <ScrollReveal>
               <h1 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-[3.15rem] font-normal leading-[1.2] tracking-[-0.015em] text-foreground">
@@ -30,7 +30,7 @@ export function HomeHero({
             </ScrollReveal>
 
             <ScrollReveal delay={60}>
-              <p className="font-display text-xl sm:text-2xl md:text-[1.85rem] text-foreground-muted font-light italic leading-[1.3] tracking-[-0.01em]">
+              <p className="font-display text-xl sm:text-2xl md:text-[1.85rem] text-foreground/90 font-normal italic leading-[1.3] tracking-[-0.01em]">
                 Others unfold through classrooms,
                 <br />
                 pages, people and years.
@@ -46,12 +46,12 @@ export function HomeHero({
           </div>
 
           {/* Memory Portrait Frame */}
-          <ScrollReveal delay={100} className="flex justify-center md:justify-end shrink-0 pt-2 md:pt-0">
+          <ScrollReveal delay={100} className="flex justify-center md:justify-end shrink-0 pt-3 md:pt-6 lg:pt-8">
             <PortraitImage
               src={profileImage}
               alt={fullName || 'Bikash Baniya'}
               caption={fullName || 'Bikash Baniya'}
-              maxWidth="w-56 sm:w-64 md:w-68"
+              maxWidth="w-60 sm:w-72 md:w-80 lg:w-[22rem]"
               priority
             />
           </ScrollReveal>

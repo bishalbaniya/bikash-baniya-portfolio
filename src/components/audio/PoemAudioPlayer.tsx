@@ -16,8 +16,10 @@ export function PoemAudioPlayer({ audioUrl, title, className = '' }: PoemAudioPl
   const [duration, setDuration] = useState(0)
 
   useEffect(() => {
-    const audio = audioRef.current
-    if (!audio) return
+    // Create audio instance completely independent of DOM
+    const audio = new Audio(audioUrl)
+    audio.preload = "auto"
+    audioRef.current = audio
 
     const handleLoadedMetadata = () => {
       setDuration(audio.duration || 0)
@@ -38,11 +40,12 @@ export function PoemAudioPlayer({ audioUrl, title, className = '' }: PoemAudioPl
     audio.addEventListener('ended', handleEnded)
 
     return () => {
+      audio.pause()
       audio.removeEventListener('loadedmetadata', handleLoadedMetadata)
       audio.removeEventListener('timeupdate', handleTimeUpdate)
       audio.removeEventListener('ended', handleEnded)
     }
-  }, [])
+  }, [audioUrl])
 
   const togglePlay = () => {
     const audio = audioRef.current
@@ -60,15 +63,21 @@ export function PoemAudioPlayer({ audioUrl, title, className = '' }: PoemAudioPl
       // Optimistically update UI so it feels responsive
       setIsPlaying(true)
       
+      // Force volume to max just in case it got ducked or muted
+      audio.volume = 1.0;
+
       // audio.load() is removed because it interrupts play()
 
       audio.play().then(() => {
         console.log("Audio playback started successfully")
         window.dispatchEvent(new CustomEvent('poem-audio-play'))
       }).catch((error) => {
+        if (error.name === 'AbortError') {
+          console.log('Playback was interrupted by a pause call, which is fine.')
+          return
+        }
         console.error("Audio playback failed:", error)
         setIsPlaying(false)
-        alert("Failed to play audio. Error: " + (error?.name || "Unknown") + " - " + (error?.message || "Unknown error"))
       })
     }
   }
@@ -88,14 +97,8 @@ export function PoemAudioPlayer({ audioUrl, title, className = '' }: PoemAudioPl
     setCurrentTime(newTime)
   }
 
-
-
   return (
     <div className={`flex items-center gap-3 ${className}`}>
-      <audio ref={audioRef} preload="auto">
-        <source src={audioUrl} type="audio/mpeg" />
-        <source src={audioUrl} />
-      </audio>
 
       {/* Play/Pause Button */}
       <button
