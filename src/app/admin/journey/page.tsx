@@ -20,15 +20,6 @@ import {
 } from 'lucide-react'
 import type { JourneyEntry, Poem, Memory, NotebookEntry } from '@/lib/types/database'
 
-const CHAPTER_OPTIONS = [
-  { value: 'manahari', label: 'Manahari (Early Years)' },
-  { value: 'school-years', label: 'School Years' },
-  { value: 'growing-years', label: 'Growing Years / SEE / +2' },
-  { value: 'leaving-home', label: 'Leaving Home' },
-  { value: 'south-korea', label: 'South Korea' },
-  { value: 'still-writing', label: 'Present / Still Writing' },
-]
-
 // ─── Multi-select pill picker ────────────────────────────────────────────────
 interface PickerItem { id: string; label: string }
 interface RelatedPickerProps {
@@ -171,7 +162,7 @@ export default function AdminJourneyPage() {
 
   const handleOpenAdd = () => {
     setEditingEntry({
-      chapter: 'manahari',
+      chapter: '',
       title: '',
       slug: '',
       year: '',
@@ -430,19 +421,16 @@ export default function AdminJourneyPage() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-                    Chapter
+                    Chapter Label
                   </label>
-                  <select
-                    value={editingEntry.chapter || 'manahari'}
+                  <input
+                    type="text"
+                    required
+                    value={editingEntry.chapter || ''}
                     onChange={(e) => setEditingEntry({ ...editingEntry, chapter: e.target.value })}
-                    className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
-                  >
-                    {CHAPTER_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
+                    className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
+                    placeholder="Chapter I · Origins & Roots"
+                  />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">

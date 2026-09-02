@@ -41,7 +41,7 @@ const dotReveal = {
 }
 
 export function JourneyChapter({ entry, index = 0, relations }: JourneyChapterProps) {
-  const chapterTitle = chapterLabels[entry.chapter] || `Chapter ${index + 1}`
+  const chapterTitle = chapterLabels[entry.chapter] || entry.chapter || `Chapter ${index + 1}`
   const imageUrl = getMediaUrl(entry.cover_image)
   const yearText = entry.year || 'Milestone'
   const isImageLeft = index % 2 === 0

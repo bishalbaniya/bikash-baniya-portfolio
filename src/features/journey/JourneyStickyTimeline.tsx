@@ -75,7 +75,7 @@ export function JourneyStickyTimeline({ entries }: JourneyStickyTimelineProps) {
           {entries.map((entry) => {
             const isActive = entry.slug === activeSlug
             // year is concise & unique per entry (Early years, School, SEE, +2, Leaving Home, Now, Current, Future)
-            const label = entry.year || chapterShortLabels[entry.chapter] || entry.title.split(' ').slice(0, 2).join(' ')
+            const label = entry.year || chapterShortLabels[entry.chapter] || entry.chapter || entry.title.split(' ').slice(0, 2).join(' ')
 
             return (
               <li key={entry.slug} className="relative pl-5">
