@@ -35,6 +35,7 @@ export function ImageUploader({
   const uploadFile = async (file: File) => {
     setIsUploading(true)
     setError(null)
+    const oldUrl = value
 
     try {
       // Automatically compress to WebP format with balanced quality & reduced size
@@ -56,6 +57,15 @@ export function ImageUploader({
       }
 
       onChange(data.url)
+
+      // When replacing an existing image, remove the previous image from Cloudinary
+      if (oldUrl && typeof oldUrl === 'string' && oldUrl !== data.url && oldUrl.includes('cloudinary.com')) {
+        fetch('/api/upload', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: oldUrl }),
+        }).catch((err) => console.warn('Old image delete note:', err))
+      }
     } catch (err: unknown) {
       console.error('Image upload failed:', err)
       setError(err instanceof Error ? err.message : 'Upload failed')
@@ -64,6 +74,21 @@ export function ImageUploader({
       if (fileInputRef.current) {
         fileInputRef.current.value = ''
       }
+    }
+  }
+
+  const handleRemove = () => {
+    const oldUrl = value
+    if (onRemove) onRemove()
+    else onChange('')
+
+    // When an image is removed, delete it from Cloudinary
+    if (oldUrl && typeof oldUrl === 'string' && oldUrl.includes('cloudinary.com')) {
+      fetch('/api/upload', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: oldUrl }),
+      }).catch((err) => console.warn('Cloudinary delete note:', err))
     }
   }
 
@@ -96,10 +121,7 @@ export function ImageUploader({
           />
           <button
             type="button"
-            onClick={() => {
-              if (onRemove) onRemove()
-              else onChange('')
-            }}
+            onClick={handleRemove}
             className="absolute right-2 top-2 rounded-full bg-black/70 p-1.5 text-white backdrop-blur hover:bg-black/90 transition-colors"
             title="Remove image"
           >

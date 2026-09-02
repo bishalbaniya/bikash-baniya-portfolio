@@ -126,14 +126,15 @@ export default function AdminSettingsPage() {
         .limit(1)
         .maybeSingle()
 
-      const payload = {
-        site_title: settings.site_title || null,
-        site_description: settings.site_description || null,
-        background_music_url: settings.background_music_url || null,
-        default_music_volume: settings.default_music_volume ?? 0.25,
-        contact_email: settings.contact_email || null,
+      const payload: Record<string, unknown> = {
         updated_at: new Date().toISOString(),
       }
+
+      if (settings.site_title !== initialSettings.site_title) payload.site_title = settings.site_title || null
+      if (settings.site_description !== initialSettings.site_description) payload.site_description = settings.site_description || null
+      if (settings.background_music_url !== initialSettings.background_music_url) payload.background_music_url = settings.background_music_url || null
+      if (settings.default_music_volume !== initialSettings.default_music_volume) payload.default_music_volume = settings.default_music_volume ?? 0.25
+      if (settings.contact_email !== initialSettings.contact_email) payload.contact_email = settings.contact_email || null
 
       let error
       if (existing?.id) {
@@ -149,25 +150,39 @@ export default function AdminSettingsPage() {
 
       if (error) throw error
 
-      // Update profile.social_links.logo_url
-      try {
-        const { data: profile } = await supabase.from('profile').select('social_links').eq('id', 1).maybeSingle()
-        const currentMeta =
-          profile?.social_links && typeof profile.social_links === 'object' && !Array.isArray(profile.social_links)
-            ? (profile.social_links as Record<string, unknown>)
-            : {}
+      // Only update profile.social_links if logo_url actually changed
+      if (settings.logo_url !== initialSettings.logo_url) {
+        if (
+          initialSettings.logo_url &&
+          initialSettings.logo_url !== settings.logo_url &&
+          initialSettings.logo_url.includes('cloudinary.com')
+        ) {
+          fetch('/api/upload', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url: initialSettings.logo_url }),
+          }).catch((err) => console.warn('Old logo deletion note:', err))
+        }
 
-        await supabase
-          .from('profile')
-          .update({
-            social_links: {
-              ...currentMeta,
-              logo_url: settings.logo_url || null,
-            },
-          })
-          .eq('id', 1)
-      } catch (profileErr) {
-        console.warn('Profile logo save warning:', profileErr)
+        try {
+          const { data: profile } = await supabase.from('profile').select('social_links').eq('id', 1).maybeSingle()
+          const currentMeta =
+            profile?.social_links && typeof profile.social_links === 'object' && !Array.isArray(profile.social_links)
+              ? (profile.social_links as Record<string, unknown>)
+              : {}
+
+          await supabase
+            .from('profile')
+            .update({
+              social_links: {
+                ...currentMeta,
+                logo_url: settings.logo_url || null,
+              },
+            })
+            .eq('id', 1)
+        } catch (profileErr) {
+          console.warn('Profile logo save warning:', profileErr)
+        }
       }
 
       setInitialSettings({ ...settings })

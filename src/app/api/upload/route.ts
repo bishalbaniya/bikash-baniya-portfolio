@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { uploadImageToCloudinary } from '@/lib/cloudinary'
+import { uploadImageToCloudinary, deleteImageFromCloudinary } from '@/lib/cloudinary'
 import { createClient } from '@/lib/supabase/server'
 
 export async function POST(request: NextRequest) {
@@ -55,6 +55,39 @@ export async function POST(request: NextRequest) {
     })
   } catch (error: unknown) {
     console.error('[API /api/upload] Error uploading media:', error)
+    const message = error instanceof Error ? error.message : 'Internal Server Error'
+    return NextResponse.json({ error: message }, { status: 500 })
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const supabase = await createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    const isSupabaseConfigured =
+      process.env.NEXT_PUBLIC_SUPABASE_URL &&
+      !process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder')
+
+    if (isSupabaseConfigured && !user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    const body = await request.json()
+    const targetUrl = body.url || body.publicId
+
+    if (!targetUrl) {
+      return NextResponse.json({ error: 'No url or publicId provided' }, { status: 400 })
+    }
+
+    const resourceType = body.resourceType || (targetUrl.includes('/video/') ? 'video' : 'image')
+    const result = await deleteImageFromCloudinary(targetUrl, resourceType)
+
+    return NextResponse.json(result)
+  } catch (error: unknown) {
+    console.error('[API /api/upload DELETE] Error deleting media:', error)
     const message = error instanceof Error ? error.message : 'Internal Server Error'
     return NextResponse.json({ error: message }, { status: 500 })
   }

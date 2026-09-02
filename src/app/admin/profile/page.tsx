@@ -7,6 +7,19 @@ import { Loader2, Check, AlertCircle, Save } from 'lucide-react'
 import type { Profile } from '@/lib/types/database'
 
 export default function AdminProfilePage() {
+  const [initialProfile, setInitialProfile] = useState<Partial<Profile>>({
+    full_name: '',
+    short_name: '',
+    introduction: '',
+    biography: '',
+    current_chapter_label: '',
+    current_chapter_description: '',
+    birth_place: '',
+    location: '',
+    contact_email: '',
+    profile_image: '',
+    secondary_image: '',
+  })
   const [profile, setProfile] = useState<Partial<Profile>>({
     full_name: '',
     short_name: '',
@@ -26,8 +39,31 @@ export default function AdminProfilePage() {
   const [chapterSubtitle, setChapterSubtitle] = useState('Still becoming')
   const [chapterStatus, setChapterStatus] = useState('Active chapter in progress')
   const [chapterSublocation, setChapterSublocation] = useState('Seoul & Incheon')
+
+  const [initialChapterBadge, setInitialChapterBadge] = useState('Present Chapter')
+  const [initialChapterSubtitle, setInitialChapterSubtitle] = useState('Still becoming')
+  const [initialChapterStatus, setInitialChapterStatus] = useState('Active chapter in progress')
+  const [initialChapterSublocation, setInitialChapterSublocation] = useState('Seoul & Incheon')
+
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const supabase = createClient()
+
+  const isDirty =
+    (profile.full_name || '') !== (initialProfile.full_name || '') ||
+    (profile.short_name || '') !== (initialProfile.short_name || '') ||
+    (profile.introduction || '') !== (initialProfile.introduction || '') ||
+    (profile.biography || '') !== (initialProfile.biography || '') ||
+    (profile.current_chapter_label || '') !== (initialProfile.current_chapter_label || '') ||
+    (profile.current_chapter_description || '') !== (initialProfile.current_chapter_description || '') ||
+    (profile.birth_place || '') !== (initialProfile.birth_place || '') ||
+    (profile.location || '') !== (initialProfile.location || '') ||
+    (profile.contact_email || '') !== (initialProfile.contact_email || '') ||
+    (profile.profile_image || '') !== (initialProfile.profile_image || '') ||
+    (profile.secondary_image || '') !== (initialProfile.secondary_image || '') ||
+    chapterBadge !== initialChapterBadge ||
+    chapterSubtitle !== initialChapterSubtitle ||
+    chapterStatus !== initialChapterStatus ||
+    chapterSublocation !== initialChapterSublocation
 
   useEffect(() => {
     async function loadProfile() {
@@ -40,12 +76,25 @@ export default function AdminProfilePage() {
 
         if (data) {
           setProfile(data)
+          setInitialProfile(data)
           if (data.social_links && typeof data.social_links === 'object' && !Array.isArray(data.social_links)) {
             const meta = data.social_links as Record<string, string>
-            if (meta.chapter_badge !== undefined) setChapterBadge(meta.chapter_badge)
-            if (meta.chapter_subtitle !== undefined) setChapterSubtitle(meta.chapter_subtitle)
-            if (meta.chapter_status !== undefined) setChapterStatus(meta.chapter_status)
-            if (meta.chapter_sublocation !== undefined) setChapterSublocation(meta.chapter_sublocation)
+            if (meta.chapter_badge !== undefined) {
+              setChapterBadge(meta.chapter_badge)
+              setInitialChapterBadge(meta.chapter_badge)
+            }
+            if (meta.chapter_subtitle !== undefined) {
+              setChapterSubtitle(meta.chapter_subtitle)
+              setInitialChapterSubtitle(meta.chapter_subtitle)
+            }
+            if (meta.chapter_status !== undefined) {
+              setChapterStatus(meta.chapter_status)
+              setInitialChapterStatus(meta.chapter_status)
+            }
+            if (meta.chapter_sublocation !== undefined) {
+              setChapterSublocation(meta.chapter_sublocation)
+              setInitialChapterSublocation(meta.chapter_sublocation)
+            }
           }
         } else if (error) {
           console.warn('Profile fetch note:', error.message)
@@ -65,26 +114,50 @@ export default function AdminProfilePage() {
     setMessage(null)
 
     try {
-      const updatedSocialLinks = {
-        ...(typeof profile.social_links === 'object' && !Array.isArray(profile.social_links)
-          ? profile.social_links
-          : {}),
-        chapter_badge: chapterBadge,
-        chapter_subtitle: chapterSubtitle,
-        chapter_status: chapterStatus,
-        chapter_sublocation: chapterSublocation,
+      // Fast partial update: only send fields that actually changed
+      const payload: Record<string, unknown> = {
+        updated_at: new Date().toISOString(),
       }
 
-      const { error } = await supabase
-        .from('profile')
-        .upsert({
-          id: 1,
-          ...profile,
-          social_links: updatedSocialLinks,
-          updated_at: new Date().toISOString(),
-        })
+      if (profile.full_name !== initialProfile.full_name) payload.full_name = profile.full_name
+      if (profile.short_name !== initialProfile.short_name) payload.short_name = profile.short_name
+      if (profile.introduction !== initialProfile.introduction) payload.introduction = profile.introduction
+      if (profile.biography !== initialProfile.biography) payload.biography = profile.biography
+      if (profile.current_chapter_label !== initialProfile.current_chapter_label) payload.current_chapter_label = profile.current_chapter_label
+      if (profile.current_chapter_description !== initialProfile.current_chapter_description) payload.current_chapter_description = profile.current_chapter_description
+      if (profile.birth_place !== initialProfile.birth_place) payload.birth_place = profile.birth_place
+      if (profile.location !== initialProfile.location) payload.location = profile.location
+      if (profile.contact_email !== initialProfile.contact_email) payload.contact_email = profile.contact_email
+      if (profile.profile_image !== initialProfile.profile_image) payload.profile_image = profile.profile_image
+      if (profile.secondary_image !== initialProfile.secondary_image) payload.secondary_image = profile.secondary_image
+
+      const chaptersChanged =
+        chapterBadge !== initialChapterBadge ||
+        chapterSubtitle !== initialChapterSubtitle ||
+        chapterStatus !== initialChapterStatus ||
+        chapterSublocation !== initialChapterSublocation
+
+      if (chaptersChanged) {
+        payload.social_links = {
+          ...(typeof profile.social_links === 'object' && !Array.isArray(profile.social_links)
+            ? profile.social_links
+            : {}),
+          chapter_badge: chapterBadge,
+          chapter_subtitle: chapterSubtitle,
+          chapter_status: chapterStatus,
+          chapter_sublocation: chapterSublocation,
+        }
+      }
+
+      const { error } = await supabase.from('profile').update(payload).eq('id', 1)
 
       if (error) throw error
+
+      setInitialProfile({ ...profile })
+      setInitialChapterBadge(chapterBadge)
+      setInitialChapterSubtitle(chapterSubtitle)
+      setInitialChapterStatus(chapterStatus)
+      setInitialChapterSublocation(chapterSublocation)
 
       setMessage({ type: 'success', text: 'Profile updated successfully!' })
       setTimeout(() => setMessage(null), 4000)
@@ -97,6 +170,15 @@ export default function AdminProfilePage() {
     } finally {
       setSaving(false)
     }
+  }
+
+  const handleCancel = () => {
+    setProfile({ ...initialProfile })
+    setChapterBadge(initialChapterBadge)
+    setChapterSubtitle(initialChapterSubtitle)
+    setChapterStatus(initialChapterStatus)
+    setChapterSublocation(initialChapterSublocation)
+    setMessage(null)
   }
 
   if (loading) {
@@ -358,22 +440,35 @@ export default function AdminProfilePage() {
           </div>
         </div>
 
-        {/* Save Button */}
-        <div className="flex justify-end">
+        {/* Buttons Bar */}
+        <div className="flex items-center justify-end gap-3 pt-2">
+          <button
+            type="button"
+            onClick={handleCancel}
+            disabled={!isDirty || saving}
+            className="rounded-lg border border-neutral-800 bg-neutral-900 px-5 py-2.5 text-sm font-medium text-neutral-400 hover:bg-neutral-800 hover:text-neutral-200 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+          >
+            Cancel
+          </button>
+
           <button
             type="submit"
-            disabled={saving}
-            className="flex items-center gap-2 rounded-lg bg-amber-500 px-6 py-2.5 text-sm font-medium text-neutral-950 hover:bg-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500 disabled:opacity-50 transition-all cursor-pointer"
+            disabled={!isDirty || saving}
+            className={`flex items-center gap-2 rounded-lg px-6 py-2.5 text-sm font-medium transition-all ${
+              isDirty && !saving
+                ? 'bg-amber-500 text-neutral-950 hover:bg-amber-400 shadow-lg shadow-amber-500/10 cursor-pointer'
+                : 'bg-neutral-800 text-neutral-500 border border-neutral-700/50 cursor-not-allowed'
+            }`}
           >
             {saving ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                <span>Saving Profile...</span>
+                <span>Saving...</span>
               </>
             ) : (
               <>
                 <Save className="h-4 w-4" />
-                <span>Save Profile Changes</span>
+                <span>Save</span>
               </>
             )}
           </button>

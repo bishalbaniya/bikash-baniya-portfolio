@@ -133,13 +133,28 @@ export default function AdminMemoriesPage() {
     const label = title ? `"${title}"` : 'this memory fragment'
     if (!confirm(`Are you sure you want to delete ${label}?`)) return
 
+    const memoryToDelete = memories.find((m) => m.id === id)
+
+    // Optimistic removal
+    setMemories((prev) => prev.filter((m) => m.id !== id))
+
     try {
       const { error } = await supabase.from('memories').delete().eq('id', id)
       if (error) throw error
+
+      // Remove from Cloudinary if image exists
+      if (memoryToDelete?.image && memoryToDelete.image.includes('cloudinary.com')) {
+        fetch('/api/upload', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: memoryToDelete.image }),
+        }).catch((err) => console.warn('Cloudinary delete note:', err))
+      }
+
       setMessage({ type: 'success', text: 'Memory fragment deleted' })
-      loadMemories()
       setTimeout(() => setMessage(null), 3000)
     } catch (err: unknown) {
+      loadMemories()
       setMessage({ type: 'error', text: err instanceof Error ? err.message : 'Delete failed' })
     }
   }
@@ -158,24 +173,36 @@ export default function AdminMemoriesPage() {
         updated_at: new Date().toISOString(),
       }
 
-      let error
+      // Fast optimistic update
       if (editingMemory.id) {
-        const res = await supabase.from('memories').update(payload).eq('id', editingMemory.id)
+        setMemories((prev) =>
+          prev.map((m) => (m.id === editingMemory.id ? { ...m, ...payload } : m))
+        )
+      }
+
+      setModalOpen(false)
+      const currentEditing = editingMemory
+      setEditingMemory(null)
+
+      let error
+      if (currentEditing.id) {
+        const res = await supabase.from('memories').update(payload).eq('id', currentEditing.id)
         error = res.error
       } else {
-        const res = await supabase.from('memories').insert([payload])
+        const res = await supabase.from('memories').insert([payload]).select().single()
         error = res.error
+        if (res.data) {
+          setMemories((prev) => [...prev, res.data as Memory])
+        }
       }
 
       if (error) throw error
 
       setMessage({ type: 'success', text: 'Memory fragment saved successfully!' })
-      setModalOpen(false)
-      setEditingMemory(null)
-      loadMemories()
       setTimeout(() => setMessage(null), 3000)
     } catch (err: unknown) {
       console.error('Save memory error:', err)
+      loadMemories()
       setMessage({ type: 'error', text: err instanceof Error ? err.message : 'Failed to save memory' })
     } finally {
       setSaving(false)
