@@ -150,16 +150,6 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
 							>
 								{currentTitle}
 							</h1>
-
-							{currentFirstLine && !readingMode && (
-								<p
-									className={`text-lg sm:text-xl text-poetry-muted italic ${
-										isNepali ? "font-devanagari" : "font-display"
-									}`}
-								>
-									&ldquo;{currentFirstLine}&rdquo;
-								</p>
-							)}
 						</div>
 
 						{/* Poem Body */}

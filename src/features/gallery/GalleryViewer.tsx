@@ -1,6 +1,7 @@
 'use client'
 
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { GalleryItem } from './GalleryItem'
 import { SmartImage } from '@/components/media/SmartImage'
 import { X, ChevronLeft, ChevronRight, MapPin, Calendar } from 'lucide-react'
@@ -15,10 +16,15 @@ type GalleryViewerProps = {
 
 export function GalleryViewer({ items, currentIndex, onClose, onPrevious, onNext }: GalleryViewerProps) {
   const item = items[currentIndex]
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   // Handle browser back button properly
   useEffect(() => {
-    window.history.pushState({ modal: 'gallery-viewer' }, '')
+    window.history.pushState({ modal: 'gallery-viewer' }, '', window.location.href)
 
     const handlePopState = () => {
       onClose()
@@ -39,9 +45,18 @@ export function GalleryViewer({ items, currentIndex, onClose, onPrevious, onNext
     }
   }, [currentIndex, items.length, onClose, onNext, onPrevious])
 
-  if (!item) return null
+  // Lock body scroll
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previousOverflow
+    }
+  }, [])
 
-  return (
+  if (!item || !mounted) return null
+
+  const modalContent = (
     <div
       className="fixed inset-0 z-[100] flex items-center justify-center bg-background/90 backdrop-blur-xl p-4 sm:p-8 animate-fade-in"
       role="dialog"
@@ -95,25 +110,27 @@ export function GalleryViewer({ items, currentIndex, onClose, onPrevious, onNext
       {/* Centered Archival Photograph Card */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative max-h-[95vh] max-w-[95vw] sm:max-w-4xl w-auto flex flex-col items-center gap-4 memory-frame bg-[#FCFBF8] p-4 sm:p-6 rounded-md shadow-2xl border border-[#C9C3B9] overflow-y-auto"
+        className="relative max-h-[95vh] max-w-4xl w-full flex flex-col items-center gap-4 memory-frame bg-[#FCFBF8] p-4 sm:p-6 rounded-md shadow-2xl border border-[#C9C3B9] overflow-y-auto"
       >
-        <div className="relative flex items-center justify-center overflow-hidden rounded-[2px] bg-transparent">
+        <div className="relative h-[55vh] sm:h-[65vh] w-full flex items-center justify-center overflow-hidden rounded-[2px] bg-transparent">
           {item.src ? (
-            /* eslint-disable-next-line @next/next/no-img-element */
-            <img
+            <SmartImage
               src={item.src}
               alt={item.alt || item.title || 'Archival photograph'}
-              className="max-h-[65vh] sm:max-h-[70vh] w-auto object-contain rounded-[2px]"
+              fill
+              priority
+              className="object-contain"
+              sizes="(max-width: 1024px) 90vw, 800px"
             />
           ) : (
-            <div className="flex h-[30vh] w-[30vh] items-center justify-center rounded border border-border bg-background-elevated">
+            <div className="flex h-full w-full items-center justify-center rounded border border-border bg-background-elevated">
               <span className="text-sm text-foreground-muted">{item.title || 'Memory'}</span>
             </div>
           )}
         </div>
 
         {/* Archival Metadata Section */}
-        <div className="w-full text-center space-y-1.5 pt-2 border-t border-border/40 font-sans">
+        <div className="w-full text-center space-y-1.5 pt-2 border-t border-border/40 font-sans shrink-0">
           {item.title && (
             <h3 className="font-display text-xl sm:text-2xl text-foreground font-normal">
               {item.title}
@@ -144,4 +161,6 @@ export function GalleryViewer({ items, currentIndex, onClose, onPrevious, onNext
       </div>
     </div>
   )
+
+  return createPortal(modalContent, document.body)
 }
