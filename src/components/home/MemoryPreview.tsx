@@ -51,7 +51,7 @@ export function MemoryPreview({ memories }: MemoryPreviewProps) {
                 <MemoryPhoto
                   src={leadMemory.image}
                   alt={leadMemory.title || 'Memory fragment'}
-                  aspectRatio="golden"
+                  aspectRatio="auto"
                   caption={leadMemory.title || leadMemory.description || undefined}
                   location={leadMemory.location || undefined}
                   date={leadMemory.date ? new Date(leadMemory.date).getFullYear().toString() : undefined}
@@ -69,7 +69,7 @@ export function MemoryPreview({ memories }: MemoryPreviewProps) {
                 <MemoryPhoto
                   src={secondMemory.image}
                   alt={secondMemory.title || 'Memory fragment'}
-                  aspectRatio="landscape"
+                  aspectRatio="auto"
                   caption={secondMemory.title || undefined}
                   location={secondMemory.location || undefined}
                 />
@@ -84,7 +84,7 @@ export function MemoryPreview({ memories }: MemoryPreviewProps) {
                 <MemoryPhoto
                   src={thirdMemory.image}
                   alt={thirdMemory.title || 'Memory fragment'}
-                  aspectRatio="portrait"
+                  aspectRatio="auto"
                   caption={thirdMemory.title || undefined}
                   location={thirdMemory.location || undefined}
                 />

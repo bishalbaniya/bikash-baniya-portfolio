@@ -71,7 +71,7 @@ export function PoetryFragment({ poem }: PoetryFragmentProps) {
             prefetch={true}
             className="inline-flex items-center gap-2 text-xs uppercase tracking-wider text-poetry-accent hover:text-poetry-text font-medium transition-colors font-sans border-b border-poetry-border pb-0.5 hover:border-poetry-text"
           >
-            <span>Enter poetry collection</span>
+            <span>Read full poem</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </ScrollReveal>

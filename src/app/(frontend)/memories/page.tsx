@@ -24,17 +24,8 @@ export async function generateMetadata(): Promise<Metadata> {
   })
 }
 
-function mapGalleryItem(item: GalleryItems, index: number): GalleryItem {
+function mapGalleryItem(item: GalleryItems): GalleryItem {
   const media = item.image as MediaLike
-  const aspects: Array<'portrait' | 'landscape' | 'golden' | 'square'> = [
-    'portrait',
-    'landscape',
-    'golden',
-    'portrait',
-    'landscape',
-    'square',
-  ]
-  const aspect = aspects[index % aspects.length]
 
   return {
     id: String(item.id),
@@ -45,7 +36,6 @@ function mapGalleryItem(item: GalleryItems, index: number): GalleryItem {
     caption: item.caption || undefined,
     quoteOrThought: item.quoteOrThought || undefined,
     featured: item.featured,
-    aspect,
     src: getMediaUrl(media),
     alt: getMediaAlt(media) || item.title || item.category,
   }

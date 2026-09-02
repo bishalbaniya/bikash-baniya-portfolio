@@ -42,6 +42,19 @@ export default function AdminLayout({
   const supabase = createClient()
 
   useEffect(() => {
+    setMobileOpen(false)
+  }, [pathname])
+
+  useEffect(() => {
+    if (!mobileOpen) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false)
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [mobileOpen])
+
+  useEffect(() => {
     async function checkUser() {
       const {
         data: { user },
@@ -92,9 +105,18 @@ export default function AdminLayout({
         </button>
       </header>
 
+      {/* ── Mobile Backdrop Overlay (Click outside to collapse) ── */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 top-[53px] bg-black/60 backdrop-blur-sm z-40 md:hidden"
+          onClick={() => setMobileOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* ── Mobile Nav Drawer ── */}
       {mobileOpen && (
-        <div className="md:hidden border-b border-neutral-800 bg-neutral-900 px-4 pb-4 space-y-1 z-30">
+        <div className="fixed top-[53px] left-0 right-0 z-50 md:hidden border-b border-neutral-800 bg-neutral-900/98 backdrop-blur-xl px-4 py-4 space-y-1 shadow-2xl max-h-[calc(100vh-60px)] overflow-y-auto">
           {navItems.map((item) => {
             const Icon = item.icon
             const isActive =
@@ -104,6 +126,7 @@ export default function AdminLayout({
               <Link
                 key={item.name}
                 href={item.href}
+                onClick={() => setMobileOpen(false)}
                 className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors ${
                   isActive
                     ? 'bg-neutral-800 text-neutral-50 border border-neutral-700/60'

@@ -18,6 +18,13 @@ import type { SiteSettings } from '@/lib/queries/settings'
 import { CLOUDINARY_FOLDERS } from '@/lib/cloudinary-constants'
 
 export default function AdminSettingsPage() {
+  const [initialSettings, setInitialSettings] = useState<Partial<SiteSettings>>({
+    site_title: '',
+    site_description: '',
+    background_music_url: '',
+    default_music_volume: 0.25,
+    contact_email: '',
+  })
   const [settings, setSettings] = useState<Partial<SiteSettings>>({
     site_title: '',
     site_description: '',
@@ -31,6 +38,13 @@ export default function AdminSettingsPage() {
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const supabase = createClient()
 
+  const isDirty =
+    (settings.site_title || '') !== (initialSettings.site_title || '') ||
+    (settings.site_description || '') !== (initialSettings.site_description || '') ||
+    (settings.background_music_url || '') !== (initialSettings.background_music_url || '') ||
+    Number(settings.default_music_volume ?? 0.25) !== Number(initialSettings.default_music_volume ?? 0.25) ||
+    (settings.contact_email || '') !== (initialSettings.contact_email || '')
+
   useEffect(() => {
     async function loadSettings() {
       try {
@@ -42,6 +56,7 @@ export default function AdminSettingsPage() {
 
         if (data) {
           setSettings(data)
+          setInitialSettings(data)
         } else if (error) {
           console.warn('Settings fetch note:', error.message)
         }
@@ -110,6 +125,7 @@ export default function AdminSettingsPage() {
 
       if (error) throw error
 
+      setInitialSettings({ ...settings })
       setMessage({ type: 'success', text: 'Settings updated successfully!' })
       setTimeout(() => setMessage(null), 4000)
     } catch (err: unknown) {
@@ -121,6 +137,11 @@ export default function AdminSettingsPage() {
     } finally {
       setSaving(false)
     }
+  }
+
+  const handleCancel = () => {
+    setSettings({ ...initialSettings })
+    setMessage(null)
   }
 
   if (loading) {
@@ -291,22 +312,35 @@ export default function AdminSettingsPage() {
           </div>
         </div>
 
-        {/* Save Button */}
-        <div className="flex justify-end">
+        {/* Buttons Bar */}
+        <div className="flex items-center justify-end gap-3 pt-2">
+          <button
+            type="button"
+            onClick={handleCancel}
+            disabled={!isDirty || saving}
+            className="rounded-lg border border-neutral-800 bg-neutral-900 px-5 py-2.5 text-sm font-medium text-neutral-400 hover:bg-neutral-800 hover:text-neutral-200 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+          >
+            Cancel
+          </button>
+
           <button
             type="submit"
-            disabled={saving}
-            className="flex items-center gap-2 rounded-lg bg-amber-500 px-6 py-2.5 text-sm font-medium text-neutral-950 hover:bg-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500 disabled:opacity-50 transition-all cursor-pointer"
+            disabled={!isDirty || saving}
+            className={`flex items-center gap-2 rounded-lg px-6 py-2.5 text-sm font-medium transition-all ${
+              isDirty && !saving
+                ? 'bg-amber-500 text-neutral-950 hover:bg-amber-400 shadow-lg shadow-amber-500/10 cursor-pointer'
+                : 'bg-neutral-800 text-neutral-500 border border-neutral-700/50 cursor-not-allowed'
+            }`}
           >
             {saving ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                <span>Saving Settings...</span>
+                <span>Saving...</span>
               </>
             ) : (
               <>
                 <Save className="h-4 w-4" />
-                <span>Save Atmosphere &amp; Settings</span>
+                <span>Save</span>
               </>
             )}
           </button>

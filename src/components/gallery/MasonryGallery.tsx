@@ -23,16 +23,7 @@ export function MasonryGallery({ items }: MasonryGalleryProps) {
       >
         <AnimatePresence>
           {items.map((item, index) => {
-            const aspects: Array<'portrait' | 'landscape' | 'golden' | 'square'> = [
-              'portrait',
-              'landscape',
-              'golden',
-              'portrait',
-              'landscape',
-              'square',
-            ]
-            const aspect = (item.aspect as 'portrait' | 'landscape' | 'golden' | 'square') || aspects[index % aspects.length]
-            const rotationDegree = index % 4 === 0 ? '-1.5deg' : index % 4 === 1 ? '1.5deg' : index % 4 === 2 ? '-0.8deg' : '0.8deg'
+            const rotationDegree = index % 4 === 0 ? '-1.2deg' : index % 4 === 1 ? '1.2deg' : index % 4 === 2 ? '-0.6deg' : '0.6deg'
 
             return (
               <motion.div
@@ -48,7 +39,7 @@ export function MasonryGallery({ items }: MasonryGalleryProps) {
                 <MemoryPhoto
                   src={item.src}
                   alt={item.alt || item.title || 'Memory archive fragment'}
-                  aspectRatio={aspect}
+                  aspectRatio="auto"
                   caption={item.title || item.category || undefined}
                   location={item.location || undefined}
                   date={item.capturedAt || undefined}

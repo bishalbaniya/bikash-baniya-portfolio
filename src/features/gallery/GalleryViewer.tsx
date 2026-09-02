@@ -58,7 +58,7 @@ export function GalleryViewer({ items, currentIndex, onClose, onPrevious, onNext
 
   const modalContent = (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-background/90 backdrop-blur-xl p-4 sm:p-8 animate-fade-in"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/20 backdrop-blur-[3px] p-4 sm:p-8 animate-fade-in select-none"
       role="dialog"
       aria-modal="true"
       aria-label="Archive memory viewer"
@@ -71,7 +71,7 @@ export function GalleryViewer({ items, currentIndex, onClose, onPrevious, onNext
           e.stopPropagation()
           onClose()
         }}
-        className="fixed right-6 top-6 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-border/80 bg-background/80 text-foreground hover:text-accent hover:border-accent shadow-medium backdrop-blur-md transition-all cursor-pointer"
+        className="fixed right-5 top-5 sm:right-7 sm:top-7 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-black/10 bg-white/85 text-foreground hover:bg-white hover:border-black/25 shadow-medium backdrop-blur-md transition-all cursor-pointer"
         aria-label="Close viewer"
       >
         <X className="h-5 w-5" />
@@ -85,10 +85,10 @@ export function GalleryViewer({ items, currentIndex, onClose, onPrevious, onNext
             e.stopPropagation()
             onPrevious()
           }}
-          className="fixed left-4 sm:left-8 top-1/2 -translate-y-1/2 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-border/80 bg-background/80 text-foreground hover:text-accent hover:border-accent shadow-medium backdrop-blur-md transition-all cursor-pointer"
+          className="fixed left-4 sm:left-8 top-1/2 -translate-y-1/2 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-black/10 bg-white/85 text-foreground hover:bg-white hover:border-black/25 shadow-medium backdrop-blur-md transition-all cursor-pointer"
           aria-label="Previous photograph"
         >
-          <ChevronLeft className="h-5 w-5" />
+          <ChevronLeft className="h-6 w-6" />
         </button>
       )}
 
@@ -100,64 +100,51 @@ export function GalleryViewer({ items, currentIndex, onClose, onPrevious, onNext
             e.stopPropagation()
             onNext()
           }}
-          className="fixed right-4 sm:right-8 top-1/2 -translate-y-1/2 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-border/80 bg-background/80 text-foreground hover:text-accent hover:border-accent shadow-medium backdrop-blur-md transition-all cursor-pointer"
+          className="fixed right-4 sm:right-8 top-1/2 -translate-y-1/2 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-black/10 bg-white/85 text-foreground hover:bg-white hover:border-black/25 shadow-medium backdrop-blur-md transition-all cursor-pointer"
           aria-label="Next photograph"
         >
-          <ChevronRight className="h-5 w-5" />
+          <ChevronRight className="h-6 w-6" />
         </button>
       )}
 
-      {/* Centered Archival Photograph Card */}
+      {/* Snug Vintage Printed Photograph Frame */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative max-h-[95vh] max-w-4xl w-full flex flex-col items-center gap-4 memory-frame bg-[#FCFBF8] p-4 sm:p-6 rounded-md shadow-2xl border border-[#C9C3B9] overflow-y-auto"
+        className="relative memory-frame bg-[#FCFBF8] p-3 sm:p-4 rounded-[3px] border border-[#C9C3B9] shadow-2xl max-h-[92vh] max-w-[92vw] flex flex-col items-center w-fit mx-auto overflow-hidden animate-fade-in"
       >
-        <div className="relative h-[55vh] sm:h-[65vh] w-full flex items-center justify-center overflow-hidden rounded-[2px] bg-transparent">
-          {item.src ? (
-            <SmartImage
-              src={item.src}
-              alt={item.alt || item.title || 'Archival photograph'}
-              fill
-              priority
-              className="object-contain"
-              sizes="(max-width: 1024px) 90vw, 800px"
-            />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center rounded border border-border bg-background-elevated">
-              <span className="text-sm text-foreground-muted">{item.title || 'Memory'}</span>
-            </div>
-          )}
-        </div>
+        {item.src ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={item.src}
+            alt={item.alt || item.title || 'Archival photograph'}
+            className="max-h-[72vh] sm:max-h-[78vh] max-w-[85vw] w-auto h-auto object-contain rounded-[1px] select-none block shadow-inner"
+          />
+        ) : (
+          <div className="flex h-64 w-64 items-center justify-center rounded bg-neutral-100 text-neutral-500">
+            No image
+          </div>
+        )}
 
-        {/* Archival Metadata Section */}
-        <div className="w-full text-center space-y-1.5 pt-2 border-t border-border/40 font-sans shrink-0">
-          {item.title && (
-            <h3 className="font-display text-xl sm:text-2xl text-foreground font-normal">
-              {item.title}
-            </h3>
-          )}
-
-          <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-foreground-muted">
-            {item.location && (
-              <span className="flex items-center gap-1">
-                <MapPin className="h-3 w-3 text-accent" />
-                <span>{item.location}</span>
-              </span>
+        {/* Vintage Printed Photo Note Below Image */}
+        {(item.title || item.location || item.capturedAt || item.caption) && (
+          <div className="w-full text-center space-y-1 pt-2.5 font-sans select-text">
+            {item.title && (
+              <h3 className="font-display text-base sm:text-lg text-foreground font-normal">
+                {item.title}
+              </h3>
             )}
-            {item.capturedAt && (
-              <span className="flex items-center gap-1 text-foreground-faint">
-                <Calendar className="h-3 w-3 text-accent" />
-                <span>{item.capturedAt}</span>
-              </span>
+            <div className="flex items-center justify-center gap-2 text-xs text-foreground-muted">
+              {item.location && <span>{item.location}</span>}
+              {item.location && item.capturedAt && <span>·</span>}
+              {item.capturedAt && <span>{item.capturedAt}</span>}
+            </div>
+            {item.caption && (
+              <p className="text-xs text-foreground-muted italic max-w-sm mx-auto pt-0.5">
+                &ldquo;{item.caption}&rdquo;
+              </p>
             )}
           </div>
-
-          {item.caption && (
-            <p className="text-xs sm:text-sm text-foreground-muted italic max-w-md mx-auto pt-1">
-              &ldquo;{item.caption}&rdquo;
-            </p>
-          )}
-        </div>
+        )}
       </div>
     </div>
   )

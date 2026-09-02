@@ -13,7 +13,8 @@ import {
   AlertCircle,
   X,
   Image as ImageIcon,
-  Star,
+  ChevronUp,
+  ChevronDown,
 } from 'lucide-react'
 import type { Memory } from '@/lib/types/database'
 
@@ -91,6 +92,32 @@ export default function AdminMemoriesPage() {
     setModalOpen(true)
   }
 
+  const handleMoveOrder = async (index: number, direction: 'up' | 'down') => {
+    const targetIndex = direction === 'up' ? index - 1 : index + 1
+    if (targetIndex < 0 || targetIndex >= memories.length) return
+
+    const current = memories[index]
+    const target = memories[targetIndex]
+    const currentOrder = current.display_order ?? (index + 1)
+    const targetOrder = target.display_order ?? (targetIndex + 1)
+
+    // Optimistic update
+    const updated = [...memories]
+    updated[index] = { ...target, display_order: currentOrder }
+    updated[targetIndex] = { ...current, display_order: targetOrder }
+    setMemories(updated)
+
+    try {
+      await Promise.all([
+        supabase.from('memories').update({ display_order: targetOrder }).eq('id', current.id),
+        supabase.from('memories').update({ display_order: currentOrder }).eq('id', target.id),
+      ])
+    } catch (err) {
+      console.error('Failed to swap memory order:', err)
+      loadMemories()
+    }
+  }
+
   const handleDelete = async (id: string, title?: string | null) => {
     const label = title ? `"${title}"` : 'this memory fragment'
     if (!confirm(`Are you sure you want to delete ${label}?`)) return
@@ -103,21 +130,6 @@ export default function AdminMemoriesPage() {
       setTimeout(() => setMessage(null), 3000)
     } catch (err: unknown) {
       setMessage({ type: 'error', text: err instanceof Error ? err.message : 'Delete failed' })
-    }
-  }
-
-  const handleToggleFeatured = async (memory: Memory) => {
-    try {
-      const nextState = !memory.is_featured
-      const { error } = await supabase
-        .from('memories')
-        .update({ is_featured: nextState, updated_at: new Date().toISOString() })
-        .eq('id', memory.id)
-
-      if (error) throw error
-      loadMemories()
-    } catch (err) {
-      console.error('Featured toggle error:', err)
     }
   }
 
@@ -214,77 +226,100 @@ export default function AdminMemoriesPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {memories.map((memory) => (
+          {memories.map((memory, index) => (
             <div
               key={memory.id}
-              className="group relative overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900/60 p-4 transition-all hover:border-neutral-700 hover:bg-neutral-900"
+              className="group relative overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900/60 p-4 transition-all hover:border-neutral-700 hover:bg-neutral-900 flex flex-col justify-between"
             >
-              {/* Image Preview */}
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-neutral-950 border border-neutral-800">
-                {memory.image ? (
-                  <SmartImage
-                    src={memory.image}
-                    alt={memory.title || 'Memory'}
-                    fill
-                    className="object-cover transition-transform group-hover:scale-105"
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center text-xs text-neutral-600">
-                    No image
+              <div>
+                {/* Image Preview - Natural Aspect Ratio Container */}
+                <div className="relative w-full overflow-hidden rounded-lg bg-neutral-950/80 border border-neutral-800 flex items-center justify-center p-2 min-h-[160px] max-h-[260px]">
+                  {memory.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={memory.image}
+                      alt={memory.title || 'Memory'}
+                      className="max-h-[240px] w-auto max-w-full object-contain rounded transition-transform group-hover:scale-[1.02]"
+                    />
+                  ) : (
+                    <div className="flex h-32 items-center justify-center text-xs text-neutral-600">
+                      No image
+                    </div>
+                  )}
+
+                  {/* Featured Badge Pill */}
+                  {memory.is_featured && (
+                    <span className="absolute top-2 left-2 rounded-md bg-amber-500/90 px-2 py-0.5 text-[10px] font-semibold text-neutral-950 shadow">
+                      ★ Featured
+                    </span>
+                  )}
+
+                  {/* Action Buttons */}
+                  <div className="absolute top-2 right-2 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button
+                      onClick={() => handleOpenEdit(memory)}
+                      className="rounded-lg bg-neutral-900/90 p-1.5 text-neutral-200 border border-neutral-700/60 backdrop-blur hover:bg-neutral-800 hover:text-amber-400 transition-colors"
+                      title="Edit"
+                    >
+                      <Edit2 className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      onClick={() => handleDelete(memory.id, memory.title)}
+                      className="rounded-lg bg-neutral-900/90 p-1.5 text-neutral-200 border border-neutral-700/60 backdrop-blur hover:bg-neutral-800 hover:text-red-400 transition-colors"
+                      title="Delete"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
                   </div>
-                )}
+                </div>
 
-                {/* Featured Badge */}
-                <button
-                  onClick={() => handleToggleFeatured(memory)}
-                  className={`absolute top-2 left-2 rounded-full p-1.5 backdrop-blur ${
-                    memory.is_featured ? 'bg-amber-500/90 text-neutral-950' : 'bg-neutral-900/70 text-neutral-400'
-                  }`}
-                  title={memory.is_featured ? 'Featured fragment' : 'Mark as featured'}
-                >
-                  <Star className={`h-3.5 w-3.5 ${memory.is_featured ? 'fill-neutral-950' : ''}`} />
-                </button>
+                {/* Memory Details */}
+                <div className="mt-3.5 space-y-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-neutral-200 truncate">
+                      {memory.title || 'Untitled Fragment'}
+                    </span>
+                  </div>
 
-                {/* Action Buttons */}
-                <div className="absolute top-2 right-2 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <button
-                    onClick={() => handleOpenEdit(memory)}
-                    className="rounded-full bg-neutral-900/80 p-1.5 text-neutral-200 backdrop-blur hover:bg-neutral-900 hover:text-amber-300"
-                    title="Edit"
-                  >
-                    <Edit2 className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    onClick={() => handleDelete(memory.id, memory.title)}
-                    className="rounded-full bg-neutral-900/80 p-1.5 text-neutral-200 backdrop-blur hover:bg-neutral-900 hover:text-red-400"
-                    title="Delete"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
+                  <div className="flex items-center gap-2 text-[11px] text-neutral-400">
+                    <span className="rounded bg-neutral-800 px-1.5 py-0.5 capitalize">
+                      {memory.category}
+                    </span>
+                    {memory.location && <span>· {memory.location}</span>}
+                  </div>
+
+                  {memory.description && (
+                    <p className="text-xs text-neutral-400 line-clamp-2 pt-1">
+                      {memory.description}
+                    </p>
+                  )}
                 </div>
               </div>
 
-              {/* Memory Details */}
-              <div className="mt-3.5 space-y-1">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-neutral-200 truncate">
-                    {memory.title || 'Untitled Fragment'}
-                  </span>
-                  <span className="font-mono text-amber-400">#{memory.display_order}</span>
-                </div>
+              {/* Order Controls Bar at Bottom of Card */}
+              <div className="mt-4 pt-3 border-t border-neutral-800/80 flex items-center justify-between text-xs">
+                <span className="font-mono text-neutral-500 text-[11px]">
+                  Position: <strong className="text-amber-400 font-normal">#{index + 1}</strong>
+                </span>
 
-                <div className="flex items-center gap-2 text-[11px] text-neutral-400">
-                  <span className="rounded bg-neutral-800 px-1.5 py-0.5 capitalize">
-                    {memory.category}
-                  </span>
-                  {memory.location && <span>· {memory.location}</span>}
+                <div className="flex items-center gap-1 bg-neutral-950/60 rounded-lg border border-neutral-800 p-0.5">
+                  <button
+                    onClick={() => handleMoveOrder(index, 'up')}
+                    disabled={index === 0}
+                    className="p-1 rounded text-neutral-400 hover:text-neutral-100 hover:bg-neutral-800 disabled:opacity-20 disabled:pointer-events-none transition-colors"
+                    title="Move up"
+                  >
+                    <ChevronUp className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    onClick={() => handleMoveOrder(index, 'down')}
+                    disabled={index === memories.length - 1}
+                    className="p-1 rounded text-neutral-400 hover:text-neutral-100 hover:bg-neutral-800 disabled:opacity-20 disabled:pointer-events-none transition-colors"
+                    title="Move down"
+                  >
+                    <ChevronDown className="h-3.5 w-3.5" />
+                  </button>
                 </div>
-
-                {memory.description && (
-                  <p className="text-xs text-neutral-400 line-clamp-2 pt-1">
-                    {memory.description}
-                  </p>
-                )}
               </div>
             </div>
           ))}
@@ -349,7 +384,7 @@ export default function AdminMemoriesPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
                     Location
@@ -373,20 +408,6 @@ export default function AdminMemoriesPage() {
                     onChange={(e) => setEditingMemory({ ...editingMemory, date: e.target.value })}
                     className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
                     placeholder="2023 / Autumn 2024"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-                    Display Order
-                  </label>
-                  <input
-                    type="number"
-                    value={editingMemory.display_order ?? 0}
-                    onChange={(e) =>
-                      setEditingMemory({ ...editingMemory, display_order: parseInt(e.target.value, 10) || 0 })
-                    }
-                    className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
                   />
                 </div>
               </div>
