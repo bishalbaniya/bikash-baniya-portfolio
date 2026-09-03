@@ -38,28 +38,45 @@ const devanagari = Noto_Serif_Devanagari({
 	fallback: ["Georgia", "serif"],
 });
 
-export const metadata: Metadata = {
-	title: {
-		default: "Bikash Baniya",
-		template: "%s | Bikash Baniya",
-	},
-	description:
-		"A personal website of Bikash Baniya's journey, memories, poems, and experiences from Manahari to South Korea.",
-	icons: {
-		icon: [{ url: "/icon", sizes: "32x32", type: "image/svg+xml" }],
-	},
-};
+import { getSiteSettings } from "@/lib/queries/settings";
 
-export default function RootLayout({
+export async function generateMetadata(): Promise<Metadata> {
+	const settings = await getSiteSettings();
+	const iconUrl = settings?.favicon_url || "/icon";
+
+	return {
+		title: {
+			default: "Bikash Baniya",
+			template: "%s | Bikash Baniya",
+		},
+		description:
+			"A personal website of Bikash Baniya's journey, memories, poems, and experiences from Manahari to South Korea.",
+		icons: {
+			icon: [{ url: iconUrl }],
+			shortcut: [{ url: iconUrl }],
+			apple: [{ url: iconUrl }],
+		},
+	};
+}
+
+export default async function RootLayout({
 	children,
 }: Readonly<{
 	children: React.ReactNode;
 }>) {
+	const settings = await getSiteSettings();
+	const iconUrl = settings?.favicon_url || "/icon";
+
 	return (
 		<html
 			lang="en"
 			className={`${display.variable} ${body.variable} ${devanagari.variable} h-full antialiased`}
 		>
+			<head>
+				<link rel="icon" href={iconUrl} />
+				<link rel="shortcut icon" href={iconUrl} />
+				<link rel="apple-touch-icon" href={iconUrl} />
+			</head>
 			<body className="min-h-full flex flex-col bg-background text-foreground selection:bg-stone-200">
 				<ScrollReset />
 				<CustomCursor />

@@ -8,7 +8,6 @@ import { Menu, X } from 'lucide-react'
 
 type HeaderProps = {
   siteName?: string
-  logoUrl?: string | null
 }
 
 const navItems = [
@@ -21,7 +20,6 @@ const navItems = [
 
 export function Header({
   siteName = 'Bikash Baniya',
-  logoUrl = null,
 }: HeaderProps) {
   const pathname = usePathname()
   const [scrolled, setScrolled] = useState(false)
@@ -75,17 +73,9 @@ export function Header({
           <Link
             href="/"
             prefetch={true}
-            className="group inline-flex items-center gap-2.5 sm:gap-3 py-1"
+            className="group py-1"
             aria-label={`${siteName} — Home`}
           >
-            {logoUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={logoUrl}
-                alt={siteName}
-                className="h-7 sm:h-8 w-auto max-w-[140px] object-contain transition-transform duration-200 group-hover:scale-105 rounded-sm"
-              />
-            )}
             <span className="font-display text-xl sm:text-2xl font-medium tracking-tight text-foreground transition-colors group-hover:text-accent">
               {siteName}
             </span>

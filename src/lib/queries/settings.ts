@@ -8,11 +8,15 @@ export interface SiteSettings {
   siteDescription?: string
   site_title?: string
   site_description?: string
+  favicon_url?: string | null
   logo_url?: string | null
   background_music_url?: string
   background_music_enabled?: boolean
   default_music_volume?: number
   contact_email?: string
+  epilogue_label?: string
+  epilogue_quote?: string
+  epilogue_author?: string
   defaultSocialImage?: string | null
   featureFlags?: {
     customCursor?: boolean
@@ -61,7 +65,11 @@ export const getSiteSettings = cache(async function getSiteSettings(): Promise<S
       ...data,
       siteName: data.site_title || data.siteName,
       siteDescription: data.site_description || data.siteDescription,
+      favicon_url: ((data as Record<string, unknown>).favicon_url as string) || meta.favicon_url || meta.logo_url || null,
       logo_url: ((data as Record<string, unknown>).logo_url as string) || meta.logo_url || null,
+      epilogue_label: meta.epilogue_label || 'Epilogue',
+      epilogue_quote: meta.epilogue_quote || 'Every page turned is a road travelled; every road travelled becomes a verse.',
+      epilogue_author: meta.epilogue_author || 'Bikash Baniya',
     } as SiteSettings
   } catch (error) {
     console.error('[getSiteSettings] Error:', error)

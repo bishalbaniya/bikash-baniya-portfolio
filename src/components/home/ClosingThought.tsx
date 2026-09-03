@@ -3,22 +3,37 @@ import Link from 'next/link'
 import { ArrowRight, BookOpen } from 'lucide-react'
 import { ScrollReveal } from '@/components/common/ScrollReveal'
 
-export function ClosingThought() {
+interface ClosingThoughtProps {
+  label?: string
+  quote?: string
+  author?: string
+}
+
+export function ClosingThought({
+  label = 'Epilogue',
+  quote = 'Every page turned is a road travelled; every road travelled becomes a verse.',
+  author = 'Bikash Baniya',
+}: ClosingThoughtProps) {
+  const displayLabel = label?.trim() || 'Epilogue'
+  const displayQuote = quote?.trim() || 'Every page turned is a road travelled; every road travelled becomes a verse.'
+  const rawAuthor = author?.trim() || 'Bikash Baniya'
+  const displayAuthor = rawAuthor.startsWith('—') || rawAuthor.startsWith('-') ? rawAuthor : `— ${rawAuthor}`
+
   return (
     <section className="py-12 sm:py-16 md:py-20 bg-home-bg">
       <div className="mx-auto max-w-2xl px-6 md:px-8 text-center space-y-6">
         
         <ScrollReveal className="inline-flex items-center gap-2 text-[11px] font-sans font-medium tracking-[0.25em] uppercase text-accent">
           <BookOpen className="h-3.5 w-3.5" />
-          <span>Epilogue</span>
+          <span>{displayLabel}</span>
         </ScrollReveal>
 
         <ScrollReveal delay={80} className="space-y-3">
           <p className="font-display text-2xl sm:text-3xl md:text-4xl text-foreground font-normal leading-relaxed italic">
-            &ldquo;Every page turned is a road travelled; every road travelled becomes a verse.&rdquo;
+            &ldquo;{displayQuote}&rdquo;
           </p>
           <p className="text-xs text-foreground-muted font-sans uppercase tracking-widest pt-1">
-            — Bikash Baniya
+            {displayAuthor}
           </p>
         </ScrollReveal>
 

@@ -23,11 +23,14 @@ export default async function FrontendLayout({
 
   return (
     <ThemeAtmosphere>
+      {settings?.favicon_url && (
+        <link rel="icon" href={settings.favicon_url} key="dynamic-favicon" />
+      )}
       <BackgroundMusicProvider
         audioSrc={isMusicEnabled ? (musicUrl || '/audio/ambient/calm-journal.mp3') : undefined}
         enabled={isMusicEnabled}
       >
-        <Header siteName={siteName} logoUrl={settings?.logo_url || null} />
+        <Header siteName={siteName} />
 
         <main id="main-content" className="flex-1 flex flex-col">
           <PageTransition>

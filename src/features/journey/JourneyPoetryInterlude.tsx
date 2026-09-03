@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { Container } from '@/components/ui/Container'
 import { Section } from '@/components/ui/Section'
-import { ArrowRight, Feather, MapPin } from 'lucide-react'
+import { ArrowRight, Feather } from 'lucide-react'
 import { LanguageBadge } from '@/components/poetry/LanguageBadge'
 
 interface JourneyPoetryInterludeProps {
@@ -76,19 +76,6 @@ export function JourneyPoetryInterlude({ poem }: JourneyPoetryInterludeProps) {
                 <p key={idx}>&ldquo;{line}&rdquo;</p>
               ))}
             </blockquote>
-
-            {(location || date) && (
-              <p className="pt-2 text-xs text-dark-muted font-sans flex items-center justify-center gap-1.5">
-                {location && (
-                  <span className="flex items-center gap-1">
-                    <MapPin className="h-3 w-3 text-amber-400" />
-                    <span>{location}</span>
-                  </span>
-                )}
-                {location && date && <span>·</span>}
-                {date && <span>{date}</span>}
-              </p>
-            )}
           </div>
 
           {/* Read full poem Link */}

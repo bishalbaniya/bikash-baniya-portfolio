@@ -69,26 +69,46 @@ export const getMemoryById = cache(async function getMemoryById(id: string): Pro
 export const getFeaturedMemories = cache(async function getFeaturedMemories(): Promise<{ docs: Memory[]; totalDocs: number }> {
   if (!isSupabaseConfigured()) {
     const featured = fallbackMemoryDocs.filter((m) => m.is_featured)
-    return { docs: featured.length > 0 ? featured : fallbackMemoryDocs.slice(0, 6), totalDocs: fallbackMemoryDocs.length }
+    return { docs: featured.length > 0 ? featured.slice(0, 3) : fallbackMemoryDocs.slice(0, 3), totalDocs: fallbackMemoryDocs.length }
   }
 
   try {
     const supabase = createPublicClient()
-    const { data, error } = await supabase
-      .from('memories')
-      .select('*')
-      .eq('is_featured', true)
-      .order('display_order', { ascending: true })
+    const [memoriesRes, profileRes] = await Promise.all([
+      supabase.from('memories').select('*').eq('is_featured', true).order('display_order', { ascending: true }),
+      supabase.from('profile').select('social_links').eq('id', 1).maybeSingle(),
+    ])
 
-    if (error || !data || data.length === 0) {
-      const all = await getMemories()
-      return { docs: all.docs.slice(0, 6), totalDocs: all.docs.length }
+    const meta =
+      profileRes.data?.social_links &&
+      typeof profileRes.data.social_links === 'object' &&
+      !Array.isArray(profileRes.data.social_links)
+        ? (profileRes.data.social_links as Record<string, any>)
+        : {}
+
+    const featuredIds: string[] = Array.isArray(meta.featured_memory_ids) ? meta.featured_memory_ids : []
+    let data = (memoriesRes.data as Memory[]) || []
+
+    if (featuredIds.length > 0) {
+      data.sort((a, b) => {
+        const idxA = featuredIds.indexOf(a.id)
+        const idxB = featuredIds.indexOf(b.id)
+        if (idxA === -1 && idxB === -1) return 0
+        if (idxA === -1) return 1
+        if (idxB === -1) return -1
+        return idxA - idxB
+      })
     }
 
-    return { docs: data as Memory[], totalDocs: data.length }
+    if (!data || data.length === 0) {
+      const all = await getMemories()
+      return { docs: all.docs.slice(0, 3), totalDocs: all.docs.length }
+    }
+
+    return { docs: data.slice(0, 3) as Memory[], totalDocs: data.length }
   } catch (error) {
     console.error('[getFeaturedMemories] Error:', error)
-    return { docs: fallbackMemoryDocs.slice(0, 6), totalDocs: fallbackMemoryDocs.length }
+    return { docs: fallbackMemoryDocs.slice(0, 3), totalDocs: fallbackMemoryDocs.length }
   }
 })
 

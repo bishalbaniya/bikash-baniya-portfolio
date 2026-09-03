@@ -13,14 +13,6 @@ export async function SiteFooter() {
       <div className="mx-auto max-w-5xl px-6 md:px-8">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-sans">
           <div className="flex items-center gap-3">
-            {settings?.logo_url && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={settings.logo_url}
-                alt={siteName}
-                className="h-5 w-auto max-w-[80px] object-contain opacity-80"
-              />
-            )}
             <span className="font-display text-base font-medium text-foreground tracking-tight">
               {siteName}
             </span>

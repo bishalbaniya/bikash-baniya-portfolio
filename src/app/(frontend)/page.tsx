@@ -96,7 +96,11 @@ export default async function Home() {
 			/>
 
 			{/* 6. Closing Thought */}
-			<ClosingThought />
+			<ClosingThought
+				label={chapterMeta.epilogue_label}
+				quote={chapterMeta.epilogue_quote}
+				author={chapterMeta.epilogue_author}
+			/>
 		</>
 	);
 }

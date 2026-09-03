@@ -105,7 +105,7 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
 								<span>Poetry Collection</span>
 							</Link>
 
-							<div className="flex items-center gap-3 flex-wrap">
+							<div className="hidden sm:flex items-center gap-3 flex-wrap">
 								{/* Language Switch — only when multiple langs available */}
 								{showLanguageSwitch && (
 									<LanguageSwitch
@@ -131,6 +131,17 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
 						className="space-y-6 sm:space-y-8 lg:col-start-3 lg:col-span-6"
 					>
 						<div className="space-y-3">
+							{/* Mobile Language Switcher — placed directly above title */}
+							{showLanguageSwitch && (
+								<div className="sm:hidden pb-1">
+									<LanguageSwitch
+										currentLanguage={selectedLanguage}
+										availableLanguages={availableLanguages}
+										onLanguageChange={(lang) => setSelectedLanguage(lang)}
+									/>
+								</div>
+							)}
+
 							<h1
 								className={`text-poetry-text tracking-tight leading-[1.18] transition-all duration-500 text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] ${isNepali ? "font-devanagari nepali-title-weight" : "font-display font-normal"}`}
 							>

@@ -13,7 +13,7 @@ import {
   Save,
   Globe,
   Mail,
-  Image as ImageIcon,
+  BookOpen,
 } from 'lucide-react'
 import type { SiteSettings } from '@/lib/queries/settings'
 import { CLOUDINARY_FOLDERS } from '@/lib/cloudinary-constants'
@@ -23,18 +23,24 @@ export default function AdminSettingsPage() {
   const [initialSettings, setInitialSettings] = useState<Partial<SiteSettings>>({
     site_title: '',
     site_description: '',
-    logo_url: '',
+    favicon_url: '',
     background_music_url: '',
     default_music_volume: 0.25,
     contact_email: '',
+    epilogue_label: 'Epilogue',
+    epilogue_quote: 'Every page turned is a road travelled; every road travelled becomes a verse.',
+    epilogue_author: 'Bikash Baniya',
   })
   const [settings, setSettings] = useState<Partial<SiteSettings>>({
     site_title: '',
     site_description: '',
-    logo_url: '',
+    favicon_url: '',
     background_music_url: '',
     default_music_volume: 0.25,
     contact_email: '',
+    epilogue_label: 'Epilogue',
+    epilogue_quote: 'Every page turned is a road travelled; every road travelled becomes a verse.',
+    epilogue_author: 'Bikash Baniya',
   })
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -47,10 +53,13 @@ export default function AdminSettingsPage() {
   const isDirty =
     (settings.site_title || '') !== (initialSettings.site_title || '') ||
     (settings.site_description || '') !== (initialSettings.site_description || '') ||
-    (settings.logo_url || '') !== (initialSettings.logo_url || '') ||
+    (settings.favicon_url || '') !== (initialSettings.favicon_url || '') ||
     (settings.background_music_url || '') !== (initialSettings.background_music_url || '') ||
     Number(settings.default_music_volume ?? 0.25) !== Number(initialSettings.default_music_volume ?? 0.25) ||
-    (settings.contact_email || '') !== (initialSettings.contact_email || '')
+    (settings.contact_email || '') !== (initialSettings.contact_email || '') ||
+    (settings.epilogue_label || '') !== (initialSettings.epilogue_label || '') ||
+    (settings.epilogue_quote || '') !== (initialSettings.epilogue_quote || '') ||
+    (settings.epilogue_author || '') !== (initialSettings.epilogue_author || '')
 
   useEffect(() => {
     async function loadSettings() {
@@ -67,22 +76,34 @@ export default function AdminSettingsPage() {
             ? (profileRes.data.social_links as Record<string, string>)
             : {}
 
-        const currentLogoUrl = (settingsRes.data?.logo_url as string) || meta.logo_url || ''
+        const currentFaviconUrl =
+          (settingsRes.data as Record<string, string> | null)?.favicon_url ||
+          meta.favicon_url ||
+          meta.logo_url ||
+          ''
 
-        if (settingsRes.data) {
-          const merged = { ...settingsRes.data, logo_url: currentLogoUrl }
-          setSettings(merged)
-          setInitialSettings(merged)
-          if (
-            settingsRes.data.background_music_url &&
-            settingsRes.data.background_music_url !== 'none' &&
-            settingsRes.data.background_music_url !== 'disabled'
-          ) {
-            setLastMusicUrl(settingsRes.data.background_music_url)
-          }
-        } else {
-          setSettings((prev) => ({ ...prev, logo_url: currentLogoUrl }))
-          setInitialSettings((prev) => ({ ...prev, logo_url: currentLogoUrl }))
+        const currentEpilogueLabel = meta.epilogue_label || 'Epilogue'
+        const currentEpilogueQuote =
+          meta.epilogue_quote || 'Every page turned is a road travelled; every road travelled becomes a verse.'
+        const currentEpilogueAuthor = meta.epilogue_author || 'Bikash Baniya'
+
+        const merged: Partial<SiteSettings> = {
+          ...settingsRes.data,
+          favicon_url: currentFaviconUrl,
+          epilogue_label: currentEpilogueLabel,
+          epilogue_quote: currentEpilogueQuote,
+          epilogue_author: currentEpilogueAuthor,
+        }
+
+        setSettings(merged)
+        setInitialSettings(merged)
+
+        if (
+          settingsRes.data?.background_music_url &&
+          settingsRes.data.background_music_url !== 'none' &&
+          settingsRes.data.background_music_url !== 'disabled'
+        ) {
+          setLastMusicUrl(settingsRes.data.background_music_url)
         }
       } catch (err) {
         console.error('Failed to load settings:', err)
@@ -150,18 +171,23 @@ export default function AdminSettingsPage() {
 
       if (error) throw error
 
-      // Only update profile.social_links if logo_url actually changed
-      if (settings.logo_url !== initialSettings.logo_url) {
+      const faviconChanged = settings.favicon_url !== initialSettings.favicon_url
+      const epilogueChanged =
+        settings.epilogue_label !== initialSettings.epilogue_label ||
+        settings.epilogue_quote !== initialSettings.epilogue_quote ||
+        settings.epilogue_author !== initialSettings.epilogue_author
+
+      if (faviconChanged || epilogueChanged) {
         if (
-          initialSettings.logo_url &&
-          initialSettings.logo_url !== settings.logo_url &&
-          initialSettings.logo_url.includes('cloudinary.com')
+          faviconChanged &&
+          initialSettings.favicon_url &&
+          initialSettings.favicon_url.includes('cloudinary.com')
         ) {
           fetch('/api/upload', {
             method: 'DELETE',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ url: initialSettings.logo_url }),
-          }).catch((err) => console.warn('Old logo deletion note:', err))
+            body: JSON.stringify({ url: initialSettings.favicon_url }),
+          }).catch((err) => console.warn('Old favicon deletion note:', err))
         }
 
         try {
@@ -176,12 +202,17 @@ export default function AdminSettingsPage() {
             .update({
               social_links: {
                 ...currentMeta,
-                logo_url: settings.logo_url || null,
+                ...(faviconChanged ? { favicon_url: settings.favicon_url || null, logo_url: null } : {}),
+                epilogue_label: settings.epilogue_label || 'Epilogue',
+                epilogue_quote:
+                  settings.epilogue_quote ||
+                  'Every page turned is a road travelled; every road travelled becomes a verse.',
+                epilogue_author: settings.epilogue_author || 'Bikash Baniya',
               },
             })
             .eq('id', 1)
         } catch (profileErr) {
-          console.warn('Profile logo save warning:', profileErr)
+          console.warn('Profile meta save warning:', profileErr)
         }
       }
 
@@ -432,25 +463,80 @@ export default function AdminSettingsPage() {
               />
             </div>
 
-            {/* Custom Brand Logo */}
+            {/* Browser Tab Icon (Favicon) */}
             <div className="pt-4 border-t border-neutral-800/80 space-y-2">
               <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 flex items-center gap-1.5">
-                <ImageIcon className="h-3.5 w-3.5 text-amber-400" />
-                <span>Custom Brand Logo</span>
+                <Globe className="h-3.5 w-3.5 text-amber-400" />
+                <span>Browser Tab Icon (Favicon)</span>
               </label>
               <p className="text-xs text-neutral-400 leading-relaxed">
-                Upload your custom logo emblem to display in the website navigation and footer. All images are automatically compressed to WebP with pristine quality. Leave empty to use the clean typographical name.
+                Upload your custom icon to appear in the browser tab. Leave empty to use the default Devanagari{' '}
+                <span className="font-serif font-medium text-neutral-200">"बि"</span> monogram.
               </p>
-              <div className="pt-1">
+              <div className="pt-1 max-w-[200px]">
                 <ImageUploader
                   label=""
-                  value={settings.logo_url}
-                  onChange={(url) => setSettings({ ...settings, logo_url: url })}
-                  onRemove={() => setSettings({ ...settings, logo_url: '' })}
+                  value={settings.favicon_url}
+                  onChange={(url) => setSettings({ ...settings, favicon_url: url })}
+                  onRemove={() => setSettings({ ...settings, favicon_url: '' })}
                   folder="bikash-website/branding"
-                  aspectRatio="auto"
+                  aspectRatio="square"
                 />
               </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Homepage Epilogue & Closing Thought */}
+        <div className="rounded-xl border border-neutral-800 bg-neutral-900/50 p-6 space-y-6">
+          <div className="flex items-center gap-2 border-b border-neutral-800 pb-4">
+            <BookOpen className="h-5 w-5 text-amber-400" />
+            <div>
+              <h2 className="text-base font-semibold text-neutral-100">Homepage Epilogue &amp; Closing Thought</h2>
+              <p className="text-xs text-neutral-400">
+                The poetic concluding verse displayed at the close of the homepage narrative.
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
+                Section Label
+              </label>
+              <input
+                type="text"
+                value={settings.epilogue_label || ''}
+                onChange={(e) => setSettings({ ...settings, epilogue_label: e.target.value })}
+                className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2.5 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
+                placeholder="Epilogue"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
+                Epilogue Thought / Quote
+              </label>
+              <textarea
+                rows={3}
+                value={settings.epilogue_quote || ''}
+                onChange={(e) => setSettings({ ...settings, epilogue_quote: e.target.value })}
+                className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2.5 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
+                placeholder="Every page turned is a road travelled; every road travelled becomes a verse."
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
+                Author Attribution
+              </label>
+              <input
+                type="text"
+                value={settings.epilogue_author || ''}
+                onChange={(e) => setSettings({ ...settings, epilogue_author: e.target.value })}
+                className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2.5 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
+                placeholder="Bikash Baniya"
+              />
             </div>
           </div>
         </div>

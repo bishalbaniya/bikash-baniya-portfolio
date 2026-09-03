@@ -55,12 +55,6 @@ export function PoetryFragment({ poem }: PoetryFragmentProps) {
                 </p>
               ))}
             </div>
-
-            {poem.written_location && (
-              <p className="pt-3 text-xs italic text-poetry-muted font-sans border-t border-poetry-border/60">
-                — {poem.written_location}
-              </p>
-            )}
           </div>
         </ScrollReveal>
 
