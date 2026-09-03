@@ -110,7 +110,7 @@ export function GalleryViewer({ items, currentIndex, onClose, onPrevious, onNext
       {/* Snug Vintage Printed Photograph Frame */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative memory-frame bg-[#FCFBF8] p-3 sm:p-4 rounded-[3px] border border-[#C9C3B9] shadow-2xl max-h-[92vh] max-w-[92vw] flex flex-col items-center w-fit mx-auto overflow-hidden animate-fade-in"
+        className="relative memory-frame bg-[#FCFBF8] p-3.5 sm:p-4 rounded-[3.5px] border-[1.8px] border-[#C9C3B9] shadow-2xl max-h-[92vh] max-w-[92vw] flex flex-col items-center w-fit mx-auto overflow-hidden animate-fade-in"
       >
         {item.src ? (
           // eslint-disable-next-line @next/next/no-img-element

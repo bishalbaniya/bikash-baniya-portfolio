@@ -476,7 +476,7 @@ export default function AdminMemoriesPage() {
                   ? 'opacity-40 scale-95 border-dashed border-amber-500/60 ring-2 ring-amber-500/20'
                   : dragOverIndex === index
                   ? 'border-amber-400 ring-2 ring-amber-400/40 bg-neutral-800'
-                  : 'border-neutral-800 hover:border-neutral-700 hover:bg-neutral-900'
+                  : 'border border-neutral-800 hover:border-neutral-700 hover:bg-neutral-900'
               }`}
             >
               <div>
