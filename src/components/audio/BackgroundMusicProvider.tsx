@@ -23,7 +23,7 @@ interface BackgroundMusicProviderProps {
 
 export function BackgroundMusicProvider({
   children,
-  audioSrc = '/audio/ambient/calm-journal.mp3',
+  audioSrc = 'https://res.cloudinary.com/ereqj4va/video/upload/v1788409709/bikash-audio/calm-journal.mp3',
   enabled = true,
 }: BackgroundMusicProviderProps) {
   const isEnabled = enabled && Boolean(audioSrc) && audioSrc !== 'none' && audioSrc !== 'disabled'

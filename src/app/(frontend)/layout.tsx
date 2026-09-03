@@ -27,7 +27,7 @@ export default async function FrontendLayout({
         <link rel="icon" href={settings.favicon_url} key="dynamic-favicon" />
       )}
       <BackgroundMusicProvider
-        audioSrc={isMusicEnabled ? (musicUrl || '/audio/ambient/calm-journal.mp3') : undefined}
+        audioSrc={isMusicEnabled ? (musicUrl || 'https://res.cloudinary.com/ereqj4va/video/upload/v1788409709/bikash-audio/calm-journal.mp3') : undefined}
         enabled={isMusicEnabled}
       >
         <Header siteName={siteName} />

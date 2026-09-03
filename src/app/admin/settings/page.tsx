@@ -48,7 +48,7 @@ export default function AdminSettingsPage() {
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const supabase = createClient()
 
-  const [lastMusicUrl, setLastMusicUrl] = useState<string>('/audio/ambient/calm-journal.mp3')
+  const [lastMusicUrl, setLastMusicUrl] = useState<string>('https://res.cloudinary.com/ereqj4va/video/upload/v1788409709/bikash-audio/calm-journal.mp3')
 
   const isDirty =
     (settings.site_title || '') !== (initialSettings.site_title || '') ||
@@ -316,7 +316,7 @@ export default function AdminSettingsPage() {
                       } else {
                         setSettings({
                           ...settings,
-                          background_music_url: lastMusicUrl || '/audio/ambient/calm-journal.mp3',
+                          background_music_url: lastMusicUrl || 'https://res.cloudinary.com/ereqj4va/video/upload/v1788409709/bikash-audio/calm-journal.mp3',
                         })
                       }
                     }}

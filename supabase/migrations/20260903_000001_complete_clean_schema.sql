@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS site_settings (
   site_description text DEFAULT 'A personal website of Bikash Baniya — poet, student, and voyager.',
   author_name text DEFAULT 'Bikash Baniya',
   favicon_url text,
-  background_music_url text DEFAULT '/audio/ambient/calm-journal.mp3',
+  background_music_url text DEFAULT 'https://res.cloudinary.com/ereqj4va/video/upload/v1788409709/bikash-audio/calm-journal.mp3',
   background_music_enabled boolean DEFAULT true,
   seo_defaults jsonb DEFAULT '{
     "metaTitle": "Bikash Baniya",
@@ -296,7 +296,7 @@ INSERT INTO site_settings (
   'Bikash Baniya',
   'The personal website, journey, poetry, and memories of Bikash Baniya.',
   'Bikash Baniya',
-  '/audio/ambient/calm-journal.mp3',
+  'https://res.cloudinary.com/ereqj4va/video/upload/v1788409709/bikash-audio/calm-journal.mp3',
   true
 ) ON CONFLICT (id) DO NOTHING;
 

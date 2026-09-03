@@ -149,7 +149,7 @@ async function seed() {
       translations: {
         ne: {
           title: 'फर्किने बाटो',
-          body: 'हरेक बाटो कतै पुर्‍याउँछ,\nर त्यो ठाउँ जहाँ तिमी पुग्छौ\nया त तिमीले नदेखेको ठाउँ हो\nया तिमीले छोडेर आएको घर।',
+          full_poem: 'हरेक बाटो कतै पुर्‍याउँछ,\nर त्यो ठाउँ जहाँ तिमी पुग्छौ\nया त तिमीले नदेखेको ठाउँ हो\nया तिमीले छोडेर आएको घर।',
         },
       },
     },
@@ -282,7 +282,7 @@ async function seed() {
     site_title: 'Bikash Baniya',
     site_description: 'The personal website, journey, poetry, and memories of Bikash Baniya.',
     author_name: 'Bikash Baniya',
-    background_music_url: '/audio/ambient/calm-journal.mp3',
+    background_music_url: 'https://res.cloudinary.com/ereqj4va/video/upload/v1788409709/bikash-audio/calm-journal.mp3',
     background_music_enabled: true,
   })
   console.log('✓ Site settings seeded')
