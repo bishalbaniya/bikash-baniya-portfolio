@@ -200,8 +200,9 @@ export default function AdminLanguagesPage() {
 
       {/* Modal */}
       {modalOpen && editingLanguage && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-6 backdrop-blur-sm overflow-y-auto">
-          <div className="relative w-full max-w-md rounded-xl border border-neutral-800 bg-neutral-900 shadow-2xl">
+        <div className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-black/80 p-3 sm:p-6 backdrop-blur-sm">
+          <div className="min-h-full flex items-start justify-center py-4 pb-36 sm:py-8">
+            <div className="relative w-full max-w-md rounded-xl border border-neutral-800 bg-neutral-900 shadow-2xl">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-neutral-800 px-5 py-4">
               <h2 className="text-base font-semibold text-neutral-100 flex items-center gap-2">
@@ -265,6 +266,7 @@ export default function AdminLanguagesPage() {
                 </button>
               </div>
             </form>
+          </div>
           </div>
         </div>
       )}

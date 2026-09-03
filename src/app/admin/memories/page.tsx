@@ -623,8 +623,9 @@ export default function AdminMemoriesPage() {
 
       {/* Modal Dialog */}
       {modalOpen && editingMemory && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-2xl border border-neutral-800 bg-neutral-900 p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-black/80 p-3 sm:p-6 backdrop-blur-sm">
+          <div className="min-h-full flex items-start justify-center py-4 pb-36 sm:py-8">
+            <div className="relative w-full max-w-lg rounded-2xl border border-neutral-800 bg-neutral-900 p-4 sm:p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-neutral-800 pb-4">
               <h2 className="text-lg font-semibold text-neutral-100">
                 {editingMemory.id ? 'Edit Memory Fragment' : 'Upload Memory Fragment'}
@@ -734,6 +735,7 @@ export default function AdminMemoriesPage() {
                 </button>
               </div>
             </form>
+          </div>
           </div>
         </div>
       )}

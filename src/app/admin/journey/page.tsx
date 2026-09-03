@@ -454,100 +454,212 @@ export default function AdminJourneyPage() {
           </button>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900/50">
-          <table className="w-full text-left text-sm text-neutral-300">
-            <thead className="border-b border-neutral-800 bg-neutral-900 text-xs uppercase tracking-wider text-neutral-400">
-              <tr>
-                <th className="px-4 py-3.5 w-16">Order</th>
-                <th className="px-4 py-3.5">Title &amp; Chapter</th>
-                <th className="px-4 py-3.5">Period / Year</th>
-                <th className="px-4 py-3.5">Location</th>
-                <th className="px-4 py-3.5">Connected</th>
-                <th className="px-4 py-3.5 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-neutral-800">
-              {entries.map((entry, idx) => {
-                const connCount =
-                  (entry.related_poems?.length ?? 0) +
-                  (entry.related_memories?.length ?? 0) +
-                  (entry.related_notebook?.length ?? 0)
-                return (
-                  <tr key={entry.id} className="hover:bg-neutral-850 transition-colors">
-                    <td className="px-4 py-3">
-                      <div className="flex flex-col items-center gap-0.5 shrink-0">
+        <>
+          {/* Mobile Card View (md:hidden) */}
+          <div className="space-y-3 md:hidden">
+            {entries.map((entry, idx) => {
+              const connCount =
+                (entry.related_poems?.length ?? 0) +
+                (entry.related_memories?.length ?? 0) +
+                (entry.related_notebook?.length ?? 0)
+              return (
+                <div
+                  key={entry.id}
+                  className="rounded-xl border border-neutral-800 bg-neutral-900/60 p-4 space-y-3"
+                >
+                  {/* Top Header Row */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      {/* Reordering Controls */}
+                      <div className="flex items-center gap-0.5 bg-neutral-950 border border-neutral-800 rounded-lg p-0.5">
                         <button
                           type="button"
                           onClick={() => handleMoveOrder(entry, 'up')}
                           disabled={idx === 0}
-                          className="p-0.5 text-neutral-600 hover:text-amber-400 disabled:opacity-20 transition-colors cursor-pointer"
+                          className="min-h-[32px] min-w-[32px] flex items-center justify-center text-neutral-400 hover:text-amber-400 disabled:opacity-20 transition-colors cursor-pointer"
                           title="Move up"
+                          aria-label="Move up"
                         >
-                          <ChevronUp className="h-3.5 w-3.5" />
+                          <ChevronUp className="h-4 w-4" />
                         </button>
-                        <span className="font-mono text-xs text-amber-400/80 leading-none">
+                        <span className="font-mono text-xs font-semibold text-amber-400 px-1">
                           {String(idx + 1).padStart(2, '0')}
                         </span>
                         <button
                           type="button"
                           onClick={() => handleMoveOrder(entry, 'down')}
                           disabled={idx === entries.length - 1}
-                          className="p-0.5 text-neutral-600 hover:text-amber-400 disabled:opacity-20 transition-colors cursor-pointer"
+                          className="min-h-[32px] min-w-[32px] flex items-center justify-center text-neutral-400 hover:text-amber-400 disabled:opacity-20 transition-colors cursor-pointer"
                           title="Move down"
+                          aria-label="Move down"
                         >
-                          <ChevronDown className="h-3.5 w-3.5" />
+                          <ChevronDown className="h-4 w-4" />
                         </button>
                       </div>
-                    </td>
-                    <td className="px-4 py-4">
-                      <div className="font-medium text-neutral-100">{entry.title}</div>
-                      <div className="text-xs text-neutral-500 font-mono">
-                        chapter: {entry.chapter} · slug: {entry.slug}
-                      </div>
-                    </td>
-                    <td className="px-4 py-4 text-neutral-300">{entry.year || '—'}</td>
-                    <td className="px-4 py-4 text-neutral-400">{entry.location || '—'}</td>
-                    <td className="px-4 py-4">
-                      {connCount > 0 ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 text-xs text-amber-400">
-                          {connCount} linked
-                        </span>
-                      ) : (
-                        <span className="text-xs text-neutral-600">—</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-4 text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleOpenEdit(entry)}
-                          className="rounded p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-amber-300 transition-colors"
-                          title="Edit"
-                        >
-                          <Edit2 className="h-4 w-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(entry.id, entry.title)}
-                          className="rounded p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-red-400 transition-colors"
-                          title="Delete"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
+
+                      {/* Chapter badge */}
+                      <span className="rounded bg-neutral-800/90 border border-neutral-700/60 px-2 py-0.5 text-[11px] font-mono text-neutral-300">
+                        {entry.chapter ? `Ch. ${entry.chapter}` : 'Milestone'}
+                      </span>
+                    </div>
+
+                    {/* Action buttons */}
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEdit(entry)}
+                        className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-neutral-700/60 bg-neutral-800 text-neutral-300 hover:text-amber-300 hover:border-amber-500/30 transition-colors"
+                        title="Edit milestone"
+                        aria-label="Edit milestone"
+                      >
+                        <Edit2 className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(entry.id, entry.title)}
+                        className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-neutral-700/60 bg-neutral-800 text-neutral-400 hover:text-red-400 hover:border-red-500/30 transition-colors"
+                        title="Delete milestone"
+                        aria-label="Delete milestone"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Title & Slug */}
+                  <div>
+                    <h3 className="font-medium text-base text-neutral-100">{entry.title}</h3>
+                    <p className="text-xs text-neutral-500 font-mono mt-0.5 truncate">slug: {entry.slug}</p>
+                  </div>
+
+                  {/* Metadata Pills */}
+                  <div className="flex items-center gap-2 flex-wrap text-xs">
+                    {entry.year && (
+                      <span className="inline-flex items-center gap-1 rounded-md bg-neutral-800/80 px-2 py-0.5 text-neutral-300 font-mono text-[11px]">
+                        {entry.year}
+                      </span>
+                    )}
+                    {entry.location && (
+                      <span className="inline-flex items-center gap-1 rounded-md bg-neutral-800/80 px-2 py-0.5 text-neutral-400 text-[11px]">
+                        📍 {entry.location}
+                      </span>
+                    )}
+                    {connCount > 0 ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 text-[11px] text-amber-400">
+                        {connCount} linked
+                      </span>
+                    ) : (
+                      <span className="text-[11px] text-neutral-600">No linked items</span>
+                    )}
+                  </div>
+
+                  {entry.short_story && (
+                    <p className="text-xs text-neutral-400 line-clamp-2 leading-relaxed border-t border-neutral-800/60 pt-2">
+                      {entry.short_story}
+                    </p>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+
+          {/* Desktop Table View (hidden md:block) */}
+          <div className="hidden md:block overflow-x-auto rounded-xl border border-neutral-800 bg-neutral-900/50">
+            <table className="w-full text-left text-sm text-neutral-300 min-w-[650px]">
+              <thead className="border-b border-neutral-800 bg-neutral-900 text-xs uppercase tracking-wider text-neutral-400">
+                <tr>
+                  <th className="px-4 py-3.5 w-16">Order</th>
+                  <th className="px-4 py-3.5">Title &amp; Chapter</th>
+                  <th className="px-4 py-3.5">Period / Year</th>
+                  <th className="px-4 py-3.5">Location</th>
+                  <th className="px-4 py-3.5">Connected</th>
+                  <th className="px-4 py-3.5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-neutral-800">
+                {entries.map((entry, idx) => {
+                  const connCount =
+                    (entry.related_poems?.length ?? 0) +
+                    (entry.related_memories?.length ?? 0) +
+                    (entry.related_notebook?.length ?? 0)
+                  return (
+                    <tr key={entry.id} className="hover:bg-neutral-850 transition-colors">
+                      <td className="px-4 py-3">
+                        <div className="flex flex-col items-center gap-0.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleMoveOrder(entry, 'up')}
+                            disabled={idx === 0}
+                            className="p-0.5 text-neutral-600 hover:text-amber-400 disabled:opacity-20 transition-colors cursor-pointer"
+                            title="Move up"
+                          >
+                            <ChevronUp className="h-3.5 w-3.5" />
+                          </button>
+                          <span className="font-mono text-xs text-amber-400/80 leading-none">
+                            {String(idx + 1).padStart(2, '0')}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleMoveOrder(entry, 'down')}
+                            disabled={idx === entries.length - 1}
+                            className="p-0.5 text-neutral-600 hover:text-amber-400 disabled:opacity-20 transition-colors cursor-pointer"
+                            title="Move down"
+                          >
+                            <ChevronDown className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                      <td className="px-4 py-4">
+                        <div className="font-medium text-neutral-100">{entry.title}</div>
+                        <div className="text-xs text-neutral-500 font-mono">
+                          chapter: {entry.chapter} · slug: {entry.slug}
+                        </div>
+                      </td>
+                      <td className="px-4 py-4 text-neutral-300">{entry.year || '—'}</td>
+                      <td className="px-4 py-4 text-neutral-400">{entry.location || '—'}</td>
+                      <td className="px-4 py-4">
+                        {connCount > 0 ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 text-xs text-amber-400">
+                            {connCount} linked
+                          </span>
+                        ) : (
+                          <span className="text-xs text-neutral-600">—</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-4 text-right">
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenEdit(entry)}
+                            className="rounded p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-amber-300 transition-colors"
+                            title="Edit"
+                          >
+                            <Edit2 className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(entry.id, entry.title)}
+                            className="rounded p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-red-400 transition-colors"
+                            title="Delete"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       {/* Modal Dialog */}
       {modalOpen && editingEntry && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/80 p-4 backdrop-blur-sm overflow-y-auto">
-          <div className="relative my-8 w-full max-w-2xl rounded-xl border border-neutral-800 bg-neutral-900 p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-black/80 p-3 sm:p-6 backdrop-blur-sm">
+          <div className="min-h-full flex items-start justify-center py-4 pb-36 sm:py-8">
+            <div className="relative w-full max-w-2xl rounded-xl border border-neutral-800 bg-neutral-900 p-4 sm:p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-neutral-800 pb-4">
               <h2 className="text-lg font-semibold text-neutral-100">
                 {editingEntry.id ? 'Edit Journey Milestone' : 'Add New Journey Milestone'}
@@ -737,6 +849,7 @@ export default function AdminJourneyPage() {
                 </button>
               </div>
             </form>
+          </div>
           </div>
         </div>
       )}
