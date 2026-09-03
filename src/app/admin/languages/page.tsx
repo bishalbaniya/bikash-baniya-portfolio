@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { revalidateWebsite } from '@/app/actions/revalidate'
 import {
   Plus,
   Edit2,
@@ -63,6 +64,7 @@ export default function AdminLanguagesPage() {
     try {
       const { error } = await supabase.from('languages').delete().eq('id', id)
       if (error) throw error
+      await revalidateWebsite(['/', '/poetry'])
       setMessage({ type: 'success', text: `Deleted "${name}"` })
       loadLanguages()
       setTimeout(() => setMessage(null), 3000)
@@ -93,6 +95,7 @@ export default function AdminLanguagesPage() {
 
       if (error) throw error
 
+      await revalidateWebsite(['/', '/poetry'])
       setMessage({ type: 'success', text: 'Language saved!' })
       setModalOpen(false)
       setEditingLanguage(null)

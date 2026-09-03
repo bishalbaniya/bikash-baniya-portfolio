@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { revalidateWebsite } from '@/app/actions/revalidate'
 import {
   Plus,
   Edit2,
@@ -165,6 +166,7 @@ export default function AdminPoetryPage() {
     try {
       const { error } = await supabase.from('poems').delete().eq('id', id)
       if (error) throw error
+      await revalidateWebsite(['/', '/poetry', '/journey'])
       setMessage({ type: 'success', text: `Deleted "${title}"` })
       loadPoems()
       setTimeout(() => setMessage(null), 3000)
@@ -190,6 +192,7 @@ export default function AdminPoetryPage() {
           .update({ display_order: poem.display_order })
           .eq('id', swapPoem.id),
       ])
+      await revalidateWebsite(['/', '/poetry', '/journey'])
       loadPoems()
     } catch (err) {
       console.error('Reorder error:', err)
@@ -219,6 +222,7 @@ export default function AdminPoetryPage() {
         if (error) throw error
         setMessage({ type: 'success', text: `Set "${poem.title}" as Homepage Featured Verse!` })
       }
+      await revalidateWebsite(['/', '/poetry', '/journey'])
       loadPoems()
       setTimeout(() => setMessage(null), 3000)
     } catch (err: unknown) {
@@ -242,6 +246,7 @@ export default function AdminPoetryPage() {
         },
       }).eq('id', 1)
       if (error) throw error
+      await revalidateWebsite(['/', '/poetry', '/journey'])
       setJourneyFeaturedPoemId(newId)
       setMessage({
         type: 'success',
@@ -348,6 +353,7 @@ export default function AdminPoetryPage() {
 
       if (error) throw error
 
+      await revalidateWebsite(['/', '/poetry', '/journey'])
       setMessage({ type: 'success', text: 'Poem saved!' })
       setModalOpen(false)
       setEditingPoem(null)

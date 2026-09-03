@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { revalidateWebsite } from '@/app/actions/revalidate'
 import {
   Sliders,
   Music,
@@ -215,6 +216,8 @@ export default function AdminSettingsPage() {
           console.warn('Profile meta save warning:', profileErr)
         }
       }
+
+      await revalidateWebsite()
 
       setInitialSettings({ ...settings })
       setMessage({ type: 'success', text: 'Settings updated successfully!' })

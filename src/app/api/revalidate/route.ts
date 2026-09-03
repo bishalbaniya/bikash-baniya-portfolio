@@ -10,10 +10,11 @@ export async function POST(request: Request) {
     }
 
     if (path) {
-      revalidatePath(path, 'page')
+      revalidatePath(path)
     }
+    revalidatePath('/', 'layout')
 
-    return NextResponse.json({ revalidated: true, path })
+    return NextResponse.json({ revalidated: true, path: path || 'all' })
   } catch {
     return NextResponse.json({ message: 'Error revalidating' }, { status: 500 })
   }

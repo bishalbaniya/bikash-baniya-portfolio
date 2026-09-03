@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { revalidateWebsite } from '@/app/actions/revalidate'
 import { ImageUploader } from '@/components/admin/ImageUploader'
 import { Loader2, Check, AlertCircle, Save } from 'lucide-react'
 import type { Profile } from '@/lib/types/database'
@@ -168,6 +169,8 @@ export default function AdminProfilePage() {
       const { error } = await supabase.from('profile').upsert(payload)
 
       if (error) throw error
+
+      await revalidateWebsite(['/', '/about'])
 
       const updated = { ...profile, full_name: fullName }
       setProfile(updated)

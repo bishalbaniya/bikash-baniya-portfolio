@@ -1,0 +1,19 @@
+'use server'
+
+import { revalidatePath } from 'next/cache'
+
+export async function revalidateWebsite(paths?: string[]) {
+  try {
+    if (paths && paths.length > 0) {
+      for (const p of paths) {
+        revalidatePath(p)
+      }
+    }
+    // Purge the root layout and its children so all pages reflect fresh data immediately
+    revalidatePath('/', 'layout')
+    return { success: true }
+  } catch (error) {
+    console.error('Revalidation failed:', error)
+    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+  }
+}

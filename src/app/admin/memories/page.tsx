@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react'
 import { SmartImage } from '@/components/media/SmartImage'
 import { createClient } from '@/lib/supabase/client'
+import { revalidateWebsite } from '@/app/actions/revalidate'
 import { ImageUploader } from '@/components/admin/ImageUploader'
 import {
   Plus,
@@ -262,6 +263,8 @@ export default function AdminMemoriesPage() {
           },
         })
         .eq('id', 1)
+
+      await revalidateWebsite(['/', '/memories'])
     } catch (err) {
       console.error('Toggle featured failed:', err)
       loadMemories()
@@ -289,6 +292,7 @@ export default function AdminMemoriesPage() {
           supabase.from('memories').update({ display_order: m.display_order }).eq('id', m.id)
         )
       )
+      await revalidateWebsite(['/', '/memories'])
       setMessage({ type: 'success', text: 'Order updated successfully!' })
       setTimeout(() => setMessage(null), 2500)
     } catch (err) {
@@ -325,6 +329,7 @@ export default function AdminMemoriesPage() {
         }).catch((err) => console.warn('Cloudinary delete note:', err))
       }
 
+      await revalidateWebsite(['/', '/memories'])
       setMessage({ type: 'success', text: 'Memory fragment deleted' })
       setTimeout(() => setMessage(null), 3000)
     } catch (err: unknown) {
@@ -374,6 +379,7 @@ export default function AdminMemoriesPage() {
 
       if (error) throw error
 
+      await revalidateWebsite(['/', '/memories'])
       setMessage({ type: 'success', text: 'Memory fragment saved successfully!' })
       setTimeout(() => setMessage(null), 3000)
     } catch (err: unknown) {

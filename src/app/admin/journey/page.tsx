@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { revalidateWebsite } from '@/app/actions/revalidate'
 import { ImageUploader } from '@/components/admin/ImageUploader'
 import {
   Plus,
@@ -181,6 +182,7 @@ export default function AdminJourneyPage() {
         },
       }).eq('id', 1)
       if (error) throw error
+      await revalidateWebsite(['/', '/journey'])
       setFeaturedPoemId(poemId || null)
       setMessage({ type: 'success', text: 'Journey featured poem updated successfully!' })
       setTimeout(() => setMessage(null), 3000)
@@ -248,6 +250,7 @@ export default function AdminJourneyPage() {
           .eq('id', remaining[i].id)
       }
 
+      await revalidateWebsite(['/', '/journey'])
       setMessage({ type: 'success', text: `Deleted "${title}"` })
       loadEntries()
       setTimeout(() => setMessage(null), 3000)
@@ -273,6 +276,7 @@ export default function AdminJourneyPage() {
           .update({ display_order: entry.display_order })
           .eq('id', swapEntry.id),
       ])
+      await revalidateWebsite(['/', '/journey'])
       loadEntries()
     } catch (err) {
       console.error('Reorder error:', err)
@@ -310,6 +314,7 @@ export default function AdminJourneyPage() {
 
       if (error) throw error
 
+      await revalidateWebsite(['/', '/journey'])
       setMessage({ type: 'success', text: 'Journey milestone saved!' })
       setModalOpen(false)
       setEditingEntry(null)

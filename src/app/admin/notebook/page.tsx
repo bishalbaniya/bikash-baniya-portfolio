@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { revalidateWebsite } from '@/app/actions/revalidate'
 import { ImageUploader } from '@/components/admin/ImageUploader'
 import {
   Plus,
@@ -96,6 +97,7 @@ export default function AdminNotebookPage() {
     try {
       const { error } = await supabase.from('notebook').delete().eq('id', id)
       if (error) throw error
+      await revalidateWebsite(['/', '/notebook'])
       setMessage({ type: 'success', text: `Deleted "${title}"` })
       loadEntries()
       setTimeout(() => setMessage(null), 3000)
@@ -135,6 +137,7 @@ export default function AdminNotebookPage() {
 
       if (error) throw error
 
+      await revalidateWebsite(['/', '/notebook'])
       setMessage({ type: 'success', text: 'Notebook entry saved successfully!' })
       setModalOpen(false)
       setEditingEntry(null)

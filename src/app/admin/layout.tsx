@@ -16,8 +16,10 @@ import {
   X,
   Languages,
   Sliders,
+  RefreshCw,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import { revalidateWebsite } from '@/app/actions/revalidate'
 
 const navItems = [
   { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
@@ -39,7 +41,28 @@ export default function AdminLayout({
   const router = useRouter()
   const [userEmail, setUserEmail] = useState<string | null>(null)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [syncing, setSyncing] = useState(false)
+  const [syncMessage, setSyncMessage] = useState<string | null>(null)
   const supabase = createClient()
+
+  const handleSync = async () => {
+    setSyncing(true)
+    try {
+      const res = await revalidateWebsite()
+      if (res.success) {
+        setSyncMessage('Synced!')
+        setTimeout(() => setSyncMessage(null), 3000)
+      } else {
+        setSyncMessage('Error')
+        setTimeout(() => setSyncMessage(null), 3000)
+      }
+    } catch {
+      setSyncMessage('Error')
+      setTimeout(() => setSyncMessage(null), 3000)
+    } finally {
+      setSyncing(false)
+    }
+  }
 
   useEffect(() => {
     setMobileOpen(false)
@@ -139,6 +162,21 @@ export default function AdminLayout({
             )
           })}
 
+          <div className="pt-2">
+            <button
+              onClick={handleSync}
+              disabled={syncing}
+              className="flex w-full items-center justify-between rounded-lg border border-neutral-800 bg-neutral-900/90 px-3 py-2 text-xs font-medium text-amber-400 hover:bg-neutral-800 hover:border-amber-500/30 transition-all disabled:opacity-50"
+              title="Purge Vercel cache and instantly refresh live website"
+            >
+              <span className="flex items-center gap-2">
+                <RefreshCw className={`h-3.5 w-3.5 ${syncing ? 'animate-spin text-amber-300' : 'text-amber-400'}`} />
+                {syncing ? 'Purging Cache...' : syncMessage || 'Sync Live Site'}
+              </span>
+              <span className="text-[10px] text-neutral-500">Purge CDN</span>
+            </button>
+          </div>
+
           <div className="pt-3 border-t border-neutral-800 flex items-center justify-between px-1">
             <div className="min-w-0">
               <p className="text-[10px] text-neutral-500">Signed in as</p>
@@ -210,11 +248,24 @@ export default function AdminLayout({
           </div>
 
           {/* Footer info & logout */}
-          <div className="space-y-4 pt-6 border-t border-neutral-800">
+          <div className="space-y-3 pt-4 border-t border-neutral-800">
+            <button
+              onClick={handleSync}
+              disabled={syncing}
+              className="flex w-full items-center justify-between rounded-lg border border-neutral-800 bg-neutral-900/90 px-3 py-2 text-xs font-medium text-amber-400 hover:bg-neutral-800 hover:border-amber-500/30 transition-all disabled:opacity-50"
+              title="Purge Vercel cache and instantly refresh live website"
+            >
+              <span className="flex items-center gap-2">
+                <RefreshCw className={`h-3.5 w-3.5 ${syncing ? 'animate-spin text-amber-300' : 'text-amber-400'}`} />
+                {syncing ? 'Purging Cache...' : syncMessage || 'Sync Live Site'}
+              </span>
+              <span className="text-[10px] text-neutral-500">Purge CDN</span>
+            </button>
+
             <Link
               href="/"
               target="_blank"
-              className="flex items-center justify-between text-xs text-neutral-400 hover:text-neutral-200 transition-colors"
+              className="flex items-center justify-between text-xs text-neutral-400 hover:text-neutral-200 transition-colors px-1"
             >
               <span>View Live Website</span>
               <ExternalLink className="h-3.5 w-3.5" />
