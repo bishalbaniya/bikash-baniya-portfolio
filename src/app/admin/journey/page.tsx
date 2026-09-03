@@ -147,14 +147,14 @@ export default function AdminJourneyPage() {
       const [journeyRes, poemsRes, memoriesRes, notebookRes, profileRes] = await Promise.all([
         supabase.from('journey').select('*').order('display_order', { ascending: true }),
         supabase.from('poems').select('id,title,slug,language,written_location,first_line').order('display_order', { ascending: true }),
-        supabase.from('memories').select('id,title,location,category').order('display_order', { ascending: true }),
+        supabase.from('memories').select('id,title,location').order('display_order', { ascending: true }),
         supabase.from('notebook').select('id,title,slug').order('is_featured', { ascending: false }),
         supabase.from('profile').select('social_links').eq('id', 1).maybeSingle(),
       ])
       if (!ignore) {
         if (journeyRes.data) setEntries(journeyRes.data)
         if (poemsRes.data) setPoems(poemsRes.data as Poem[])
-        if (memoriesRes.data) setMemories(memoriesRes.data as Memory[])
+        if (memoriesRes.data) setMemories(memoriesRes.data as unknown as Memory[])
         if (notebookRes.data) setNotebook(notebookRes.data as NotebookEntry[])
         if (profileRes.data?.social_links && typeof profileRes.data.social_links === 'object' && !Array.isArray(profileRes.data.social_links)) {
           const meta = profileRes.data.social_links as Record<string, string>

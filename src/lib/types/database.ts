@@ -61,7 +61,6 @@ export interface Poem {
   title: string
   slug: string
   language: string
-  poem_type?: string | null
   first_line?: string | null
   full_poem: string
   cover_image?: string | null
@@ -82,7 +81,6 @@ export interface Memory {
   image: string
   date?: string | null
   location?: string | null
-  category: string
   quote_or_thought?: string | null
   is_featured: boolean
   display_order: number
@@ -217,7 +215,6 @@ export interface Database {
           title?: string
           slug?: string
           language?: string
-          poem_type?: string
           first_line?: string | null
           full_poem?: string
           cover_image?: string | null
@@ -234,7 +231,6 @@ export interface Database {
           title?: string
           slug?: string
           language?: string
-          poem_type?: string
           first_line?: string | null
           full_poem?: string
           cover_image?: string | null
@@ -257,7 +253,6 @@ export interface Database {
           image?: string
           date?: string | null
           location?: string | null
-          category?: string
           quote_or_thought?: string | null
           is_featured?: boolean
           display_order?: number
@@ -271,7 +266,6 @@ export interface Database {
           image?: string
           date?: string | null
           location?: string | null
-          category?: string
           quote_or_thought?: string | null
           is_featured?: boolean
           display_order?: number

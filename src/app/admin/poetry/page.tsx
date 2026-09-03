@@ -119,7 +119,6 @@ export default function AdminPoetryPage() {
       title: '',
       slug: '',
       language: 'ne',
-      poem_type: 'poem',
       first_line: '',
       full_poem: '',
       audio_url: '',
@@ -325,7 +324,6 @@ export default function AdminPoetryPage() {
 
       const payload = {
         ...editingPoem,
-        poem_type: editingPoem.poem_type || 'poem',
         slug,
         translations: cleanTranslations,
         updated_at: new Date().toISOString(),

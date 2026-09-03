@@ -170,7 +170,6 @@ export default function AdminMemoriesPage() {
       image: '',
       date: '',
       location: '',
-      category: 'general',
       quote_or_thought: '',
       is_featured: false,
       display_order: memories.length + 1,

@@ -139,7 +139,6 @@ async function seed() {
     {
       title: 'मनाहारी',
       slug: 'manahari',
-      poem_type: 'poem',
       language: 'ne',
       first_line: 'घरको छाना, मा बाच्छेको आवाज़...',
       full_poem: 'मनाहारीको घाँसको मैदानमा\nबिरुवाहरूले बोकेका सपनाहरू\nकोशीको किनारमा\nम बाँच्दैछु —\n\nकुनै मानिसले सोच्दैन\nकि यो सानो ठाउँले\nकति ठूलो सारांश बुझाउँछ\nआफैंमा।',
@@ -150,7 +149,6 @@ async function seed() {
     {
       title: 'Lines in Transit',
       slug: 'lines-in-transit',
-      poem_type: 'poem',
       language: 'en',
       first_line: 'Between two stations, the city begins to hum differently.',
       full_poem: 'Between two stations, the city begins to hum differently.\nThe characters on the signs I still cannot fully read\nbecome a kind of music.\n\nI carry the weight of a name\nthat locals pronounce with ease\nwhile I practice its syllables\nlike a prayer I have not yet memorized.',
@@ -161,7 +159,6 @@ async function seed() {
     {
       title: 'गजल — आधा सपना',
       slug: 'aadi-sapana',
-      poem_type: 'ghazal',
       language: 'ne',
       first_line: 'आधा सपना बाँचेर आधा सपना बोकेर...',
       full_poem: 'आधा सपना बाँचेर आधा सपना बोकेर\nमनाहारीको बाटोमा बसेको छु —\n\nयादहरूको किताब खारिको झल्किन्छ\nपानीको बाटोमा बसेर सपनाहरू सुनाउँछु।',

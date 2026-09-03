@@ -10,7 +10,6 @@ const fallbackMemoryDocs: Memory[] = dummyGalleryItems.map((m) => ({
   image: typeof m.image === 'object' && m.image && 'url' in m.image ? (m.image.url as string) : '',
   date: m.capturedAt,
   location: m.location,
-  category: m.category,
   quote_or_thought: m.quoteOrThought,
   is_featured: m.featured,
   display_order: m.displayOrder,
