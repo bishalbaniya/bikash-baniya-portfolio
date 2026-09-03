@@ -1,34 +1,10 @@
 import { cache } from 'react'
 import { createPublicClient, createClient, isSupabaseConfigured } from '../supabase/server'
 import type { JourneyEntry, Poem, Memory, NotebookEntry } from '../types/database'
-import { dummyJourneyEntries } from '../dummy-content'
-
-const fallbackJourneyDocs: JourneyEntry[] = dummyJourneyEntries.map((e) => ({
-  id: String(e.id),
-  year: e.yearLabel,
-  chapter: e.chapter,
-  title: e.title,
-  slug: e.slug,
-  short_story: e.summary,
-  full_story: typeof e.story === 'string' ? e.story : e.summary,
-  location: e.location,
-  institution: e.institution,
-  academic_result_label: (e as { academicResult?: { label?: string; value?: string } }).academicResult?.label,
-  academic_result_value: (e as { academicResult?: { label?: string; value?: string } }).academicResult?.value,
-  cover_image: typeof e.primaryImage === 'object' && e.primaryImage && 'url' in e.primaryImage ? (e.primaryImage.url as string) : undefined,
-  gallery_images: [],
-  related_memories: [],
-  related_poems: [],
-  related_notebook: [],
-  display_order: e.displayOrder,
-  is_featured: e.featured,
-  created_at: e.createdAt,
-  updated_at: e.updatedAt,
-})) as JourneyEntry[]
 
 export const getJourneyEntries = cache(async function getJourneyEntries(): Promise<{ docs: JourneyEntry[]; totalDocs: number }> {
   if (!isSupabaseConfigured()) {
-    return { docs: fallbackJourneyDocs, totalDocs: fallbackJourneyDocs.length }
+    return { docs: [], totalDocs: 0 }
   }
   try {
     const supabase = createPublicClient()
@@ -36,19 +12,21 @@ export const getJourneyEntries = cache(async function getJourneyEntries(): Promi
       .from('journey')
       .select('*')
       .order('display_order', { ascending: true })
-    if (error || !data || data.length === 0) {
-      return { docs: fallbackJourneyDocs, totalDocs: fallbackJourneyDocs.length }
+
+    if (error) {
+      console.error('[getJourneyEntries] Error:', error.message)
+      return { docs: [], totalDocs: 0 }
     }
-    return { docs: data as JourneyEntry[], totalDocs: data.length }
+    return { docs: (data || []) as JourneyEntry[], totalDocs: data?.length || 0 }
   } catch (error) {
     console.error('[getJourneyEntries] Error:', error)
-    return { docs: fallbackJourneyDocs, totalDocs: fallbackJourneyDocs.length }
+    return { docs: [], totalDocs: 0 }
   }
 })
 
 export const getJourneyEntryBySlug = cache(async function getJourneyEntryBySlug(slug: string): Promise<JourneyEntry | null> {
   if (!isSupabaseConfigured()) {
-    return fallbackJourneyDocs.find((e) => e.slug === slug) || null
+    return null
   }
   try {
     const supabase = createPublicClient()
@@ -58,8 +36,7 @@ export const getJourneyEntryBySlug = cache(async function getJourneyEntryBySlug(
       .eq('slug', slug)
       .maybeSingle()
     if (error || !data) {
-      const { docs } = await getJourneyEntries()
-      return docs.find((e) => e.slug === slug) || null
+      return null
     }
     return data as JourneyEntry
   } catch (error) {

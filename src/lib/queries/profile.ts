@@ -1,7 +1,6 @@
 import { cache } from 'react'
 import { createPublicClient, createClient, isSupabaseConfigured } from '../supabase/server'
 import type { Profile } from '../types/database'
-import { dummyProfile } from '../dummy-content'
 
 export const getProfile = cache(async function getProfile(): Promise<Profile | null> {
   if (!isSupabaseConfigured()) {

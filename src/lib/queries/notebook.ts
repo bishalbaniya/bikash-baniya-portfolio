@@ -1,25 +1,10 @@
 import { cache } from 'react'
 import { createPublicClient, createClient, isSupabaseConfigured } from '../supabase/server'
 import type { NotebookEntry } from '../types/database'
-import { dummyNotebookEntries } from '../dummy-content'
-
-const fallbackNotebookDocs: NotebookEntry[] = dummyNotebookEntries.map((n) => ({
-  id: String(n.id),
-  title: n.title,
-  slug: n.slug,
-  content: n.content,
-  cover_image: undefined,
-  date: n.entryDate,
-  location: n.location,
-  language: n.language,
-  is_featured: n.featured,
-  created_at: n.createdAt,
-  updated_at: n.updatedAt,
-})) as NotebookEntry[]
 
 export const getNotebookEntries = cache(async function getNotebookEntries(): Promise<{ docs: NotebookEntry[]; totalDocs: number }> {
   if (!isSupabaseConfigured()) {
-    return { docs: fallbackNotebookDocs, totalDocs: fallbackNotebookDocs.length }
+    return { docs: [], totalDocs: 0 }
   }
 
   try {
@@ -29,20 +14,21 @@ export const getNotebookEntries = cache(async function getNotebookEntries(): Pro
       .select('*')
       .order('created_at', { ascending: false })
 
-    if (error || !data || data.length === 0) {
-      return { docs: fallbackNotebookDocs, totalDocs: fallbackNotebookDocs.length }
+    if (error) {
+      console.error('[getNotebookEntries] Error fetching notebook:', error.message)
+      return { docs: [], totalDocs: 0 }
     }
 
-    return { docs: data as NotebookEntry[], totalDocs: data.length }
+    return { docs: (data || []) as NotebookEntry[], totalDocs: data?.length || 0 }
   } catch (error) {
     console.error('[getNotebookEntries] Error fetching notebook:', error)
-    return { docs: fallbackNotebookDocs, totalDocs: fallbackNotebookDocs.length }
+    return { docs: [], totalDocs: 0 }
   }
 })
 
 export const getNotebookEntryBySlug = cache(async function getNotebookEntryBySlug(slug: string): Promise<NotebookEntry | null> {
   if (!isSupabaseConfigured()) {
-    return fallbackNotebookDocs.find((n) => n.slug === slug) || null
+    return null
   }
 
   try {
@@ -54,21 +40,19 @@ export const getNotebookEntryBySlug = cache(async function getNotebookEntryBySlu
       .maybeSingle()
 
     if (error || !data) {
-      const { docs } = await getNotebookEntries()
-      return docs.find((n) => n.slug === slug) || null
+      return null
     }
 
     return data as NotebookEntry
   } catch (error) {
     console.error('[getNotebookEntryBySlug] Error:', error)
-    return fallbackNotebookDocs.find((n) => n.slug === slug) || null
+    return null
   }
 })
 
 export const getFeaturedNotebookEntries = cache(async function getFeaturedNotebookEntries(): Promise<{ docs: NotebookEntry[]; totalDocs: number }> {
   if (!isSupabaseConfigured()) {
-    const featured = fallbackNotebookDocs.filter((n) => n.is_featured)
-    return { docs: featured.length > 0 ? featured : fallbackNotebookDocs.slice(0, 6), totalDocs: featured.length }
+    return { docs: [], totalDocs: 0 }
   }
 
   try {
@@ -79,15 +63,15 @@ export const getFeaturedNotebookEntries = cache(async function getFeaturedNotebo
       .eq('is_featured', true)
       .order('created_at', { ascending: false })
 
-    if (error || !data || data.length === 0) {
-      const all = await getNotebookEntries()
-      return { docs: all.docs.slice(0, 6), totalDocs: all.docs.length }
+    if (error) {
+      console.error('[getFeaturedNotebookEntries] Error:', error.message)
+      return { docs: [], totalDocs: 0 }
     }
 
-    return { docs: data as NotebookEntry[], totalDocs: data.length }
+    return { docs: (data || []) as NotebookEntry[], totalDocs: data?.length || 0 }
   } catch (error) {
     console.error('[getFeaturedNotebookEntries] Error:', error)
-    return { docs: fallbackNotebookDocs.slice(0, 6), totalDocs: fallbackNotebookDocs.length }
+    return { docs: [], totalDocs: 0 }
   }
 })
 

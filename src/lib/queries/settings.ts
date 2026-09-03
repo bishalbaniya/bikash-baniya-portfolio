@@ -1,6 +1,5 @@
 import { cache } from 'react'
 import { createPublicClient, createClient, isSupabaseConfigured } from '../supabase/server'
-import { dummySiteSettings } from '../dummy-content'
 
 export interface SiteSettings {
   id?: number
@@ -26,15 +25,6 @@ export interface SiteSettings {
     metaDescription?: string
     socialImage?: string | null
   }
-}
-
-const fallbackSettings: SiteSettings = {
-  ...dummySiteSettings,
-  site_title: 'Bikash Baniya · Digital Journey & Personal Archive',
-  site_description: 'A quiet digital memory archive, poetry collection, and personal journey of Bikash Baniya.',
-  background_music_url: '/audio/ambient/calm-journal.mp3',
-  default_music_volume: 0.25,
-  contact_email: 'bikashbaniya.kr@gmail.com',
 }
 
 export const getSiteSettings = cache(async function getSiteSettings(): Promise<SiteSettings | null> {
