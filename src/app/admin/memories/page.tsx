@@ -363,7 +363,9 @@ export default function AdminMemoriesPage() {
         const res = await supabase.from('memories').update(payload).eq('id', currentEditing.id)
         error = res.error
       } else {
-        const res = await supabase.from('memories').insert([payload]).select().single()
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { id: _ignored, ...insertPayload } = payload
+        const res = await supabase.from('memories').insert([insertPayload]).select().single()
         error = res.error
         if (res.data) {
           setMemories((prev) => [...prev, res.data as Memory])

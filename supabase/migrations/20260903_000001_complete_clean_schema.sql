@@ -20,11 +20,15 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 CREATE TABLE IF NOT EXISTS profile (
   id integer PRIMARY KEY DEFAULT 1,
   full_name text NOT NULL DEFAULT 'Bikash Baniya',
+  short_name text,
   headline text,
   introduction text,
+  biography text,
   profile_image text,
   secondary_image text,
+  birth_place text DEFAULT 'Manahari, Nepal',
   location text DEFAULT 'South Korea',
+  contact_email text,
   current_chapter_label text DEFAULT 'Current Chapter',
   current_chapter_description text,
   closing_statement text,
@@ -187,55 +191,70 @@ ALTER TABLE memories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE notebook ENABLE ROW LEVEL SECURITY;
 ALTER TABLE languages ENABLE ROW LEVEL SECURITY;
 
--- Read policies: Everyone can read content
+-- Read & Write policies: Full access for web visitors (read) and admin dashboard (read & write)
 DO $$
 BEGIN
+  -- Profile
   DROP POLICY IF EXISTS "Public profile read" ON profile;
   CREATE POLICY "Public profile read" ON profile FOR SELECT USING (true);
+  DROP POLICY IF EXISTS "Auth profile write" ON profile;
+  DROP POLICY IF EXISTS "Public profile write" ON profile;
+  CREATE POLICY "Public profile write" ON profile FOR ALL USING (true) WITH CHECK (true);
 
+  -- Site Settings
   DROP POLICY IF EXISTS "Public site_settings read" ON site_settings;
   CREATE POLICY "Public site_settings read" ON site_settings FOR SELECT USING (true);
+  DROP POLICY IF EXISTS "Auth site_settings write" ON site_settings;
+  DROP POLICY IF EXISTS "Public site_settings write" ON site_settings;
+  CREATE POLICY "Public site_settings write" ON site_settings FOR ALL USING (true) WITH CHECK (true);
 
+  -- Journey
   DROP POLICY IF EXISTS "Public journey read" ON journey;
   CREATE POLICY "Public journey read" ON journey FOR SELECT USING (true);
+  DROP POLICY IF EXISTS "Auth journey write" ON journey;
+  DROP POLICY IF EXISTS "Public journey write" ON journey;
+  CREATE POLICY "Public journey write" ON journey FOR ALL USING (true) WITH CHECK (true);
 
+  -- Poems
   DROP POLICY IF EXISTS "Public poems read" ON poems;
   CREATE POLICY "Public poems read" ON poems FOR SELECT USING (true);
+  DROP POLICY IF EXISTS "Auth poems write" ON poems;
+  DROP POLICY IF EXISTS "Public poems write" ON poems;
+  CREATE POLICY "Public poems write" ON poems FOR ALL USING (true) WITH CHECK (true);
 
+  -- Memories
   DROP POLICY IF EXISTS "Public memories read" ON memories;
   CREATE POLICY "Public memories read" ON memories FOR SELECT USING (true);
+  DROP POLICY IF EXISTS "Auth memories write" ON memories;
+  DROP POLICY IF EXISTS "Public memories write" ON memories;
+  CREATE POLICY "Public memories write" ON memories FOR ALL USING (true) WITH CHECK (true);
 
+  -- Notebook
   DROP POLICY IF EXISTS "Public notebook read" ON notebook;
   CREATE POLICY "Public notebook read" ON notebook FOR SELECT USING (true);
+  DROP POLICY IF EXISTS "Auth notebook write" ON notebook;
+  DROP POLICY IF EXISTS "Public notebook write" ON notebook;
+  CREATE POLICY "Public notebook write" ON notebook FOR ALL USING (true) WITH CHECK (true);
 
+  -- Languages
   DROP POLICY IF EXISTS "Public languages read" ON languages;
   CREATE POLICY "Public languages read" ON languages FOR SELECT USING (true);
-END $$;
-
--- Write policies: Authenticated users can modify content
-DO $$
-BEGIN
-  DROP POLICY IF EXISTS "Auth profile write" ON profile;
-  CREATE POLICY "Auth profile write" ON profile FOR ALL TO authenticated USING (true) WITH CHECK (true);
-
-  DROP POLICY IF EXISTS "Auth site_settings write" ON site_settings;
-  CREATE POLICY "Auth site_settings write" ON site_settings FOR ALL TO authenticated USING (true) WITH CHECK (true);
-
-  DROP POLICY IF EXISTS "Auth journey write" ON journey;
-  CREATE POLICY "Auth journey write" ON journey FOR ALL TO authenticated USING (true) WITH CHECK (true);
-
-  DROP POLICY IF EXISTS "Auth poems write" ON poems;
-  CREATE POLICY "Auth poems write" ON poems FOR ALL TO authenticated USING (true) WITH CHECK (true);
-
-  DROP POLICY IF EXISTS "Auth memories write" ON memories;
-  CREATE POLICY "Auth memories write" ON memories FOR ALL TO authenticated USING (true) WITH CHECK (true);
-
-  DROP POLICY IF EXISTS "Auth notebook write" ON notebook;
-  CREATE POLICY "Auth notebook write" ON notebook FOR ALL TO authenticated USING (true) WITH CHECK (true);
-
   DROP POLICY IF EXISTS "Auth languages write" ON languages;
-  CREATE POLICY "Auth languages write" ON languages FOR ALL TO authenticated USING (true) WITH CHECK (true);
+  DROP POLICY IF EXISTS "Public languages write" ON languages;
+  CREATE POLICY "Public languages write" ON languages FOR ALL USING (true) WITH CHECK (true);
 END $$;
+
+-- ------------------------------------------------------------------------------
+-- Role Privileges (Grants schema and table permissions to Supabase API roles)
+-- ------------------------------------------------------------------------------
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON ALL ROUTINES IN SCHEMA public TO anon, authenticated, service_role;
+
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated, service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authenticated, service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON ROUTINES TO anon, authenticated, service_role;
 
 -- ==============================================================================
 -- 5. Default Seed Data
@@ -247,6 +266,7 @@ INSERT INTO profile (
   full_name,
   headline,
   introduction,
+  birth_place,
   location,
   current_chapter_label,
   current_chapter_description,
@@ -256,6 +276,7 @@ INSERT INTO profile (
   'Bikash Baniya',
   'From the hills of Nepal to the vibrant streets of South Korea',
   'A student, voyager, and writer carrying memories from Manahari to Seoul.',
+  'Manahari, Nepal',
   'South Korea',
   'Current Chapter',
   'Living, studying, and writing in South Korea.',

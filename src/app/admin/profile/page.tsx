@@ -75,8 +75,12 @@ export default function AdminProfilePage() {
           .maybeSingle()
 
         if (data) {
-          setProfile(data)
-          setInitialProfile(data)
+          const resolved = {
+            ...data,
+            full_name: data.full_name || 'Bikash Baniya',
+          }
+          setProfile(resolved)
+          setInitialProfile(resolved)
           if (data.social_links && typeof data.social_links === 'object' && !Array.isArray(data.social_links)) {
             const meta = data.social_links as Record<string, string>
             if (meta.chapter_badge !== undefined) {
@@ -96,8 +100,19 @@ export default function AdminProfilePage() {
               setInitialChapterSublocation(meta.chapter_sublocation)
             }
           }
-        } else if (error) {
-          console.warn('Profile fetch note:', error.message)
+        } else {
+          const fallbackProfile: Profile = {
+            id: 1,
+            full_name: 'Bikash Baniya',
+            location: 'South Korea',
+            current_chapter_label: 'Current Chapter',
+            current_chapter_description: 'Living, studying, and writing in South Korea.',
+          }
+          setProfile(fallbackProfile)
+          setInitialProfile(fallbackProfile)
+          if (error) {
+            console.warn('Profile fetch note:', error.message)
+          }
         }
       } catch (err) {
         console.error('Failed to load profile:', err)
@@ -114,22 +129,23 @@ export default function AdminProfilePage() {
     setMessage(null)
 
     try {
-      // Fast partial update: only send fields that actually changed
+      const fullName = (profile.full_name || initialProfile.full_name || 'Bikash Baniya').trim()
       const payload: Record<string, unknown> = {
+        id: 1,
+        full_name: fullName,
         updated_at: new Date().toISOString(),
       }
 
-      if (profile.full_name !== initialProfile.full_name) payload.full_name = profile.full_name
-      if (profile.short_name !== initialProfile.short_name) payload.short_name = profile.short_name
-      if (profile.introduction !== initialProfile.introduction) payload.introduction = profile.introduction
-      if (profile.biography !== initialProfile.biography) payload.biography = profile.biography
-      if (profile.current_chapter_label !== initialProfile.current_chapter_label) payload.current_chapter_label = profile.current_chapter_label
-      if (profile.current_chapter_description !== initialProfile.current_chapter_description) payload.current_chapter_description = profile.current_chapter_description
-      if (profile.birth_place !== initialProfile.birth_place) payload.birth_place = profile.birth_place
-      if (profile.location !== initialProfile.location) payload.location = profile.location
-      if (profile.contact_email !== initialProfile.contact_email) payload.contact_email = profile.contact_email
-      if (profile.profile_image !== initialProfile.profile_image) payload.profile_image = profile.profile_image
-      if (profile.secondary_image !== initialProfile.secondary_image) payload.secondary_image = profile.secondary_image
+      if (profile.short_name !== undefined) payload.short_name = profile.short_name
+      if (profile.introduction !== undefined) payload.introduction = profile.introduction
+      if (profile.biography !== undefined) payload.biography = profile.biography
+      if (profile.current_chapter_label !== undefined) payload.current_chapter_label = profile.current_chapter_label
+      if (profile.current_chapter_description !== undefined) payload.current_chapter_description = profile.current_chapter_description
+      if (profile.birth_place !== undefined) payload.birth_place = profile.birth_place
+      if (profile.location !== undefined) payload.location = profile.location
+      if (profile.contact_email !== undefined) payload.contact_email = profile.contact_email
+      if (profile.profile_image !== undefined) payload.profile_image = profile.profile_image
+      if (profile.secondary_image !== undefined) payload.secondary_image = profile.secondary_image
 
       const chaptersChanged =
         chapterBadge !== initialChapterBadge ||
@@ -137,7 +153,7 @@ export default function AdminProfilePage() {
         chapterStatus !== initialChapterStatus ||
         chapterSublocation !== initialChapterSublocation
 
-      if (chaptersChanged) {
+      if (chaptersChanged || !profile.social_links) {
         payload.social_links = {
           ...(typeof profile.social_links === 'object' && !Array.isArray(profile.social_links)
             ? profile.social_links
@@ -149,11 +165,13 @@ export default function AdminProfilePage() {
         }
       }
 
-      const { error } = await supabase.from('profile').update(payload).eq('id', 1)
+      const { error } = await supabase.from('profile').upsert(payload)
 
       if (error) throw error
 
-      setInitialProfile({ ...profile })
+      const updated = { ...profile, full_name: fullName }
+      setProfile(updated)
+      setInitialProfile(updated)
       setInitialChapterBadge(chapterBadge)
       setInitialChapterSubtitle(chapterSubtitle)
       setInitialChapterStatus(chapterStatus)
@@ -229,7 +247,6 @@ export default function AdminProfilePage() {
               </label>
               <input
                 type="text"
-                required
                 value={profile.full_name || ''}
                 onChange={(e) => setProfile({ ...profile, full_name: e.target.value })}
                 className="w-full rounded-lg border border-neutral-700 bg-neutral-950/80 px-3.5 py-2.5 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
