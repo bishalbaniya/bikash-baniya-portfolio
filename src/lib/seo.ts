@@ -8,6 +8,7 @@ type SeoImage = {
 
 type SeoOptions = {
   title: string
+  absoluteTitle?: boolean
   description?: string | null | undefined
   image?: SeoImage
   url?: string
@@ -72,7 +73,7 @@ export function buildMetadata(options: SeoOptions): Metadata {
   }
 
   return {
-    title,
+    title: options.absoluteTitle ? { absolute: title.trim() } : title.trim(),
     description: normalizedDescription,
     ...(metadataBase
       ? {

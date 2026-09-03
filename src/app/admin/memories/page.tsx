@@ -111,32 +111,36 @@ export default function AdminMemoriesPage() {
     }
   }, [supabase])
 
-  // Drag Auto-Scroll Effect: scrolls smoothly when dragging near top or bottom edges of viewport, and supports mouse wheel
+  // Drag Auto-Scroll Effect: fast smooth scroll when dragging near edges, and wheel scrolling
   useEffect(() => {
     if (draggedIndex === null) return
 
     let animationFrameId: number | null = null
     let scrollSpeed = 0
 
-    const handleWindowDragOver = (e: DragEvent) => {
+    const handleDragOver = (e: DragEvent) => {
       e.preventDefault()
-      const threshold = 140
+      if (e.dataTransfer) {
+        e.dataTransfer.dropEffect = 'move'
+      }
+
+      const threshold = 220
       const y = e.clientY
       const height = window.innerHeight
 
-      if (y < threshold) {
+      if (y > 0 && y < threshold) {
         const factor = (threshold - y) / threshold
-        scrollSpeed = -Math.max(6, Math.min(28, Math.round(factor * 28)))
-      } else if (y > height - threshold) {
+        scrollSpeed = -Math.round(10 + Math.pow(factor, 1.3) * 50)
+      } else if (y > height - threshold && y <= height) {
         const factor = (y - (height - threshold)) / threshold
-        scrollSpeed = Math.max(6, Math.min(28, Math.round(factor * 28)))
+        scrollSpeed = Math.round(10 + Math.pow(factor, 1.3) * 50)
       } else {
         scrollSpeed = 0
       }
     }
 
-    const handleWindowWheel = (e: WheelEvent) => {
-      window.scrollBy({ top: e.deltaY, behavior: 'auto' })
+    const handleWheel = (e: WheelEvent) => {
+      window.scrollBy(0, e.deltaY * 1.5)
     }
 
     const scrollLoop = () => {
@@ -147,13 +151,15 @@ export default function AdminMemoriesPage() {
     }
 
     animationFrameId = requestAnimationFrame(scrollLoop)
-    window.addEventListener('dragover', handleWindowDragOver)
-    window.addEventListener('wheel', handleWindowWheel, { passive: false })
+    document.addEventListener('dragover', handleDragOver, { capture: true, passive: false })
+    window.addEventListener('wheel', handleWheel, { capture: true, passive: true })
+    document.addEventListener('wheel', handleWheel, { capture: true, passive: true })
 
     return () => {
       if (animationFrameId !== null) cancelAnimationFrame(animationFrameId)
-      window.removeEventListener('dragover', handleWindowDragOver)
-      window.removeEventListener('wheel', handleWindowWheel)
+      document.removeEventListener('dragover', handleDragOver, { capture: true } as EventListenerOptions)
+      window.removeEventListener('wheel', handleWheel, { capture: true } as EventListenerOptions)
+      document.removeEventListener('wheel', handleWheel, { capture: true } as EventListenerOptions)
     }
   }, [draggedIndex])
 
@@ -466,9 +472,9 @@ export default function AdminMemoriesPage() {
                 setDraggedIndex(null)
                 setDragOverIndex(null)
               }}
-              className={`group relative overflow-hidden rounded-xl border bg-neutral-900/60 p-4 transition-all flex flex-col justify-between cursor-grab active:cursor-grabbing ${
+              className={`group relative overflow-hidden rounded-xl border bg-neutral-900/60 p-4 transition-all flex flex-col justify-between cursor-grab active:cursor-grabbing select-none ${
                 draggedIndex === index
-                  ? 'opacity-40 scale-95 border-dashed border-amber-500/60'
+                  ? 'opacity-40 scale-95 border-dashed border-amber-500/60 ring-2 ring-amber-500/20'
                   : dragOverIndex === index
                   ? 'border-amber-400 ring-2 ring-amber-400/40 bg-neutral-800'
                   : 'border-neutral-800 hover:border-neutral-700 hover:bg-neutral-900'
@@ -476,22 +482,23 @@ export default function AdminMemoriesPage() {
             >
               <div>
                 {/* Image Preview - Natural Aspect Ratio Container */}
-                <div className="relative w-full overflow-hidden rounded-lg bg-neutral-950/80 border border-neutral-800 flex items-center justify-center p-2 min-h-[160px] max-h-[260px]">
+                <div className="relative w-full overflow-hidden rounded-lg bg-neutral-950/80 border border-neutral-800 flex items-center justify-center p-2 min-h-[160px] max-h-[260px] select-none pointer-events-none">
                   {memory.image ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={memory.image}
                       alt={memory.title || 'Memory'}
-                      className="max-h-[240px] w-auto max-w-full object-contain rounded transition-transform group-hover:scale-[1.02]"
+                      draggable={false}
+                      className="max-h-[240px] w-auto max-w-full object-contain rounded transition-transform group-hover:scale-[1.02] pointer-events-none select-none"
                     />
                   ) : (
-                    <div className="flex h-32 items-center justify-center text-xs text-neutral-600">
+                    <div className="flex h-32 items-center justify-center text-xs text-neutral-600 select-none pointer-events-none">
                       No image
                     </div>
                   )}
 
                   {/* Action Buttons */}
-                  <div className="absolute top-2 right-2 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="absolute top-2 right-2 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-auto">
                     <button
                       onClick={() => handleOpenEdit(memory)}
                       className="rounded-lg bg-neutral-900/90 p-1.5 text-neutral-200 border border-neutral-700/60 backdrop-blur hover:bg-neutral-800 hover:text-amber-400 transition-colors"

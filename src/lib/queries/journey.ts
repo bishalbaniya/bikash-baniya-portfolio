@@ -92,7 +92,7 @@ export async function getJourneyRelatedContent(entry: JourneyEntry): Promise<Jou
     const supabase = createPublicClient()
     const [poemsRes, memoriesRes, notebookRes] = await Promise.all([
       poemIds.length > 0
-        ? supabase.from('poems').select('id,title,slug,language,poem_type,first_line,audio_url,written_at,written_location,display_order,homepage_featured,full_poem').in('id', poemIds)
+        ? supabase.from('poems').select('id,title,slug,language,first_line,audio_url,written_at,written_location,display_order,homepage_featured,full_poem').in('id', poemIds)
         : Promise.resolve({ data: [] as Poem[] }),
       memoryIds.length > 0
         ? supabase.from('memories').select('*').in('id', memoryIds)

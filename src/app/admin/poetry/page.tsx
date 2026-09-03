@@ -119,7 +119,7 @@ export default function AdminPoetryPage() {
       title: '',
       slug: '',
       language: 'ne',
-      poem_type: '',
+      poem_type: 'poem',
       first_line: '',
       full_poem: '',
       audio_url: '',
@@ -325,6 +325,7 @@ export default function AdminPoetryPage() {
 
       const payload = {
         ...editingPoem,
+        poem_type: editingPoem.poem_type || 'poem',
         slug,
         translations: cleanTranslations,
         updated_at: new Date().toISOString(),
@@ -465,11 +466,6 @@ export default function AdminPoetryPage() {
                     <p className="text-xs text-neutral-500 truncate mt-0.5">{poem.first_line}</p>
                   )}
                   <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                    {poem.poem_type && (
-                      <span className="rounded bg-neutral-800 px-1.5 py-0.5 text-[10px] text-neutral-300 font-medium">
-                        {poem.poem_type}
-                      </span>
-                    )}
                     <span className="rounded bg-neutral-800/60 px-1.5 py-0.5 text-[10px] text-neutral-400 uppercase font-mono">
                       {poem.language}
                     </span>
@@ -691,36 +687,21 @@ export default function AdminPoetryPage() {
                   </div>
 
                   {/* Language + Type */}
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-                        Original Language
-                      </label>
-                      <select
-                        value={editingPoem.language || 'ne'}
-                        onChange={(e) => setEditingPoem({ ...editingPoem, language: e.target.value })}
-                        className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
-                      >
-                        {dbLanguages.map((opt) => (
-                          <option key={opt.code} value={opt.code}>
-                            {opt.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-                        Type <span className="text-neutral-600 normal-case font-normal">(poem, ghazal, etc.)</span>
-                      </label>
-                      <input
-                        type="text"
-                        value={editingPoem.poem_type || ''}
-                        onChange={(e) => setEditingPoem({ ...editingPoem, poem_type: e.target.value })}
-                        className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
-                        placeholder="poem / ghazal / free verse…"
-                      />
-                    </div>
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
+                      Original Language
+                    </label>
+                    <select
+                      value={editingPoem.language || 'ne'}
+                      onChange={(e) => setEditingPoem({ ...editingPoem, language: e.target.value })}
+                      className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
+                    >
+                      {dbLanguages.map((opt) => (
+                        <option key={opt.code} value={opt.code}>
+                          {opt.name}
+                        </option>
+                      ))}
+                    </select>
                   </div>
 
                   {/* First Line */}

@@ -29,7 +29,8 @@ export async function generateMetadata(): Promise<Metadata> {
 		"A personal website of Bikash Baniya's journey, poems, and memories.";
 
 	return buildMetadata({
-		title: `${profile?.full_name || "Bikash Baniya"} `,
+		title: profile?.full_name?.trim() || "Bikash Baniya",
+		absoluteTitle: true,
 		description,
 		url: "/",
 		image: heroImage

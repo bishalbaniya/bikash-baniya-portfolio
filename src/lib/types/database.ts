@@ -61,7 +61,7 @@ export interface Poem {
   title: string
   slug: string
   language: string
-  poem_type: string
+  poem_type?: string | null
   first_line?: string | null
   full_poem: string
   cover_image?: string | null

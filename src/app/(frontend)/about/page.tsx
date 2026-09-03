@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const portrait = profile?.secondary_image || profile?.profile_image || undefined
 
   return buildMetadata({
-    title: 'About | Bikash Baniya',
+    title: 'About',
     description,
     url: '/about',
     image: portrait

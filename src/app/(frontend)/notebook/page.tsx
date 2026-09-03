@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = settings?.siteDescription || 'Small thoughts and observations collected along the way.'
 
   return buildMetadata({
-    title: 'Notebook | Bikash Baniya',
+    title: 'Notebook',
     description,
     url: '/notebook',
     type: 'website',

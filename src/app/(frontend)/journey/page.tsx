@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
     settings?.siteDescription ||
     'The journey of Bikash Baniya from Manahari through school, study, poetry and the chapters still unfolding.'
   return buildMetadata({
-    title: 'Journey | Bikash Baniya',
+    title: 'Journey',
     description,
     url: '/journey',
     type: 'website',

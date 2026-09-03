@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 		"Poems and ghazals written across different chapters of my journey.";
 
 	return buildMetadata({
-		title: "Poetry | Bikash Baniya",
+		title: "Poetry",
 		description,
 		url: "/poetry",
 		type: "website",
