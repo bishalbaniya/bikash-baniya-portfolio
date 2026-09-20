@@ -102,13 +102,13 @@ export default function AdminLayout({
 
   // If on login page, don't show admin chrome
   if (pathname === '/admin/login') {
-    return <div className="min-h-[100dvh] bg-neutral-950 text-neutral-100 overflow-x-hidden">{children}</div>
+    return <div className="min-h-[100dvh] bg-neutral-950 text-neutral-100 overflow-x-clip">{children}</div>
   }
 
   return (
-    <div className="min-h-[100dvh] bg-neutral-950 text-neutral-100 overflow-x-hidden flex flex-col">
+    <div className="fixed inset-0 bg-neutral-950 text-neutral-100 flex flex-col z-0">
       {/* ── Mobile Top Bar ── */}
-      <header className="flex items-center justify-between border-b border-neutral-800 bg-neutral-900/80 backdrop-blur-sm px-4 py-3 md:hidden sticky top-0 z-40">
+      <header className="flex items-center justify-between border-b border-neutral-800 bg-neutral-900/80 backdrop-blur-sm px-4 py-3 md:hidden shrink-0 z-40">
         <Link href="/admin" className="flex items-center gap-2">
           <span className="font-display text-lg font-medium tracking-tight text-neutral-100">
             Bikash{' '}
@@ -205,9 +205,9 @@ export default function AdminLayout({
       )}
 
       {/* ── Content Layout ── */}
-      <div className="flex-1 flex flex-col md:flex-row md:h-[calc(100vh-0px)] md:overflow-hidden">
+      <div className="flex-1 flex flex-col md:flex-row min-h-0">
         {/* Sidebar — desktop only */}
-        <aside className="hidden md:flex w-60 border-r border-neutral-800 bg-neutral-900/50 flex-col justify-between p-5 shrink-0 h-full overflow-y-auto">
+        <aside className="hidden md:flex w-60 border-r border-neutral-800 bg-neutral-900/50 flex-col justify-between p-5 shrink-0 min-h-0 overflow-y-auto">
           <div>
             {/* Logo */}
             <div className="mb-8">
@@ -290,7 +290,7 @@ export default function AdminLayout({
         </aside>
 
         {/* Main Content Area */}
-        <main className="flex-1 w-full min-w-0 bg-neutral-950 p-4 pb-32 sm:p-6 sm:pb-24 md:p-8 md:pb-12 md:overflow-y-auto overscroll-contain">
+        <main className="flex-1 w-full min-w-0 min-h-0 bg-neutral-950 p-4 pb-32 sm:p-6 sm:pb-24 md:p-8 md:pb-12 overflow-y-auto" style={{ touchAction: 'pan-y', WebkitOverflowScrolling: 'touch' }}>
           <div className="mx-auto max-w-5xl">{children}</div>
         </main>
       </div>

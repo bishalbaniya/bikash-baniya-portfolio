@@ -5,10 +5,8 @@ import {
   Feather,
   Image as ImageIcon,
   BookOpen,
-  User,
   ArrowUpRight,
   PlusCircle,
-  Music,
   Headphones,
   Sliders,
 } from 'lucide-react'
@@ -100,7 +98,7 @@ export default async function AdminDashboardPage() {
     {
       name: 'Voice & Ambient Audio',
       count: audioCount,
-      href: '/admin/poetry',
+      href: '/admin/settings',
       icon: Headphones,
       description: 'Background ambience soundscapes & spoken voice recitations',
     },
@@ -198,160 +196,7 @@ export default async function AdminDashboardPage() {
           )
         })}
       </div>
-
-      {/* Life Chapters & Journey Milestones */}
-      <div className="rounded-xl border border-neutral-800 bg-neutral-900/40 p-5 sm:p-6 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-neutral-800 pb-4">
-          <div className="flex items-center gap-2.5">
-            <Compass className="h-5 w-5 text-amber-400 shrink-0" />
-            <div>
-              <h2 className="text-base font-semibold text-neutral-100">Journey Milestones &amp; Chapters</h2>
-              <p className="text-xs text-neutral-400">Chronological life milestones from Nepal to South Korea.</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link
-              href="/admin/journey?new=true"
-              className="inline-flex items-center gap-1 text-xs text-amber-400 hover:underline"
-            >
-              + Add Milestone
-            </Link>
-            <span className="text-neutral-600">·</span>
-            <Link
-              href="/admin/journey"
-              className="text-xs font-medium text-amber-400 hover:underline"
-            >
-              Manage All ({journey.totalDocs}) →
-            </Link>
-          </div>
-        </div>
-
-        {journey.docs.length === 0 ? (
-          <p className="text-xs text-neutral-500 py-4 text-center">No journey milestones created yet.</p>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {journey.docs.map((milestone, idx) => {
-              const connCount =
-                (milestone.related_poems?.length ?? 0) +
-                (milestone.related_memories?.length ?? 0) +
-                (milestone.related_notebook?.length ?? 0)
-
-              return (
-                <div
-                  key={milestone.id}
-                  className="group rounded-lg border border-neutral-800 bg-neutral-900/70 p-3.5 hover:border-neutral-700 transition-colors flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-1 text-xs mb-1.5">
-                      <span className="font-mono text-[11px] text-amber-400 font-medium">
-                        {String(idx + 1).padStart(2, '0')}. {milestone.chapter ? `Ch. ${milestone.chapter}` : 'Milestone'}
-                      </span>
-                      {milestone.year && (
-                        <span className="rounded bg-neutral-800 px-1.5 py-0.5 text-[10px] text-neutral-400 font-mono">
-                          {milestone.year}
-                        </span>
-                      )}
-                    </div>
-                    <h3 className="font-medium text-sm text-neutral-100 line-clamp-1 group-hover:text-amber-300 transition-colors">
-                      {milestone.title}
-                    </h3>
-                    {milestone.location && (
-                      <p className="text-xs text-neutral-400 mt-1 line-clamp-1">📍 {milestone.location}</p>
-                    )}
-                  </div>
-
-                  <div className="mt-3 pt-2 border-t border-neutral-800/60 flex items-center justify-between text-[11px] text-neutral-500">
-                    <span>{connCount > 0 ? `${connCount} linked items` : 'Standalone'}</span>
-                    <Link
-                      href="/admin/journey"
-                      className="text-amber-400/80 hover:text-amber-300 transition-colors"
-                    >
-                      Edit →
-                    </Link>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* Profile & Atmosphere Snapshot */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 rounded-xl border border-neutral-800 bg-neutral-900/40 p-6">
-          <div className="flex items-center justify-between border-b border-neutral-800 pb-4">
-            <div className="flex items-center gap-3">
-              <User className="h-5 w-5 text-amber-400" />
-              <h2 className="text-base font-semibold text-neutral-100">Profile & Biography Snapshot</h2>
-            </div>
-            <Link
-              href="/admin/profile"
-              className="text-xs font-medium text-amber-400 hover:underline"
-            >
-              Edit Profile →
-            </Link>
-          </div>
-
-          <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div>
-              <span className="text-xs font-medium uppercase tracking-wider text-neutral-500">Current Chapter</span>
-              <p className="mt-1 text-sm font-medium text-neutral-200">
-                {profile?.current_chapter_label || 'Not set'}
-              </p>
-              <p className="mt-0.5 text-xs text-neutral-400">
-                {profile?.current_chapter_description || 'No description available'}
-              </p>
-            </div>
-
-            <div>
-              <span className="text-xs font-medium uppercase tracking-wider text-neutral-500">Origin & Present</span>
-              <p className="mt-1 text-sm text-neutral-200">{profile?.birth_place || 'Not set'}</p>
-              <p className="mt-0.5 text-xs text-neutral-400">Presently in: {profile?.location || 'Not set'}</p>
-            </div>
-
-            <div className="md:col-span-2 pt-2 border-t border-neutral-800/60">
-              <span className="text-xs font-medium uppercase tracking-wider text-neutral-500">Short Introduction</span>
-              <p className="mt-1 text-xs text-neutral-300 leading-relaxed line-clamp-3">
-                {profile?.introduction || 'No introduction provided.'}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Ambient Atmosphere Card */}
-        <div className="rounded-xl border border-neutral-800 bg-neutral-900/40 p-6 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center gap-2 border-b border-neutral-800 pb-4">
-              <Music className="h-5 w-5 text-amber-400" />
-              <h2 className="text-base font-semibold text-neutral-100">Atmosphere & Audio</h2>
-            </div>
-            <div className="mt-4 space-y-3">
-              <div>
-                <span className="text-xs font-medium uppercase tracking-wider text-neutral-500">Ambient Music</span>
-                <p className="mt-1 text-xs font-mono text-neutral-300 truncate">
-                  {settings?.background_music_url || 'No audio set'}
-                </p>
-              </div>
-              <div>
-                <span className="text-xs font-medium uppercase tracking-wider text-neutral-500">Autoplay & Reset</span>
-                <p className="mt-1 text-xs text-neutral-400">
-                  Resets to 0:00 on every refresh; smooth 1.5s ducking during poem recitation.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-6 pt-4 border-t border-neutral-800">
-            <Link
-              href="/admin/settings"
-              className="text-xs font-medium text-amber-400 hover:underline flex items-center justify-between"
-            >
-              <span>Manage Atmosphere &amp; Settings</span>
-              <span>→</span>
-            </Link>
-          </div>
-        </div>
-      </div>
     </div>
   )
 }
+

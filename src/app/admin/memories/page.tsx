@@ -116,6 +116,14 @@ export default function AdminMemoriesPage() {
   useEffect(() => {
     if (draggedIndex === null) return
 
+    // Find the actual scroll container (the admin layout's <main> element)
+    const getScrollContainer = (): HTMLElement | null => {
+      const main = document.querySelector('main')
+      if (main && main.scrollHeight > main.clientHeight) return main
+      // Fallback: if main isn't the scroll container, use documentElement
+      return document.scrollingElement as HTMLElement ?? document.documentElement
+    }
+
     let animationFrameId: number | null = null
     let scrollSpeed = 0
 
@@ -141,25 +149,29 @@ export default function AdminMemoriesPage() {
     }
 
     const handleWheel = (e: WheelEvent) => {
-      window.scrollBy(0, e.deltaY * 1.5)
+      const container = getScrollContainer()
+      if (container) {
+        container.scrollTop += e.deltaY
+      }
     }
 
     const scrollLoop = () => {
       if (scrollSpeed !== 0) {
-        window.scrollBy(0, scrollSpeed)
+        const container = getScrollContainer()
+        if (container) {
+          container.scrollTop += scrollSpeed
+        }
       }
       animationFrameId = requestAnimationFrame(scrollLoop)
     }
 
     animationFrameId = requestAnimationFrame(scrollLoop)
     document.addEventListener('dragover', handleDragOver, { capture: true, passive: false })
-    window.addEventListener('wheel', handleWheel, { capture: true, passive: true })
     document.addEventListener('wheel', handleWheel, { capture: true, passive: true })
 
     return () => {
       if (animationFrameId !== null) cancelAnimationFrame(animationFrameId)
       document.removeEventListener('dragover', handleDragOver, { capture: true } as EventListenerOptions)
-      window.removeEventListener('wheel', handleWheel, { capture: true } as EventListenerOptions)
       document.removeEventListener('wheel', handleWheel, { capture: true } as EventListenerOptions)
     }
   }, [draggedIndex])
