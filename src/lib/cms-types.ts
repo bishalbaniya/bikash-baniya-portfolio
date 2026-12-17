@@ -49,22 +49,6 @@ export interface Poems {
   createdAt?: string
 }
 
-export interface GalleryItems {
-  id: string | number
-  title?: string | null
-  category: string
-  location?: string | null
-  capturedAt?: string | null
-  caption?: string | null
-  quoteOrThought?: string | null
-  featured?: boolean
-  displayOrder?: number
-  image?: MediaLike
-  relatedPoem?: string | null
-  updatedAt?: string
-  createdAt?: string
-}
-
 export interface NotebookEntries {
   id: string | number
   title?: string | null

@@ -47,7 +47,6 @@
 }
 .sky i,
 .sky .moon {
-  left: var(--projection);
   position: absolute;
   translate: -50% -50%;
   width: clamp(32px, 5.3cqw, 76px);
@@ -112,13 +111,6 @@
 .sky .vapor:not(.far) {
   animation-direction: var(--wind-direction, alternate);
 }
-@media (max-width: 43.99rem) {
-  .literary .sky i,
-  .literary .sky .moon {
-    left: calc(70% + var(--projection) * 0.21);
-  }
-}
-
 .sample .sky :is(i, .moon) {
   transition: none;
 }

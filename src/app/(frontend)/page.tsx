@@ -6,8 +6,6 @@ import { getMemories } from '@/lib/queries/memories'
 import { getPoems } from '@/lib/queries/poems'
 import { HomeHero } from '@/components/home/HomeHero'
 import { getProfile } from '@/lib/queries/profile'
-import { portraitFor } from '@/lib/portraits'
-import { getFeaturedMemories } from '@/lib/queries/memories'
 import { getSiteSettings } from '@/lib/queries/settings'
 import { buildMetadata } from '@/lib/seo'
 import { getHomepageStructuredData } from '@/lib/structured-data'
@@ -18,7 +16,7 @@ export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
   const [profile, settings] = await Promise.all([getProfile(), getSiteSettings()])
-  const heroImage = portraitFor('home', profile?.profile_image)
+  const heroImage = profile?.profile_image
   const description =
     profile?.introduction ||
     settings?.siteDescription ||
@@ -44,10 +42,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const [profile, poetry, photos, notes, all] = await Promise.all([
+  const [profile, poetry, settings, notes, all] = await Promise.all([
     getProfile(),
     getPoems(),
-    getFeaturedMemories(),
+    getSiteSettings(),
     getNotebookEntries(),
     getMemories(),
   ])
@@ -55,13 +53,16 @@ export default async function Home() {
     ...poetry.docs.filter((poem) => poem.homepage_featured),
     ...poetry.docs.filter((poem) => !poem.homepage_featured),
   ].slice(0, 3)
-  const recent = all.docs
-    .slice()
-    .sort((a, b) => (b.date || b.created_at || '').localeCompare(a.date || a.created_at || ''))
-  const memories = [
-    ...photos.docs.filter((m) => m.is_featured),
-    ...recent.filter((p) => !p.is_featured),
-  ].slice(0, 3)
+  const order = settings?.featured_memory_ids ?? []
+  const rank = (id: string) => (order.includes(id) ? order.indexOf(id) : Infinity)
+  const memories = [...all.docs]
+    .sort(
+      (a, b) =>
+        Number(b.is_featured) - Number(a.is_featured) ||
+        rank(a.id) - rank(b.id) ||
+        (b.created_at || '').localeCompare(a.created_at || ''),
+    )
+    .slice(0, 3)
   return (
     <>
       <StructuredData scripts={getHomepageStructuredData()} />
@@ -87,15 +88,15 @@ export default async function Home() {
           </div>
           <div className="prints">
             {memories.map((p) => (
-              <Link key={p.id} href="/memories">
+              <Link key={p.id} prefetch={true} href="/memories">
                 <figure>
                   <SmartImage
                     src={p.image}
                     width={500}
                     height={500}
-                    alt={p.description || p.title || p.location || 'Photograph'}
+                    alt={p.description || p.location || 'Photograph'}
                   />
-                  <figcaption>{p.title || p.location}</figcaption>
+                  <figcaption>{[p.description, p.location].filter(Boolean).join(' · ')}</figcaption>
                 </figure>
               </Link>
             ))}

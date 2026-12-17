@@ -21,6 +21,8 @@ Take a snapshot and rehearse on a copy. Apply `supabase/migrations/2026121600000
 
 The upgrade runs in a transaction. It locks and copies the retired table and original profile into portfolio_backup before dropping obsolete data. It verifies row counts and avoids cascading drops. Check the backup row counts after commit. Keep the backup schema private and outside the Supabase exposed schemas. The backup contains database rows and media URLs. Cloudinary assets remain in place. To roll back a release, restore the database snapshot into a separate project, verify permissions and content, then switch application and database versions together. The archived rows alone do not restore constraints or policies.
 
+For a project already running the atmosphere migration, apply only `supabase/migrations/20261217000000_journal.sql` after deploying the updated app. New projects use both migrations in timestamp order. No reset is needed. The second migration archives original memory rows in `portfolio_backup.memories_20261217`, retains `description` as the caption, and removes title, date and quote. It limits homepage selection to three published poems. Run the database tests on a disposable copy.
+
 Existing poems, memories and notebook entries remain published. No sample content is loaded automatically. Back up before any reset. The migration cannot recover rows already deleted.
 
 ## Administrator

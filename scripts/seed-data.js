@@ -31,12 +31,12 @@ const poems = [
 ]
 
 const memories = [
-  { title: 'Manahari', location: 'Manahari', description: 'Temporary image for layout testing.', image: placeholderImage(600, 800, "Manahari"), is_featured: true, display_order: 1 },
-  { title: 'School', location: 'Manahari', description: 'Temporary image for layout testing.', image: placeholderImage(800, 600, "School"), is_featured: true, display_order: 2 },
-  { title: 'Ordinary Day', location: 'Manahari', description: 'Gallery composition placeholder.', image: placeholderImage(800, 600, "Ordinary Day"), is_featured: true, display_order: 3 },
-  { title: 'South Korea', location: 'South Korea', description: 'Temporary image for layout testing.', image: placeholderImage(800, 600, "South Korea"), is_featured: true, display_order: 4 },
-  { title: 'Friends', location: 'South Korea', description: 'Gallery composition placeholder.', image: placeholderImage(600, 800, "Friends"), is_featured: true, display_order: 5 },
-  { title: 'Ordinary Days', location: 'Manahari', description: 'Temporary image for layout testing.', image: placeholderImage(600, 900, "Ordinary Days"), is_featured: true, display_order: 6 }
+  { location: 'Manahari', description: 'Temporary image for layout testing.', image: placeholderImage(600, 800, "Manahari"), is_featured: true, display_order: 1 },
+  { location: 'Manahari', description: 'Temporary image for layout testing.', image: placeholderImage(800, 600, "School"), is_featured: true, display_order: 2 },
+  { location: 'Manahari', description: 'Gallery composition placeholder.', image: placeholderImage(800, 600, "Ordinary Day"), is_featured: true, display_order: 3 },
+  { location: 'South Korea', description: 'Temporary image for layout testing.', image: placeholderImage(800, 600, "South Korea"), is_featured: true, display_order: 4 },
+  { location: 'South Korea', description: 'Gallery composition placeholder.', image: placeholderImage(600, 800, "Friends"), is_featured: true, display_order: 5 },
+  { location: 'Manahari', description: 'Temporary image for layout testing.', image: placeholderImage(600, 900, "Ordinary Days"), is_featured: true, display_order: 6 }
 ]
 
 const notebookEntries = [
@@ -55,7 +55,7 @@ async function seed() {
 
   console.log('Seeding Memories...')
   for (const memory of memories) {
-    const { data } = await supabase.from('memories').select('title').eq('title', memory.title)
+    const { data } = await supabase.from('memories').select('id').eq('image', memory.image)
     if (!data || data.length === 0) await supabase.from('memories').insert([memory])
   }
 

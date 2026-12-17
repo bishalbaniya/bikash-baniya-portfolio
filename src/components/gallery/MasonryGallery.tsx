@@ -16,20 +16,16 @@ export function MasonryGallery({ items }: MasonryGalleryProps) {
     <div className="space-y-8">
       <div className="photographs">
         {items.map((item, i) => (
-          <button
-            key={item.id}
-            className="text-left"
-            onClick={() => setActiveViewerIndex(i)}
-          >
+          <button key={item.id} className="text-left" onClick={() => setActiveViewerIndex(i)}>
             <SmartImage
               src={item.src}
-              alt={item.alt || item.title || 'View photograph'}
+              alt={item.caption || item.location || 'View photograph'}
               width={680}
               height={840}
               className="w-full h-auto"
               sizes="(max-width: 703px) 90vw, (max-width: 1023px) 45vw, 400px"
             />
-            <span className="details block">{[item.title, item.location].filter(Boolean).join(' · ')}</span>
+            <span className="details block">{[item.caption, item.location].filter(Boolean).join(' · ')}</span>
           </button>
         ))}
       </div>

@@ -46,13 +46,12 @@ export async function generateMetadata({ params }: PoetrySlugPageProps): Promise
 
 export default async function PoetrySlugPage({ params }: PoetrySlugPageProps) {
   const slug = decodeURIComponent((await params).slug)
-  const poem = await getPoemBySlug(slug)
+  const [poem, { docs: allPoems }] = await Promise.all([getPoemBySlug(slug), getPoems()])
 
   if (!poem) {
     notFound()
   }
 
-  const { docs: allPoems } = await getPoems()
   const index = allPoems.findIndex((p) => p.slug === slug)
   const previous = index > 0 ? allPoems[index - 1] : null
   const next = index < allPoems.length - 1 ? allPoems[index + 1] : null

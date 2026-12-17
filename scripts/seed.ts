@@ -152,28 +152,22 @@ async function seed() {
   // 5. Memories
   const memoriesData = [
     {
-      title: 'Morning Light on the Hills',
       description: 'Quiet mornings before the world wakes, looking out across the valley.',
       image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=1200&auto=format&fit=crop',
-      date: '2022-04-12',
       location: 'Manahari, Nepal',
       is_featured: true,
       display_order: 1,
     },
     {
-      title: 'Seoul Evening Reflections',
       description: 'Lanterns and neon lights casting warm reflections on damp pavements after autumn rain.',
       image: 'https://images.unsplash.com/photo-1538481199705-c710c4e965fc?q=80&w=1200&auto=format&fit=crop',
-      date: '2023-10-18',
       location: 'Seoul, South Korea',
       is_featured: true,
       display_order: 2,
     },
     {
-      title: 'Classrooms and Books',
       description: 'Desks lined with textbooks, notebooks filled with scribbles, and afternoon sunlight.',
       image: 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?q=80&w=1200&auto=format&fit=crop',
-      date: '2023-05-04',
       location: 'University Campus',
       is_featured: true,
       display_order: 3,

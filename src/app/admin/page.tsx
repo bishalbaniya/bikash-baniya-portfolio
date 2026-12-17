@@ -7,7 +7,11 @@ export default async function Overview() {
       const route = table === 'poems' ? 'poetry' : table
       const { data, error } = await db
         .from(table)
-        .select('id,title,published,updated_at')
+        .select(
+          table === 'memories'
+            ? 'id,title:description,published,updated_at'
+            : 'id,title,published,updated_at',
+        )
         .order('updated_at', { ascending: false })
         .limit(4)
       return { route, data, error }

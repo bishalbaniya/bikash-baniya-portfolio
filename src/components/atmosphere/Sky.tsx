@@ -3,11 +3,11 @@ import { useEffect, useRef, type CSSProperties } from 'react'
 import { createSnowfall } from './snow'
 import { StarField } from './StarField'
 import type { Scene } from '@/lib/atmosphere/compose'
-function placement(body: { altitude: number; azimuth: number }, opacity: number) {
+function placement(body: Pick<Scene['sun'], 'x' | 'y'>, opacity: number) {
   return {
     opacity: Number(opacity.toFixed(4)),
-    '--projection': (50 - 35 * Math.sin((body.azimuth * Math.PI) / 180)).toFixed(3) + '%',
-    top: (24 - 0.085 * body.altitude).toFixed(3) + '%',
+    left: body.x.toFixed(3) + '%',
+    top: body.y.toFixed(3) + '%',
   }
 }
 function Particles({ scene }: { scene: Scene }) {
@@ -108,7 +108,11 @@ function Bodies({ scene }: { scene: Scene }) {
         <svg
           className="moon"
           viewBox="-1 -1 2 2"
-          style={{ ...placement(moon, moonAlpha), transform: 'rotate(' + moon.angle.toFixed(3) + 'deg)' }}
+          style={{
+            ...placement(moon, moonAlpha),
+            scale: moon.scale.toFixed(4),
+            transform: 'rotate(' + moon.angle.toFixed(3) + 'deg)',
+          }}
         >
           <path
             fill="#fff9df"

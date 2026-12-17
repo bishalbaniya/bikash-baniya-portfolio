@@ -1,4 +1,3 @@
-import { portraitFor } from '@/lib/portraits'
 import { SmartImage } from '@/components/media/SmartImage'
 import type { Metadata } from 'next'
 import { CMSRichText } from '@/components/cms/CMSRichText'
@@ -11,7 +10,7 @@ export const revalidate = 3600
 export async function generateMetadata(): Promise<Metadata> {
   const [profile, settings] = await Promise.all([getProfile(), getSiteSettings()])
   const description = profile?.introduction || settings?.siteDescription || 'A little about Bikash Baniya.'
-  const portrait = portraitFor('about', profile?.secondary_image) || profile?.profile_image || undefined
+  const portrait = profile?.secondary_image || profile?.profile_image || undefined
 
   return buildMetadata({
     title: 'About',
@@ -31,8 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AboutPage() {
   const profile = await getProfile()
-  const photo = portraitFor('about', profile?.secondary_image) || profile?.profile_image
-  const cutout = Boolean(profile?.secondary_image && photo !== profile.secondary_image)
+  const photo = profile?.secondary_image || profile?.profile_image
   const email = profile?.contact_email || (await getSiteSettings())?.contact_email
   return (
     <article className="opening about">
@@ -58,13 +56,11 @@ export default async function AboutPage() {
         )}
       </div>
       {photo && (
-        <figure className={cutout ? 'author-cutout' : undefined}>
-          <SmartImage
-            src={photo}
-            fill
-            unoptimized={cutout}
-            alt={profile?.full_name || 'Bikash Baniya'}
-          />
+        <figure
+          className="author-cutout"
+          style={{ '--portrait-mask': 'url(' + JSON.stringify(photo) + ')' } as React.CSSProperties}
+        >
+          <SmartImage src={photo} fill unoptimized alt={profile?.full_name || 'Bikash Baniya'} />
         </figure>
       )}
     </article>

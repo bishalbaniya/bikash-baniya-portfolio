@@ -13,11 +13,11 @@ export function ReadingList({ items }: { items: (Poem | NotebookEntries)[] }) {
   if (!items.length) return <p>Nothing published yet.</p>
   return (
     <ul className="reading">
-      {items.map((item) => {
+      {items.map((item, index) => {
         const poem = 'full_poem' in item
         return (
           <li key={item.id}>
-            <Link href={(poem ? '/poetry/' : '/notebook/') + item.slug}>
+            <Link prefetch={index < 3 ? true : null} href={(poem ? '/poetry/' : '/notebook/') + item.slug}>
               <div lang={item.language || 'en'}>
                 <h3>{item.title}</h3>
                 <p className={poem ? 'poem-preview' : undefined}>

@@ -1,7 +1,7 @@
 'use server'
 
 import { isAdmin } from '@/lib/supabase/server'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 
 export async function revalidateWebsite(paths?: string[]) {
   if (!(await isAdmin())) return { success: false, error: 'Unauthorized' }
@@ -12,6 +12,7 @@ export async function revalidateWebsite(paths?: string[]) {
       }
     }
     // Purge the root layout and its children so all pages reflect fresh data immediately
+    revalidateTag('journal', { expire: 0 })
     revalidatePath('/', 'layout')
     return { success: true }
   } catch (error) {

@@ -1,5 +1,6 @@
 import {
   Observer,
+  KM_PER_AU,
   Body,
   Equator,
   Horizon,
@@ -32,13 +33,30 @@ export function instant(local: string, zone: string) {
 }
 const observer = (c: City) => new Observer(c.latitude, c.longitude, c.elevation)
 function position(body: Body, at: Date, o: Observer) {
-  const { ra, dec } = Equator(body, at, o, true, true)
+  const { ra, dec, dist } = Equator(body, at, o, true, true)
   const { altitude, azimuth } = Horizon(at, o, ra, dec, 'normal')
-  return { altitude, azimuth }
+  const hourAngle = HourAngle(body, at, o) * 15
+  // Map the visible hour-angle range onto a left-to-right arch. Unlike
+  // azimuth, hour angle moves steadily even when a body passes overhead.
+  const rad = Math.PI / 180
+  const latitude = o.latitude * rad
+  const declination = dec * rad
+  const horizon = -Math.tan(latitude) * Math.tan(declination)
+  const halfArc = Math.acos(Math.max(-1, Math.min(1, horizon)))
+  const angle = (((hourAngle + 180) % 360) - 180) * rad
+  const progress = Math.max(-1, Math.min(1, angle / Math.max(halfArc, 0.01)))
+  // Blend into a continuous loop near polar day so midnight has no jump.
+  const polar = Math.max(0, Math.min(1, (-horizon - 0.85) / 0.15))
+  const horizontal = Math.sin((progress * Math.PI) / 2) * (1 - polar) + Math.sin(angle) * polar
+  const peak = Math.max(0.15, Math.cos(latitude - declination))
+  const elevation = Math.max(0, Math.min(1, Math.sin(altitude * rad) / peak))
+  const x = 50 + 41 * horizontal
+  const y = 55 - 37 * elevation
+  return { altitude, azimuth, hourAngle, x, y, distanceKm: dist * KM_PER_AU }
 }
 export function solar(city: City, at: Date) {
   const o = observer(city)
-  return { ...position(Body.Sun, at, o), hourAngle: HourAngle(Body.Sun, at, o) * 15 }
+  return position(Body.Sun, at, o)
 }
 export function lunar(city: City, at: Date, sun: ReturnType<typeof solar>) {
   const o = observer(city),
@@ -53,7 +71,13 @@ export function lunar(city: City, at: Date, sun: ReturnType<typeof solar>) {
       Math.cos(a) * Math.sin(d),
       Math.sin(a) * Math.cos(b) - Math.cos(a) * Math.sin(b) * Math.cos(d),
     ) / rad
-  return { ...moon, angle, phase: MoonPhase(at), fraction: Illumination(Body.Moon, at).phase_fraction }
+  return {
+    ...moon,
+    scale: 384400 / moon.distanceKm,
+    angle,
+    phase: MoonPhase(at),
+    fraction: Illumination(Body.Moon, at).phase_fraction,
+  }
 }
 export function events(c: City, at: Date) {
   const zone = c.timezone,

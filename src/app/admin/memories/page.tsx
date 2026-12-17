@@ -37,7 +37,10 @@ export default function AdminMemoriesPage() {
   const loadMemories = React.useCallback(async () => {
     try {
       const [memoriesRes, settingsRes] = await Promise.all([
-        supabase.from('memories').select('*').order('display_order', { ascending: true }),
+        supabase
+          .from('memories')
+          .select('id,image,description,location,published,is_featured,display_order,created_at,updated_at')
+          .order('display_order', { ascending: true }),
         supabase.from('site_settings').select('featured_memory_ids').eq('id', 1).maybeSingle(),
       ])
 
@@ -127,12 +130,9 @@ export default function AdminMemoriesPage() {
   const handleOpenAdd = () => {
     setEditingMemory({
       published: false,
-      title: '',
       description: '',
       image: '',
-      date: '',
       location: '',
-      quote_or_thought: '',
       is_featured: false,
       display_order: memories.length + 1,
     })
@@ -193,10 +193,10 @@ export default function AdminMemoriesPage() {
     const rankLabels = ['1st', '2nd', '3rd']
     const newRank = nextFeaturedIds.indexOf(memory.id)
     const messageText = !isCurrentlyFeatured
-      ? `"${memory.title || 'Memory'}" is now Featured (${rankLabels[newRank]} slot)${
+      ? `"${memory.description || 'Memory'}" is now Featured (${rankLabels[newRank]} slot)${
           evictedId ? ' — previous 1st shifted out' : ''
         }`
-      : `Removed "${memory.title || 'Memory'}" from Featured.`
+      : `Removed "${memory.description || 'Memory'}" from Featured.`
 
     setMessage({ type: 'success', text: messageText })
     setTimeout(() => setMessage(null), 3500)
@@ -256,7 +256,7 @@ export default function AdminMemoriesPage() {
     }
   })
   const handleDelete = async (id: string, title?: string | null) => {
-    const label = title ? `"${title}"` : 'this memory fragment'
+    const label = title ? `"${title}"` : 'this photograph'
     if (!confirm(`Are you sure you want to delete ${label}?`)) return
 
     // Optimistic removal
@@ -437,7 +437,7 @@ export default function AdminMemoriesPage() {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={memory.image}
-                      alt={memory.title || 'Memory'}
+                      alt={memory.description || 'Memory'}
                       draggable={false}
                       className="max-h-[240px] w-auto max-w-full object-contain rounded transition-transform group-hover:scale-[1.02] pointer-events-none select-none"
                     />
@@ -457,7 +457,7 @@ export default function AdminMemoriesPage() {
                       <Edit2 className="h-3.5 w-3.5" />
                     </button>
                     <button
-                      onClick={() => handleDelete(memory.id, memory.title)}
+                      onClick={() => handleDelete(memory.id, memory.description)}
                       className="rounded-lg bg-neutral-900/90 p-1.5 text-neutral-200 border border-neutral-700/60 backdrop-blur hover:bg-neutral-800 hover:text-red-400 transition-colors"
                       title="Delete"
                     >
@@ -470,7 +470,7 @@ export default function AdminMemoriesPage() {
                 <div className="mt-3.5 space-y-1">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-neutral-200 truncate">
-                      {memory.title || 'Untitled Fragment'}
+                      {memory.description || 'No caption'}
                     </span>
                   </div>
 
@@ -478,10 +478,6 @@ export default function AdminMemoriesPage() {
                     <div className="text-[11px] text-neutral-400">
                       <span>{memory.location}</span>
                     </div>
-                  )}
-
-                  {memory.description && (
-                    <p className="text-xs text-neutral-400 line-clamp-2 pt-1">{memory.description}</p>
                   )}
                 </div>
               </div>
@@ -574,7 +570,7 @@ export default function AdminMemoriesPage() {
             <div className="relative w-full max-w-lg rounded-2xl border border-neutral-800 bg-neutral-900 p-4 sm:p-6 shadow-2xl">
               <div className="flex items-center justify-between border-b border-neutral-800 pb-4">
                 <h2 className="text-lg font-semibold text-neutral-100">
-                  {editingMemory.id ? 'Edit Memory Fragment' : 'Upload Memory Fragment'}
+                  {editingMemory.id ? 'Edit memory' : 'Upload memory'}
                 </h2>
                 <button
                   aria-label="Close editor"
@@ -618,55 +614,19 @@ export default function AdminMemoriesPage() {
 
                 <div>
                   <label
-                    htmlFor="memories-1"
+                    htmlFor="memories-2"
                     className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5"
                   >
-                    Title
+                    Location
                   </label>
                   <input
-                    id="memories-1"
+                    id="memories-2"
                     type="text"
-                    value={editingMemory.title || ''}
-                    onChange={(e) => setEditingMemory({ ...editingMemory, title: e.target.value })}
+                    value={editingMemory.location || ''}
+                    onChange={(e) => setEditingMemory({ ...editingMemory, location: e.target.value })}
                     className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
-                    placeholder="Morning in Manahari / Seoul Autumn"
+                    placeholder="Manahari / Seoul"
                   />
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor="memories-2"
-                      className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5"
-                    >
-                      Location
-                    </label>
-                    <input
-                      id="memories-2"
-                      type="text"
-                      value={editingMemory.location || ''}
-                      onChange={(e) => setEditingMemory({ ...editingMemory, location: e.target.value })}
-                      className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
-                      placeholder="Manahari / Seoul"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="memories-3"
-                      className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5"
-                    >
-                      Captured Date / Year
-                    </label>
-                    <input
-                      id="memories-3"
-                      type="text"
-                      value={editingMemory.date || ''}
-                      onChange={(e) => setEditingMemory({ ...editingMemory, date: e.target.value })}
-                      className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
-                      placeholder="2023 / Autumn 2024"
-                    />
-                  </div>
                 </div>
 
                 <div>
@@ -674,7 +634,7 @@ export default function AdminMemoriesPage() {
                     htmlFor="memories-4"
                     className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5"
                   >
-                    Caption / Description
+                    Caption
                   </label>
                   <textarea
                     id="memories-4"

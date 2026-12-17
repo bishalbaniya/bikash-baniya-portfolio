@@ -191,29 +191,34 @@ export default function AdminPoetryPage() {
     }
   }
 
-  const handleToggleFeatured = async (poem: Poem) => {
+  const selected = poems.filter((p) => p.published && p.homepage_featured)
+  const [selecting, setSelecting] = useState(false)
+  async function handleToggleFeatured(poem: Poem) {
+    if (selecting || !poem.published || (!poem.homepage_featured && selected.length >= 3)) return
+    setSelecting(true)
     try {
-      if (poem.homepage_featured) {
-        const { error } = await supabase.from('poems').update({ homepage_featured: false }).eq('id', poem.id)
-        if (error) throw error
-        setMessage({ type: 'success', text: `Unfeatured "${poem.title}"` })
-      } else {
-        const { error } = await supabase.from('poems').update({ homepage_featured: true }).eq('id', poem.id)
-        if (error) throw error
-        setMessage({ type: 'success', text: `Set "${poem.title}" as Homepage Featured Verse!` })
-      }
-      await revalidateWebsite(['/', '/poetry'])
-      loadPoems()
-      setTimeout(() => setMessage(null), 3000)
-    } catch (err: unknown) {
-      console.error('Featured error:', err)
+      const { error } = await supabase
+        .from('poems')
+        .update({ homepage_featured: !poem.homepage_featured })
+        .eq('id', poem.id)
+        .eq('published', true)
+        .select('id')
+        .single()
+      if (error) throw Error(error.message)
+      const result = await revalidateWebsite(['/'])
+      setMessage(
+        result.success ? null : { type: 'error', text: 'Saved. Refresh the live site from the sidebar.' },
+      )
+    } catch (error) {
       setMessage({
         type: 'error',
-        text: err instanceof Error ? err.message : 'Failed to update featured verse',
+        text: error instanceof Error ? error.message : 'Could not update homepage poems.',
       })
+    } finally {
+      await loadPoems()
+      setSelecting(false)
     }
   }
-
   const handleAddLanguageCode = (code: string) => {
     if (!code || langTabs.includes(code) || code === (editingPoem?.language || '')) return
     editor.mark(true)
@@ -289,6 +294,7 @@ export default function AdminPoetryPage() {
         throw Error('Use letters, digits, hyphens or underscores for the slug')
       const payload = {
         ...editingPoem,
+        homepage_featured: !!editingPoem.published && !!editingPoem.homepage_featured,
         slug,
         translations: cleanTranslations,
         updated_at: new Date().toISOString(),
@@ -334,7 +340,10 @@ export default function AdminPoetryPage() {
             <Feather className="h-6 w-6 text-amber-400 shrink-0" />
             Poetry
           </h1>
-          <p className="mt-1 text-sm text-neutral-400">Poems, ghazals, and multilingual recitations.</p>
+          <p className="mt-1 text-sm text-neutral-400">
+            Homepage selection · {selected.length}/3. Select published poems with the star. Empty places fill
+            automatically in display order.
+          </p>
         </div>
 
         <button
@@ -444,6 +453,11 @@ export default function AdminPoetryPage() {
                   <button
                     type="button"
                     onClick={() => handleToggleFeatured(poem)}
+                    aria-pressed={!!poem.homepage_featured}
+                    aria-label={'Homepage selection for ' + poem.title}
+                    disabled={
+                      selecting || !poem.published || (!poem.homepage_featured && selected.length >= 3)
+                    }
                     className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium transition-all ${
                       poem.homepage_featured
                         ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm'
@@ -451,14 +465,18 @@ export default function AdminPoetryPage() {
                     }`}
                     title={
                       poem.homepage_featured
-                        ? 'Currently Featured on Homepage (Click to toggle)'
-                        : 'Set as Featured Homepage Verse'
+                        ? 'Remove from homepage selection'
+                        : !poem.published
+                          ? 'Publish first'
+                          : selected.length >= 3
+                            ? 'Deselect a poem first'
+                            : 'Select for homepage'
                     }
                   >
                     <Star
                       className={`h-3.5 w-3.5 ${poem.homepage_featured ? 'fill-amber-400 text-amber-400' : ''}`}
                     />
-                    <span className="hidden sm:inline">{poem.homepage_featured ? 'Home Verse' : 'Home'}</span>
+                    <span className="hidden sm:inline">{poem.homepage_featured ? 'Selected' : 'Home'}</span>
                   </button>
 
                   <button
@@ -598,31 +616,6 @@ export default function AdminPoetryPage() {
                 </label>
                 {activeTab === 'main' ? (
                   <>
-                    {/* Featured on Homepage Toggle */}
-                    <div className="rounded-lg border border-neutral-800 bg-neutral-950/60 p-3">
-                      <label className="flex items-center gap-3 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={!!editingPoem.homepage_featured}
-                          onChange={(e) =>
-                            setEditingPoem({ ...editingPoem, homepage_featured: e.target.checked })
-                          }
-                          className="h-4 w-4 rounded border-neutral-700 bg-neutral-900 text-amber-500 focus:ring-amber-500/40"
-                        />
-                        <div className="flex-1">
-                          <span className="text-xs font-semibold uppercase tracking-wider text-neutral-200 flex items-center gap-1.5">
-                            <Star
-                              className={`h-3.5 w-3.5 ${editingPoem.homepage_featured ? 'fill-amber-400 text-amber-400' : 'text-neutral-500'}`}
-                            />
-                            Feature as Homepage Verse
-                          </span>
-                          <p className="text-[11px] text-neutral-500 mt-0.5">
-                            The homepage shows three published poems, with selected poems first in display order.
-                          </p>
-                        </div>
-                      </label>
-                    </div>
-
                     {/* Title + Slug */}
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div>

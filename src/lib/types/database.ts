@@ -47,12 +47,9 @@ export interface Poem {
 export interface Memory {
   published?: boolean
   id: string
-  title?: string | null
   description?: string | null
   image: string
-  date?: string | null
   location?: string | null
-  quote_or_thought?: string | null
   is_featured: boolean
   display_order: number
   created_at?: string

@@ -177,3 +177,36 @@ test('incomplete observations leave the seasonal and astronomical scene usable',
   expect(paused.strength).toBe(0)
   expect(compose({ ...env, weather: w }, new Date(+noon + 31 * 60000)).stale).toBe(true)
 })
+
+test('sun and moon follow separate low-left, high-center, low-right arcs', () => {
+  const times = events(city, noon)
+  const at = (time) => instant('2025-06-21T' + time, city.timezone)
+  const morning = compose(env, new Date(+at(times.sunrise) + 1800000)).sun
+  const midday = compose(env, at(times.noon)).sun
+  const evening = compose(env, new Date(+at(times.sunset) - 1800000)).sun
+  expect(morning.x).toBeLessThan(18)
+  expect(evening.x).toBeGreaterThan(82)
+  expect(midday.x).toBeCloseTo(50, 0)
+  expect(midday.y).toBeLessThan(20)
+  expect(Math.min(morning.y, evening.y)).toBeGreaterThan(45)
+  const rise = compose(env, new Date(+at(times.moonrise) + 1800000)).moon
+  const set = compose(env, new Date(+at(times.moonset) - 1800000)).moon
+  expect(rise.x).toBeLessThan(18)
+  expect(set.x).toBeGreaterThan(82)
+  expect(Math.min(rise.y, set.y)).toBeGreaterThan(45)
+})
+
+test('near-new moons leave no disk or halo even high above the horizon', () => {
+  for (const time of ['2024-04-08T06:15Z', '2024-04-09T06:15Z']) {
+    const at = new Date(time)
+    const scene = compose(env, at)
+    expect(scene.moon.altitude).toBeGreaterThan(60)
+    expect(scene.moonAlpha).toBe(0)
+    expect(scene.vars).toEqual(compose(env, at, 0).vars)
+  }
+  const full = compose(env, new Date('2024-04-23T18:15Z'))
+  expect(full.moonAlpha).toBeGreaterThan(0.99)
+  expect(full.moon.scale).toBeGreaterThan(0.9)
+  expect(full.moon.scale).toBeLessThan(1.12)
+  expect(compose(env, new Date('2024-04-23T06:15Z')).moonAlpha).toBe(0)
+})

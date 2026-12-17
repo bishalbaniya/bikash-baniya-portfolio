@@ -83,37 +83,29 @@ ON CONFLICT (slug) DO UPDATE SET
 
 -- 3. Initial Memories & Photographs
 INSERT INTO memories (
-  title,
   description,
   image,
-  date,
   location,
   is_featured,
   display_order
 ) VALUES
   (
-    'Morning Light on the Hills',
     'Quiet mornings before the world wakes, looking out across the valley.',
     'https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=1200&auto=format&fit=crop',
-    '2022-04-12',
     'Manahari, Nepal',
     true,
     1
   ),
   (
-    'Seoul Evening Reflections',
     'Lanterns and neon lights casting warm reflections on damp pavements after autumn rain.',
     'https://images.unsplash.com/photo-1538481199705-c710c4e965fc?q=80&w=1200&auto=format&fit=crop',
-    '2023-10-18',
     'Seoul, South Korea',
     true,
     2
   ),
   (
-    'Classrooms and Books',
     'Desks lined with textbooks, notebooks filled with scribbles, and afternoon sunlight.',
     'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?q=80&w=1200&auto=format&fit=crop',
-    '2023-05-04',
     'University Campus',
     true,
     3

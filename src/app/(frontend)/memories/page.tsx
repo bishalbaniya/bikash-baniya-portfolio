@@ -1,9 +1,8 @@
 import type { Metadata } from 'next'
 import { GalleryGrid } from '@/features/gallery/GalleryGrid'
 import type { GalleryItem } from '@/features/gallery/GalleryItem'
-import { getGalleryItems, getSiteSettings } from '@/lib/cms-queries'
-import { getMediaUrl, getMediaAlt, type MediaLike } from '@/lib/media'
-import type { GalleryItems } from '@/lib/cms-types'
+import { getMemories } from '@/lib/queries/memories'
+import { getSiteSettings } from '@/lib/queries/settings'
 import { buildMetadata } from '@/lib/seo'
 import { getGalleryStructuredData } from '@/lib/structured-data'
 import { StructuredData } from '@/components/seo/StructuredData'
@@ -23,27 +22,15 @@ export async function generateMetadata(): Promise<Metadata> {
   })
 }
 
-function mapGalleryItem(item: GalleryItems): GalleryItem {
-  const media = item.image as MediaLike
-
-  return {
-    id: String(item.id),
-    title: item.title || item.category,
-    category: item.category,
-    location: item.location || undefined,
-    capturedAt: item.capturedAt || undefined,
-    caption: item.caption || undefined,
-    quoteOrThought: item.quoteOrThought || undefined,
-    featured: item.featured,
-    src: getMediaUrl(media),
-    alt: getMediaAlt(media) || item.title || item.category,
-  }
-}
-
 export default async function MemoriesPage() {
-  const items = await getGalleryItems()
-  const galleryItems = items.docs.map(mapGalleryItem)
-
+  const { docs } = await getMemories()
+  const galleryItems: GalleryItem[] = docs.map((m) => ({
+    id: m.id,
+    caption: m.description || undefined,
+    location: m.location || undefined,
+    src: m.image,
+    featured: m.is_featured,
+  }))
   const featured = galleryItems.find((item) => item.featured)
 
   const orderedGalleryItems = featured
@@ -55,7 +42,7 @@ export default async function MemoriesPage() {
     '/memories',
     orderedGalleryItems.map((item) => ({
       url: item.src || '',
-      caption: item.caption || item.title || item.category || undefined,
+      caption: item.caption || item.location,
     })),
   )
 

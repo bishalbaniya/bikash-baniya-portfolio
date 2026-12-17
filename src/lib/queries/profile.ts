@@ -1,5 +1,5 @@
 import { cache } from 'react'
-import { createPublicClient, createClient, isSupabaseConfigured } from '../supabase/server'
+import { createPublicClient, isSupabaseConfigured } from '../supabase/server'
 import type { Profile } from '../types/database'
 
 export const getProfile = cache(async function getProfile(): Promise<Profile | null> {
@@ -25,23 +25,3 @@ export const getProfile = cache(async function getProfile(): Promise<Profile | n
     return null
   }
 })
-
-export async function updateProfile(profileData: Partial<Profile>): Promise<{ success: boolean; data?: Profile; error?: string }> {
-  try {
-    const supabase = await createClient()
-    const { data, error } = await supabase
-      .from('profile')
-      .upsert({ id: 1, ...profileData, updated_at: new Date().toISOString() })
-      .select()
-      .single()
-
-    if (error) {
-      return { success: false, error: error.message }
-    }
-
-    return { success: true, data: data as Profile }
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Failed to update profile'
-    return { success: false, error: message }
-  }
-}

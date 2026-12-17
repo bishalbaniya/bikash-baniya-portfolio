@@ -1,5 +1,5 @@
 import { cache } from 'react'
-import { createPublicClient, createClient, isSupabaseConfigured } from '../supabase/server'
+import { createPublicClient, isSupabaseConfigured } from '../supabase/server'
 
 export interface SiteSettings {
   id?: number
@@ -45,24 +45,3 @@ export const getSiteSettings = cache(async function getSiteSettings(): Promise<S
     return null
   }
 })
-
-export async function updateSiteSettings(
-  settings: Partial<SiteSettings>,
-): Promise<{ success: boolean; data?: SiteSettings; error?: string }> {
-  try {
-    const supabase = await createClient()
-    const { data: existing } = await supabase.from('site_settings').select('id').limit(1).maybeSingle()
-
-    let res
-    if (existing?.id) {
-      res = await supabase.from('site_settings').update(settings).eq('id', existing.id).select().single()
-    } else {
-      res = await supabase.from('site_settings').insert([settings]).select().single()
-    }
-
-    if (res.error) return { success: false, error: res.error.message }
-    return { success: true, data: res.data as SiteSettings }
-  } catch (err: unknown) {
-    return { success: false, error: err instanceof Error ? err.message : 'Error saving settings' }
-  }
-}

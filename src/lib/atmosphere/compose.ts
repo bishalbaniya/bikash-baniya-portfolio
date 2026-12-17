@@ -41,7 +41,9 @@ export function compose(env: Environment, at: Date, previewPhase?: number) {
     mix(gold, mix(season.color, '#fffbee', 0.28 + noon * 0.16), clamp(height / 24)),
     clamp((height + 4) / 6),
   )
-  const moonlight = moon.fraction * clamp(moon.altitude / 30) * (1 - day)
+  // Suppress the near-new disk and halo, then fade in the first thin crescent.
+  const crescent = clamp((moon.fraction - 0.02) / 0.02)
+  const moonlight = crescent * moon.fraction * clamp(moon.altitude / 30) * (1 - day)
   const observation = usable(env.weather, at.getTime())
   const w = settings.effects ? observation : null
   const strength = w ? settings.intensity : 0
@@ -81,7 +83,7 @@ export function compose(env: Environment, at: Date, previewPhase?: number) {
     '--portrait-tint': mix('#bbb9c1', '#ffd599', day),
     '--portrait-tint-opacity': (1 - day) * 0.21 + lowSun * day * 0.08,
     '--horizon-glow': lowSun * day * opacity * 0.45,
-    '--sun-x': (50 - 35 * Math.sin(sun.azimuth * rad)).toFixed(3) + '%',
+    '--sun-x': sun.x.toFixed(3) + '%',
     '--veil': Math.max(0.38, haze * 0.85, middle ? 0.96 : 0),
     '--surface': mix(background, dark ? '#000000' : '#ffffff', 0.18),
     '--foreground': foreground,
@@ -106,7 +108,7 @@ export function compose(env: Environment, at: Date, previewPhase?: number) {
     '--sun-glow': mix(gold, '#fffadc', clamp(height / 20)),
     '--sky-strength': 1 - 0.74 * clamp(1 - Math.abs(luminance - 0.18) / 0.13),
     '--wind-direction': w && w.direction < 180 ? 'alternate-reverse' : 'alternate',
-    '--image-shadow': Math.round(-Math.sin(sun.azimuth * rad) * 17) + 'px',
+    '--image-shadow': Math.round(((sun.x - 50) / 41) * 17) + 'px',
     '--ink-scheme': dark ? 'dark' : 'light',
   }
   return {
@@ -120,7 +122,7 @@ export function compose(env: Environment, at: Date, previewPhase?: number) {
     stale: !!observation && at.getTime() - observation.time > 1800000,
     strength,
     sunAlpha: opacity * clamp(height / 2),
-    moonAlpha: opacity * clamp(moon.altitude / 6) * clamp(moon.fraction * 30) * (1 - day * 0.69),
+    moonAlpha: opacity * clamp(moon.altitude / 6) * crescent * (1 - day * 0.69),
   }
 }
 export type Scene = ReturnType<typeof compose>

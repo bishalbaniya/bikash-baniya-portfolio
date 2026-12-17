@@ -102,8 +102,17 @@ export function ImageUploader({
           <SmartImage src={value} alt={label} fill className="h-full w-full object-cover" />
           <button
             type="button"
+            disabled={isUploading}
+            onClick={() => fileInputRef.current?.click()}
+            className="absolute bottom-2 left-2 rounded bg-black/80 px-3 py-2 text-xs text-white"
+          >
+            {isUploading ? 'Uploading…' : 'Replace image'}
+          </button>
+          <button
+            type="button"
             onClick={handleRemove}
             className="absolute right-2 top-2 rounded-full bg-black/70 p-1.5 text-white backdrop-blur hover:bg-black/90 transition-colors"
+            disabled={isUploading}
             title="Remove image"
           >
             <X className="h-4 w-4" />

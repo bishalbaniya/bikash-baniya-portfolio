@@ -19,6 +19,10 @@ export function createPublicClient() {
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder-anon-key'
 
   return createSupabaseClient(supabaseUrl, supabaseAnonKey, {
+    // Cache only anonymous public reads. Admin writes invalidate the layout and this tag.
+    global: {
+      fetch: (input, init) => fetch(input, { ...init, next: { revalidate: 300, tags: ['journal'] } }),
+    },
     auth: {
       persistSession: false,
       autoRefreshToken: false,

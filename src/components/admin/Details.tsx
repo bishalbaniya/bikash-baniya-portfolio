@@ -13,7 +13,7 @@ const fields = {
     birth_place: 'Birthplace',
     location: 'Current location',
     contact_email: 'Contact email',
-    profile_image: 'Portrait',
+    profile_image: 'Homepage portrait',
     secondary_image: 'About portrait',
   },
   site_settings: {
@@ -103,6 +103,7 @@ export function Details({ table }: { table: keyof typeof fields }) {
                 <ImageUploader
                   key={key}
                   label={label}
+                  aspectRatio={key.endsWith('_image') ? 'portrait' : 'square'}
                   folder="bikash-website/profile"
                   value={text}
                   onChange={(url) => patch(key, url)}
