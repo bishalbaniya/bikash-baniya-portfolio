@@ -1,6 +1,6 @@
 'use client'
 import { MusicControl } from '../audio/MusicControl'
-import Link from 'next/link'
+import { IntentLink } from '@/components/common/IntentLink'
 import { usePathname } from 'next/navigation'
 import { useState, useRef, useEffect } from 'react'
 export function Header({ clock }: { clock?: string }) {
@@ -34,9 +34,9 @@ export function Header({ clock }: { clock?: string }) {
         }
       }}
     >
-      <Link className="byline" prefetch={true} href="/" onClick={() => set(false)}>
+      <IntentLink className="byline" href="/" onClick={() => set(false)}>
         Bikash Baniya
-      </Link>
+      </IntentLink>
       <MusicControl />
       <button ref={toggle} aria-expanded={open} aria-controls="pages" onClick={() => set(!open)}>
         {open ? 'Close' : 'Menu'}
@@ -45,15 +45,15 @@ export function Header({ clock }: { clock?: string }) {
         {['Poetry', 'Memories', 'Notebook', 'About'].map((label) => {
           const url = '/' + label.toLowerCase()
           return (
-            <Link
+            <IntentLink
               key={url}
-              prefetch={true}
+
               href={url}
               aria-current={path.startsWith(url) ? 'page' : undefined}
               onClick={() => set(false)}
             >
               {label}
-            </Link>
+            </IntentLink>
           )
         })}
       </nav>

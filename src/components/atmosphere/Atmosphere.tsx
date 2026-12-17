@@ -7,16 +7,18 @@ import { Sky, styleFor } from './Sky'
 export function Atmosphere({
   initial,
   now,
+  fetchedAt,
   children,
 }: {
   initial: Environment | null
   now: number
+  fetchedAt: string | null
   children: ReactNode
 }) {
   const [env, setEnv] = useState(initial)
   const [time, setTime] = useState(now)
   useEffect(() => {
-    let refreshed = Date.now(),
+    let refreshed = initial && (!fetchedAt || Date.now() - Date.parse(fetchedAt) >= 720000) ? 0 : Date.now(),
       active = true
     async function tick() {
       if (document.hidden) return
@@ -33,6 +35,7 @@ export function Atmosphere({
         /* Keep the last city. Composition expires weather independently. */
       }
     }
+    if (!refreshed) void tick()
     const timer = setInterval(tick, 60000)
     document.addEventListener('visibilitychange', tick)
     return () => {
@@ -40,7 +43,7 @@ export function Atmosphere({
       clearInterval(timer)
       document.removeEventListener('visibilitychange', tick)
     }
-  }, [])
+  }, [initial, fetchedAt])
   const scene = env ? compose(env, new Date(time)) : undefined
   const clock = env
     ? [

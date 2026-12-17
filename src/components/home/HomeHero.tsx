@@ -1,8 +1,13 @@
-import Link from 'next/link'
+import { IntentLink } from '@/components/common/IntentLink'
 import { SmartImage } from '../media/SmartImage'
 import type { Profile } from '@/lib/types/database'
 export function HomeHero({ profile }: { profile: Pick<Profile, 'profile_image' | 'full_name'> | null }) {
-  const image = profile?.profile_image
+  // The bundled file is byte-identical to this versioned upload. A CMS replacement bypasses it.
+  const image =
+    profile?.profile_image ===
+    'https://res.cloudinary.com/ereqj4va/image/upload/v1797498570/bikash-portraits/bikash-baniya-dec2026.webp'
+      ? '/bikash-baniya.webp'
+      : profile?.profile_image
   return (
     <section className="opening">
       <div>
@@ -15,9 +20,9 @@ export function HomeHero({ profile }: { profile: Pick<Profile, 'profile_image' |
           Others unfold through classrooms, pages, people and years.
         </p>
         <p>Mine began in Manahari.</p>
-        <Link className="under" prefetch={true} href="/about">
+        <IntentLink className="under" href="/about">
           About me
-        </Link>
+        </IntentLink>
       </div>
       {profile?.profile_image && (
         <figure

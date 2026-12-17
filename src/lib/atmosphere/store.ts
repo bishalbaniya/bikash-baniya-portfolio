@@ -1,6 +1,15 @@
 import 'server-only'
+import { unstable_cache } from 'next/cache'
 import { createAdminClient } from '../supabase/admin'
-import { type City, type Month, type Calendar, generateCalendar, config, defaults } from './climate'
+import {
+  type Config,
+  type City,
+  type Month,
+  type Calendar,
+  generateCalendar,
+  config,
+  defaults,
+} from './climate'
 import { type Weather, usable } from './weather'
 import { type Environment } from './compose'
 import { lookup, forecast, climate } from './provider'
@@ -72,3 +81,42 @@ export async function live(): Promise<Environment | null> {
   if (!data.active_location) return null
   return { ...(await environment(data.active_location)), settings: config(data.atmosphere) }
 }
+
+// Fetch only the published scene in one database round trip. The API handles
+// provider refreshes after hydration, independently of the first HTML response.
+type Snapshot = {
+  atmosphere: Config
+  location:
+    | (City & {
+        profile: { months: Month[]; calendar: Calendar }
+        cache: CacheRow | null
+      })
+    | null
+}
+
+export const initialSky = unstable_cache(
+  async () => {
+    const { data } = await createAdminClient()
+      .from('site_settings')
+      .select(
+        'atmosphere,location:atmosphere_locations(id,name,country,region,latitude,longitude,elevation,timezone,profile:climate_profiles(months,calendar),cache:weather_cache(observation,fetched_at))',
+      )
+      .eq('id', 1)
+      .single<Snapshot>()
+      .throwOnError()
+    if (!data.location) return null
+    const { profile, cache, ...city } = data.location
+    return {
+      scene: {
+        city,
+        months: profile.months,
+        automatic: profile.calendar,
+        settings: config(data.atmosphere),
+        weather: cache?.observation ?? null,
+      },
+      fetchedAt: cache?.fetched_at ?? null,
+    }
+  },
+  ['published-sky'],
+  { revalidate: 60, tags: ['journal'] },
+)

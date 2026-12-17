@@ -1,7 +1,11 @@
-import Link from 'next/link'
+import { IntentLink } from '@/components/common/IntentLink'
 import type { Poem } from '@/lib/types/database'
 import type { NotebookEntries } from '@/lib/cms-types'
-function poemPreview(poem: Poem) {
+type PoemPreview = Pick<
+  Poem,
+  'id' | 'title' | 'slug' | 'language' | 'full_poem' | 'first_line' | 'written_location' | 'written_at'
+>
+function poemPreview(poem: PoemPreview) {
   const lines = poem.full_poem
     .split(/\r?\n/)
     .filter((line) => line.trim())
@@ -9,15 +13,15 @@ function poemPreview(poem: Poem) {
   return lines.join('\n') || poem.first_line || ''
 }
 
-export function ReadingList({ items }: { items: (Poem | NotebookEntries)[] }) {
+export function ReadingList({ items }: { items: (PoemPreview | NotebookEntries)[] }) {
   if (!items.length) return <p>Nothing published yet.</p>
   return (
     <ul className="reading">
-      {items.map((item, index) => {
+      {items.map((item) => {
         const poem = 'full_poem' in item
         return (
           <li key={item.id}>
-            <Link prefetch={index < 3 ? true : null} href={(poem ? '/poetry/' : '/notebook/') + item.slug}>
+            <IntentLink href={(poem ? '/poetry/' : '/notebook/') + item.slug}>
               <div lang={item.language || 'en'}>
                 <h3>{item.title}</h3>
                 <p className={poem ? 'poem-preview' : undefined}>
@@ -29,7 +33,7 @@ export function ReadingList({ items }: { items: (Poem | NotebookEntries)[] }) {
                   .filter(Boolean)
                   .join(' · ')}
               </span>
-            </Link>
+            </IntentLink>
           </li>
         )
       })}

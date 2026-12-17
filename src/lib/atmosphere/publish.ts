@@ -1,6 +1,6 @@
 import 'server-only'
 import { createAdminClient } from '../supabase/admin'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 import { type Config, config } from './climate'
 import { environment } from './store'
 
@@ -17,6 +17,7 @@ export async function publishSettings(id: number, raw: Config, publish: boolean)
       .select('id')
       .single()
       .throwOnError()
+    revalidateTag('journal', { expire: 0 })
     revalidatePath('/', 'layout')
     revalidatePath('/api/atmosphere')
   }
