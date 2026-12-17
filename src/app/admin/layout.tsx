@@ -22,21 +22,17 @@ import { createClient } from '@/lib/supabase/client'
 import { revalidateWebsite } from '@/app/actions/revalidate'
 
 const navItems = [
-  { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
+  { name: 'Overview', href: '/admin', icon: LayoutDashboard },
   { name: 'Profile', href: '/admin/profile', icon: User },
-  { name: 'Journey', href: '/admin/journey', icon: Compass },
-  { name: 'Poetry & Ghazals', href: '/admin/poetry', icon: Feather },
-  { name: 'Languages', href: '/admin/languages', icon: Languages },
-  { name: 'Memories / Gallery', href: '/admin/memories', icon: ImageIcon },
+  { name: 'Poetry', href: '/admin/poetry', icon: Feather },
+  { name: 'Memories', href: '/admin/memories', icon: ImageIcon },
   { name: 'Notebook', href: '/admin/notebook', icon: BookOpen },
-  { name: 'Settings & Audio', href: '/admin/settings', icon: Sliders },
+  { name: 'Languages', href: '/admin/languages', icon: Languages },
+  { name: 'Atmosphere', href: '/admin/atmosphere', icon: Compass },
+  { name: 'General Settings', href: '/admin/settings', icon: Sliders },
 ]
 
-export default function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const router = useRouter()
   const [userEmail, setUserEmail] = useState<string | null>(null)
@@ -65,10 +61,6 @@ export default function AdminLayout({
   }
 
   useEffect(() => {
-    setMobileOpen(false)
-  }, [pathname])
-
-  useEffect(() => {
     if (!mobileOpen) return
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setMobileOpen(false)
@@ -89,11 +81,6 @@ export default function AdminLayout({
     checkUser()
   }, [supabase])
 
-  // Close mobile menu on route change
-  useEffect(() => {
-    setMobileOpen(false)
-  }, [pathname])
-
   const handleLogout = async () => {
     await supabase.auth.signOut()
     router.push('/admin/login')
@@ -102,16 +89,16 @@ export default function AdminLayout({
 
   // If on login page, don't show admin chrome
   if (pathname === '/admin/login') {
-    return <div className="min-h-[100dvh] bg-neutral-950 text-neutral-100 overflow-x-clip">{children}</div>
+    return <div className="min-h-dvh bg-neutral-50 text-neutral-900">{children}</div>
   }
 
   return (
-    <div className="fixed inset-0 bg-neutral-950 text-neutral-100 flex flex-col z-0">
+    <div className="studio fixed inset-0 bg-neutral-950 text-neutral-100 flex flex-col z-0">
       {/* ── Mobile Top Bar ── */}
       <header className="flex items-center justify-between border-b border-neutral-800 bg-neutral-900/80 backdrop-blur-sm px-4 py-3 md:hidden shrink-0 z-40">
         <Link href="/admin" className="flex items-center gap-2">
           <span className="font-display text-lg font-medium tracking-tight text-neutral-100">
-            Bikash{' '}
+            Bikash Baniya{' '}
             <span className="text-amber-500 font-sans text-[10px] uppercase tracking-widest px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/20">
               Admin
             </span>
@@ -143,8 +130,7 @@ export default function AdminLayout({
           {navItems.map((item) => {
             const Icon = item.icon
             const isActive =
-              pathname === item.href ||
-              (item.href !== '/admin' && pathname.startsWith(item.href))
+              pathname === item.href || (item.href !== '/admin' && pathname.startsWith(item.href))
             return (
               <Link
                 key={item.name}
@@ -167,22 +153,21 @@ export default function AdminLayout({
               onClick={handleSync}
               disabled={syncing}
               className="flex w-full items-center justify-between rounded-lg border border-neutral-800 bg-neutral-900/90 px-3 py-2 text-xs font-medium text-amber-400 hover:bg-neutral-800 hover:border-amber-500/30 transition-all disabled:opacity-50"
-              title="Purge Vercel cache and instantly refresh live website"
+              title="Refresh public pages"
             >
               <span className="flex items-center gap-2">
-                <RefreshCw className={`h-3.5 w-3.5 ${syncing ? 'animate-spin text-amber-300' : 'text-amber-400'}`} />
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${syncing ? 'animate-spin text-amber-300' : 'text-amber-400'}`}
+                />
                 {syncing ? 'Purging Cache...' : syncMessage || 'Sync Live Site'}
               </span>
-              <span className="text-[10px] text-neutral-500">Purge CDN</span>
             </button>
           </div>
 
           <div className="pt-3 border-t border-neutral-800 flex items-center justify-between px-1">
             <div className="min-w-0">
               <p className="text-[10px] text-neutral-500">Signed in as</p>
-              <p className="truncate text-xs font-medium text-neutral-300">
-                {userEmail || 'admin@bikashbaniya.com'}
-              </p>
+              <p className="truncate text-xs font-medium text-neutral-300">{userEmail || '…'}</p>
             </div>
             <div className="flex items-center gap-2">
               <Link
@@ -213,7 +198,7 @@ export default function AdminLayout({
             <div className="mb-8">
               <Link href="/admin" className="flex items-center gap-2">
                 <span className="font-display text-xl font-medium tracking-tight text-neutral-100">
-                  Bikash{' '}
+                  Bikash Baniya{' '}
                   <span className="text-amber-500 font-sans text-xs uppercase tracking-widest px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/20">
                     Admin
                   </span>
@@ -227,11 +212,11 @@ export default function AdminLayout({
               {navItems.map((item) => {
                 const Icon = item.icon
                 const isActive =
-                  pathname === item.href ||
-                  (item.href !== '/admin' && pathname.startsWith(item.href))
+                  pathname === item.href || (item.href !== '/admin' && pathname.startsWith(item.href))
                 return (
                   <Link
                     key={item.name}
+                    onClick={() => setMobileOpen(false)}
                     href={item.href}
                     className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors ${
                       isActive
@@ -253,13 +238,14 @@ export default function AdminLayout({
               onClick={handleSync}
               disabled={syncing}
               className="flex w-full items-center justify-between rounded-lg border border-neutral-800 bg-neutral-900/90 px-3 py-2 text-xs font-medium text-amber-400 hover:bg-neutral-800 hover:border-amber-500/30 transition-all disabled:opacity-50"
-              title="Purge Vercel cache and instantly refresh live website"
+              title="Refresh public pages"
             >
               <span className="flex items-center gap-2">
-                <RefreshCw className={`h-3.5 w-3.5 ${syncing ? 'animate-spin text-amber-300' : 'text-amber-400'}`} />
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${syncing ? 'animate-spin text-amber-300' : 'text-amber-400'}`}
+                />
                 {syncing ? 'Purging Cache...' : syncMessage || 'Sync Live Site'}
               </span>
-              <span className="text-[10px] text-neutral-500">Purge CDN</span>
             </button>
 
             <Link
@@ -274,9 +260,7 @@ export default function AdminLayout({
             <div className="flex items-center justify-between pt-2">
               <div className="truncate pr-2">
                 <p className="text-xs text-neutral-500">Signed in as</p>
-                <p className="truncate text-xs font-medium text-neutral-300">
-                  {userEmail || 'admin@bikashbaniya.com'}
-                </p>
+                <p className="truncate text-xs font-medium text-neutral-300">{userEmail || '…'}</p>
               </div>
               <button
                 onClick={handleLogout}
@@ -290,7 +274,10 @@ export default function AdminLayout({
         </aside>
 
         {/* Main Content Area */}
-        <main className="flex-1 w-full min-w-0 min-h-0 bg-neutral-950 p-4 pb-32 sm:p-6 sm:pb-24 md:p-8 md:pb-12 overflow-y-auto" style={{ touchAction: 'pan-y', WebkitOverflowScrolling: 'touch' }}>
+        <main
+          className="flex-1 w-full min-w-0 min-h-0 bg-neutral-950 p-4 pb-32 sm:p-6 sm:pb-24 md:p-8 md:pb-12 overflow-y-auto"
+          style={{ touchAction: 'pan-y', WebkitOverflowScrolling: 'touch' }}
+        >
           <div className="mx-auto max-w-5xl">{children}</div>
         </main>
       </div>

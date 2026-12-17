@@ -1,11 +1,7 @@
+import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { Section } from '@/components/ui/Section'
-import { Container } from '@/components/ui/Container'
-import { Reveal } from '@/components/motion/Reveal'
-import { Eyebrow } from '@/components/typography/Eyebrow'
 import { CMSRichText } from '@/components/cms/CMSRichText'
-import { TextLink } from '@/components/ui/TextLink'
 import { SmartImage } from '@/components/media/SmartImage'
 import { getNotebookEntryBySlug, getNotebookEntries } from '@/lib/cms-queries'
 import { getMediaUrl, getMediaAlt, type MediaLike } from '@/lib/media'
@@ -25,26 +21,24 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: NotebookSlugPageProps): Promise<Metadata> {
-  const { slug } = await params
+  const slug = decodeURIComponent((await params).slug)
   const entry = await getNotebookEntryBySlug(slug)
   if (!entry) {
     return buildMetadata({
-      title: 'Entry not found | Bikash Baniya',
+      title: 'Entry not found',
       url: `/notebook/${slug}`,
     })
   }
-  const description = entry.content || 'Notebook entry by Bikash Baniya.'
+  const description = entry.content.slice(0, 180) || 'Notebook entry by Bikash Baniya.'
   const imageMedia = entry.image as MediaLike | undefined
   const imageUrl = imageMedia ? getMediaUrl(imageMedia) : undefined
 
   return buildMetadata({
-    title: `${entry.title || 'Notebook'} | Bikash Baniya`,
+    title: entry.title || 'Notebook',
     description,
     url: `/notebook/${entry.slug}`,
     type: 'article',
-    image: imageUrl
-      ? { url: imageUrl, width: 800, height: 500 }
-      : undefined,
+    image: imageUrl ? { url: imageUrl, width: 800, height: 500 } : undefined,
     publishedTime: entry.entryDate || undefined,
     authorName: 'Bikash Baniya',
   })
@@ -61,7 +55,7 @@ function formatDate(dateString: string | undefined | null): string {
 }
 
 export default async function NotebookSlugPage({ params }: NotebookSlugPageProps) {
-  const { slug } = await params
+  const slug = decodeURIComponent((await params).slug)
   const entry = await getNotebookEntryBySlug(slug)
 
   if (!entry) {
@@ -80,48 +74,23 @@ export default async function NotebookSlugPage({ params }: NotebookSlugPageProps
   )
 
   return (
-    <Section spacing="chapter" className="bg-background">
+    <article className="reader" lang={entry.language || 'en'}>
       <StructuredData scripts={structuredDataPromise} />
-      <Container width="reading">
-        <Reveal>
-          <article className="space-y-6">
-            <Eyebrow>Notebook</Eyebrow>
-            {entry.title && (
-              <h1 className="font-display text-3xl sm:text-4xl text-foreground font-medium">
-                {entry.title}
-              </h1>
-            )}
-            <div className="flex flex-wrap gap-4 text-caption text-foreground-muted font-sans">
-              {entry.entryDate && (
-                <time dateTime={entry.entryDate}>
-                  {formatDate(entry.entryDate)}
-                </time>
-              )}
-              {entry.location && <span>· {entry.location}</span>}
-            </div>
-
-            {imageUrl && (
-              <div className="relative mt-6 aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-border bg-stone-100">
-                <SmartImage
-                  src={imageUrl}
-                  alt={imageAlt || ''}
-                  fill
-                  className="object-cover"
-                  sizes="(max-width: 768px) 100vw, 640px"
-                />
-              </div>
-            )}
-
-            <div className="mt-8 text-body-copy text-foreground-muted leading-relaxed font-sans">
-              <CMSRichText data={entry.content} />
-            </div>
-          </article>
-        </Reveal>
-
-        <Reveal delay={120} className="mt-12">
-          <TextLink href="/notebook">Back to notebook</TextLink>
-        </Reveal>
-      </Container>
-    </Section>
+      <Link className="under" href="/notebook">
+        Notebook
+      </Link>
+      <h1>{entry.title}</h1>
+      <p className="details">{[formatDate(entry.entryDate), entry.location].filter(Boolean).join(' · ')}</p>
+      {imageUrl && (
+        <SmartImage
+          className="w-full h-auto mb-8"
+          width={960}
+          height={620}
+          src={imageUrl}
+          alt={imageAlt || ''}
+        />
+      )}
+      <CMSRichText data={entry.content} />
+    </article>
   )
 }

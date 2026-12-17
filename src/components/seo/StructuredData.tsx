@@ -11,7 +11,7 @@ function ScriptList({ scripts }: { scripts: string[] }) {
         <script
           key={i}
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: script }}
+          dangerouslySetInnerHTML={{ __html: script.replaceAll('<', '\\u003c') }}
         />
       ))}
     </>

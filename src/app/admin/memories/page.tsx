@@ -1,7 +1,7 @@
 'use client'
 
+import { EditorDialog, useEditor } from '@/components/admin/Editing'
 import React, { useState, useEffect } from 'react'
-import { SmartImage } from '@/components/media/SmartImage'
 import { createClient } from '@/lib/supabase/client'
 import { revalidateWebsite } from '@/app/actions/revalidate'
 import { ImageUploader } from '@/components/admin/ImageUploader'
@@ -31,35 +31,24 @@ export default function AdminMemoriesPage() {
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null)
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null)
+  const editor = useEditor(modalOpen, memories, true)
   const supabase = createClient()
 
   const loadMemories = React.useCallback(async () => {
     try {
-      const [memoriesRes, profileRes] = await Promise.all([
+      const [memoriesRes, settingsRes] = await Promise.all([
         supabase.from('memories').select('*').order('display_order', { ascending: true }),
-        supabase.from('profile').select('social_links').eq('id', 1).maybeSingle(),
+        supabase.from('site_settings').select('featured_memory_ids').eq('id', 1).maybeSingle(),
       ])
 
-      const meta =
-        profileRes.data?.social_links &&
-        typeof profileRes.data.social_links === 'object' &&
-        !Array.isArray(profileRes.data.social_links)
-          ? (profileRes.data.social_links as Record<string, any>)
-          : {}
-
-      let fIds: string[] = Array.isArray(meta.featured_memory_ids) ? meta.featured_memory_ids : []
-
+      if (memoriesRes.error) setMessage({ type: 'error', text: memoriesRes.error.message })
+      const queue: string[] = settingsRes.data?.featured_memory_ids ?? []
       if (memoriesRes.data) {
         setMemories(memoriesRes.data)
-        const validIds = new Set(memoriesRes.data.map((m: Memory) => m.id))
-        if (fIds.length === 0) {
-          fIds = memoriesRes.data.filter((m: Memory) => m.is_featured).map((m: Memory) => m.id).slice(0, 3)
-        } else {
-          fIds = fIds.filter((id) => validIds.has(id)).slice(0, 3)
-        }
+        const ids = memoriesRes.data.filter((m: Memory) => m.is_featured).map((m: Memory) => m.id)
+        const fIds = Array.from(new Set([...queue.filter((id) => ids.includes(id)), ...ids])).slice(0, 3)
         setFeaturedIds(fIds)
       }
-      if (memoriesRes.error) console.error('Memories load error:', memoriesRes.error.message)
     } catch (err) {
       console.error('Failed to load memories:', err)
     } finally {
@@ -68,49 +57,8 @@ export default function AdminMemoriesPage() {
   }, [supabase])
 
   useEffect(() => {
-    let ignore = false
-    async function fetchData() {
-      try {
-        const [memoriesRes, profileRes] = await Promise.all([
-          supabase.from('memories').select('*').order('display_order', { ascending: true }),
-          supabase.from('profile').select('social_links').eq('id', 1).maybeSingle(),
-        ])
-
-        if (!ignore) {
-          const meta =
-            profileRes.data?.social_links &&
-            typeof profileRes.data.social_links === 'object' &&
-            !Array.isArray(profileRes.data.social_links)
-              ? (profileRes.data.social_links as Record<string, any>)
-              : {}
-
-          let fIds: string[] = Array.isArray(meta.featured_memory_ids) ? meta.featured_memory_ids : []
-
-          if (memoriesRes.data) {
-            setMemories(memoriesRes.data)
-            const validIds = new Set(memoriesRes.data.map((m: Memory) => m.id))
-            if (fIds.length === 0) {
-              fIds = memoriesRes.data.filter((m: Memory) => m.is_featured).map((m: Memory) => m.id).slice(0, 3)
-            } else {
-              fIds = fIds.filter((id) => validIds.has(id)).slice(0, 3)
-            }
-            setFeaturedIds(fIds)
-          }
-          if (memoriesRes.error) console.error('Memories load error:', memoriesRes.error.message)
-          setLoading(false)
-        }
-      } catch (err) {
-        if (!ignore) {
-          console.error('Fetch memories error:', err)
-          setLoading(false)
-        }
-      }
-    }
-    fetchData()
-    return () => {
-      ignore = true
-    }
-  }, [supabase])
+    queueMicrotask(loadMemories)
+  }, [loadMemories])
 
   // Drag Auto-Scroll Effect: fast smooth scroll when dragging near edges, and wheel scrolling
   useEffect(() => {
@@ -121,7 +69,7 @@ export default function AdminMemoriesPage() {
       const main = document.querySelector('main')
       if (main && main.scrollHeight > main.clientHeight) return main
       // Fallback: if main isn't the scroll container, use documentElement
-      return document.scrollingElement as HTMLElement ?? document.documentElement
+      return (document.scrollingElement as HTMLElement) ?? document.documentElement
     }
 
     let animationFrameId: number | null = null
@@ -178,6 +126,7 @@ export default function AdminMemoriesPage() {
 
   const handleOpenAdd = () => {
     setEditingMemory({
+      published: false,
       title: '',
       description: '',
       image: '',
@@ -187,6 +136,7 @@ export default function AdminMemoriesPage() {
       is_featured: false,
       display_order: memories.length + 1,
     })
+    editor.mark(false)
     setModalOpen(true)
   }
 
@@ -195,7 +145,8 @@ export default function AdminMemoriesPage() {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search)
       if (params.get('new') === 'true' || params.get('create') === 'true') {
-        handleOpenAdd()
+        window.history.replaceState(null, '', window.location.pathname)
+        queueMicrotask(handleOpenAdd)
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -203,6 +154,7 @@ export default function AdminMemoriesPage() {
 
   const handleOpenEdit = (memory: Memory) => {
     setEditingMemory(memory)
+    editor.mark(false)
     setModalOpen(true)
   }
 
@@ -235,7 +187,7 @@ export default function AdminMemoriesPage() {
           return { ...m, is_featured: false }
         }
         return m
-      })
+      }),
     )
 
     const rankLabels = ['1st', '2nd', '3rd']
@@ -250,32 +202,8 @@ export default function AdminMemoriesPage() {
     setTimeout(() => setMessage(null), 3500)
 
     try {
-      // 1. Update memories table
-      const updates = [
-        supabase.from('memories').update({ is_featured: !isCurrentlyFeatured }).eq('id', memory.id),
-      ]
-      if (evictedId) {
-        updates.push(supabase.from('memories').update({ is_featured: false }).eq('id', evictedId))
-      }
-      await Promise.all(updates)
-
-      // 2. Persist queue in profile.social_links
-      const { data: prof } = await supabase.from('profile').select('social_links').eq('id', 1).maybeSingle()
-      const currentMeta =
-        prof?.social_links && typeof prof.social_links === 'object' && !Array.isArray(prof.social_links)
-          ? (prof.social_links as Record<string, any>)
-          : {}
-
-      await supabase
-        .from('profile')
-        .update({
-          social_links: {
-            ...currentMeta,
-            featured_memory_ids: nextFeaturedIds,
-          },
-        })
-        .eq('id', 1)
-
+      await supabase.rpc('feature_memories', { ids: nextFeaturedIds }).throwOnError()
+      await loadMemories()
       await revalidateWebsite(['/', '/memories'])
     } catch (err) {
       console.error('Toggle featured failed:', err)
@@ -301,8 +229,8 @@ export default function AdminMemoriesPage() {
     try {
       await Promise.all(
         resequenced.map((m) =>
-          supabase.from('memories').update({ display_order: m.display_order }).eq('id', m.id)
-        )
+          supabase.from('memories').update({ display_order: m.display_order }).eq('id', m.id).throwOnError(),
+        ),
       )
       await revalidateWebsite(['/', '/memories'])
       setMessage({ type: 'success', text: 'Order updated successfully!' })
@@ -319,11 +247,17 @@ export default function AdminMemoriesPage() {
     handleDropReorder(index, targetIndex)
   }
 
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('edit')
+    const match = memories.find((item) => item.id === id)
+    if (match) {
+      window.history.replaceState(null, '', window.location.pathname)
+      queueMicrotask(() => handleOpenEdit(match))
+    }
+  })
   const handleDelete = async (id: string, title?: string | null) => {
     const label = title ? `"${title}"` : 'this memory fragment'
     if (!confirm(`Are you sure you want to delete ${label}?`)) return
-
-    const memoryToDelete = memories.find((m) => m.id === id)
 
     // Optimistic removal
     setMemories((prev) => prev.filter((m) => m.id !== id))
@@ -332,17 +266,8 @@ export default function AdminMemoriesPage() {
       const { error } = await supabase.from('memories').delete().eq('id', id)
       if (error) throw error
 
-      // Remove from Cloudinary if image exists
-      if (memoryToDelete?.image && memoryToDelete.image.includes('cloudinary.com')) {
-        fetch('/api/upload', {
-          method: 'DELETE',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url: memoryToDelete.image }),
-        }).catch((err) => console.warn('Cloudinary delete note:', err))
-      }
-
       await revalidateWebsite(['/', '/memories'])
-      setMessage({ type: 'success', text: 'Memory fragment deleted' })
+      setMessage({ type: 'success', text: 'Memory deleted' })
       setTimeout(() => setMessage(null), 3000)
     } catch (err: unknown) {
       loadMemories()
@@ -364,20 +289,10 @@ export default function AdminMemoriesPage() {
         updated_at: new Date().toISOString(),
       }
 
-      // Fast optimistic update
-      if (editingMemory.id) {
-        setMemories((prev) =>
-          prev.map((m) => (m.id === editingMemory.id ? { ...m, ...payload } : m))
-        )
-      }
-
-      setModalOpen(false)
-      const currentEditing = editingMemory
-      setEditingMemory(null)
-
+      let savedId = editingMemory.id
       let error
-      if (currentEditing.id) {
-        const res = await supabase.from('memories').update(payload).eq('id', currentEditing.id)
+      if (editingMemory.id) {
+        const res = await supabase.from('memories').update(payload).eq('id', editingMemory.id)
         error = res.error
       } else {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -385,14 +300,27 @@ export default function AdminMemoriesPage() {
         const res = await supabase.from('memories').insert([insertPayload]).select().single()
         error = res.error
         if (res.data) {
-          setMemories((prev) => [...prev, res.data as Memory])
+          savedId = res.data.id
         }
       }
 
       if (error) throw error
+      if (savedId && !!editingMemory.is_featured !== featuredIds.includes(savedId)) {
+        const ids = editingMemory.is_featured
+          ? [...featuredIds, savedId].slice(-3)
+          : featuredIds.filter((id) => id !== savedId)
+        const result = await supabase.rpc('feature_memories', { ids })
+        if (result.error) {
+          setEditingMemory({ ...editingMemory, id: savedId })
+          throw Error('Photograph saved. Could not update the homepage selection.')
+        }
+      }
+      setModalOpen(false)
+      setEditingMemory(null)
+      await loadMemories()
 
       await revalidateWebsite(['/', '/memories'])
-      setMessage({ type: 'success', text: 'Memory fragment saved successfully!' })
+      setMessage({ type: 'success', text: 'Memory saved successfully!' })
       setTimeout(() => setMessage(null), 3000)
     } catch (err: unknown) {
       console.error('Save memory error:', err)
@@ -409,7 +337,7 @@ export default function AdminMemoriesPage() {
         <div>
           <h1 className="font-display text-3xl font-medium tracking-tight text-neutral-100 flex items-center gap-3">
             <ImageIcon className="h-7 w-7 text-amber-400" />
-            Memories &amp; Gallery Fragments
+            Memories
           </h1>
           <p className="mt-1 text-sm text-neutral-400">
             Upload and organize photographs, visual memories, and places.
@@ -425,6 +353,7 @@ export default function AdminMemoriesPage() {
         </button>
       </div>
 
+      {editor.controls}
       {message && (
         <div
           className={`flex items-center gap-2 rounded-lg p-4 text-sm ${
@@ -460,6 +389,7 @@ export default function AdminMemoriesPage() {
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {memories.map((memory, index) => (
             <div
+              hidden={!editor.matches(memory)}
               key={memory.id}
               draggable
               onDragStart={(e) => {
@@ -495,12 +425,13 @@ export default function AdminMemoriesPage() {
                 draggedIndex === index
                   ? 'opacity-40 scale-95 border-dashed border-amber-500/60 ring-2 ring-amber-500/20'
                   : dragOverIndex === index
-                  ? 'border-amber-400 ring-2 ring-amber-400/40 bg-neutral-800'
-                  : 'border border-neutral-800 hover:border-neutral-700 hover:bg-neutral-900'
+                    ? 'border-amber-400 ring-2 ring-amber-400/40 bg-neutral-800'
+                    : 'border border-neutral-800 hover:border-neutral-700 hover:bg-neutral-900'
               }`}
             >
               <div>
                 {/* Image Preview - Natural Aspect Ratio Container */}
+                <small className="publication">{memory.published === false ? 'Draft' : 'Published'}</small>
                 <div className="relative w-full overflow-hidden rounded-lg bg-neutral-950/80 border border-neutral-800 flex items-center justify-center p-2 min-h-[160px] max-h-[260px] select-none pointer-events-none">
                   {memory.image ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -550,9 +481,7 @@ export default function AdminMemoriesPage() {
                   )}
 
                   {memory.description && (
-                    <p className="text-xs text-neutral-400 line-clamp-2 pt-1">
-                      {memory.description}
-                    </p>
+                    <p className="text-xs text-neutral-400 line-clamp-2 pt-1">{memory.description}</p>
                   )}
                 </div>
               </div>
@@ -635,121 +564,164 @@ export default function AdminMemoriesPage() {
 
       {/* Modal Dialog */}
       {modalOpen && editingMemory && (
-        <div className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-black/80 p-3 sm:p-6 backdrop-blur-sm">
+        <EditorDialog
+          label="Memories editor"
+          close={() => {
+            if (editor.discard()) setModalOpen(false)
+          }}
+        >
           <div className="min-h-full flex items-start justify-center py-4 pb-36 sm:py-8">
             <div className="relative w-full max-w-lg rounded-2xl border border-neutral-800 bg-neutral-900 p-4 sm:p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-neutral-800 pb-4">
-              <h2 className="text-lg font-semibold text-neutral-100">
-                {editingMemory.id ? 'Edit Memory Fragment' : 'Upload Memory Fragment'}
-              </h2>
-              <button
-                onClick={() => setModalOpen(false)}
-                className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-neutral-200"
-              >
-                <X className="h-5 w-5" />
-              </button>
+              <div className="flex items-center justify-between border-b border-neutral-800 pb-4">
+                <h2 className="text-lg font-semibold text-neutral-100">
+                  {editingMemory.id ? 'Edit Memory Fragment' : 'Upload Memory Fragment'}
+                </h2>
+                <button
+                  aria-label="Close editor"
+                  onClick={() => {
+                    if (editor.discard()) setModalOpen(false)
+                  }}
+                  className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-neutral-200"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <form onChange={() => editor.mark(true)} onSubmit={handleSave} className="mt-6 space-y-5">
+                {message?.type === 'error' && (
+                  <p role="alert" className="text-red-300">
+                    {message.text}
+                  </p>
+                )}
+                <label className="publish">
+                  <input
+                    type="checkbox"
+                    checked={editingMemory.published !== false}
+                    onChange={(e) => setEditingMemory({ ...editingMemory, published: e.target.checked })}
+                  />{' '}
+                  Published on save
+                </label>
+                <ImageUploader
+                  label="Photograph / Memory Image *"
+                  value={editingMemory.image}
+                  onChange={(url) => {
+                    editor.mark(true)
+                    setEditingMemory({ ...editingMemory, image: url })
+                  }}
+                  onRemove={() => {
+                    editor.mark(true)
+                    setEditingMemory({ ...editingMemory, image: '' })
+                  }}
+                  folder="bikash-gallery"
+                  aspectRatio="auto"
+                />
+
+                <div>
+                  <label
+                    htmlFor="memories-1"
+                    className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5"
+                  >
+                    Title
+                  </label>
+                  <input
+                    id="memories-1"
+                    type="text"
+                    value={editingMemory.title || ''}
+                    onChange={(e) => setEditingMemory({ ...editingMemory, title: e.target.value })}
+                    className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
+                    placeholder="Morning in Manahari / Seoul Autumn"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="memories-2"
+                      className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5"
+                    >
+                      Location
+                    </label>
+                    <input
+                      id="memories-2"
+                      type="text"
+                      value={editingMemory.location || ''}
+                      onChange={(e) => setEditingMemory({ ...editingMemory, location: e.target.value })}
+                      className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
+                      placeholder="Manahari / Seoul"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="memories-3"
+                      className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5"
+                    >
+                      Captured Date / Year
+                    </label>
+                    <input
+                      id="memories-3"
+                      type="text"
+                      value={editingMemory.date || ''}
+                      onChange={(e) => setEditingMemory({ ...editingMemory, date: e.target.value })}
+                      className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
+                      placeholder="2023 / Autumn 2024"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="memories-4"
+                    className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5"
+                  >
+                    Caption / Description
+                  </label>
+                  <textarea
+                    id="memories-4"
+                    rows={2}
+                    value={editingMemory.description || ''}
+                    onChange={(e) => setEditingMemory({ ...editingMemory, description: e.target.value })}
+                    className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
+                    placeholder="The valley woke up the same way it always had..."
+                  />
+                </div>
+
+                <div className="flex items-center gap-3 pt-2">
+                  <input
+                    type="checkbox"
+                    id="featured-memory"
+                    checked={editingMemory.is_featured || false}
+                    onChange={(e) => setEditingMemory({ ...editingMemory, is_featured: e.target.checked })}
+                    className="h-4 w-4 rounded border-neutral-700 bg-neutral-950 text-amber-500 focus:ring-amber-500"
+                  />
+                  <label htmlFor="featured-memory" className="text-xs text-neutral-300 cursor-pointer">
+                    Feature on homepage
+                  </label>
+                </div>
+
+                <div className="flex justify-end gap-3 pt-4 border-t border-neutral-800">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (editor.discard()) setModalOpen(false)
+                    }}
+                    className="rounded-lg border border-neutral-700 bg-neutral-800 px-4 py-2 text-sm font-medium text-neutral-300 hover:bg-neutral-700 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="flex items-center gap-2 rounded-lg bg-amber-500 px-5 py-2 text-sm font-medium text-neutral-950 hover:bg-amber-400 disabled:opacity-50 cursor-pointer"
+                  >
+                    {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+                    <span>Save memory</span>
+                  </button>
+                </div>
+              </form>
             </div>
-
-            <form onSubmit={handleSave} className="mt-6 space-y-5">
-              <ImageUploader
-                label="Photograph / Memory Image *"
-                value={editingMemory.image}
-                onChange={(url) => setEditingMemory({ ...editingMemory, image: url })}
-                onRemove={() => setEditingMemory({ ...editingMemory, image: '' })}
-                folder="bikash-gallery"
-                aspectRatio="auto"
-              />
-
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-                  Title
-                </label>
-                <input
-                  type="text"
-                  value={editingMemory.title || ''}
-                  onChange={(e) => setEditingMemory({ ...editingMemory, title: e.target.value })}
-                  className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
-                  placeholder="Morning in Manahari / Seoul Autumn"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-                    Location
-                  </label>
-                  <input
-                    type="text"
-                    value={editingMemory.location || ''}
-                    onChange={(e) => setEditingMemory({ ...editingMemory, location: e.target.value })}
-                    className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
-                    placeholder="Manahari / Seoul"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-                    Captured Date / Year
-                  </label>
-                  <input
-                    type="text"
-                    value={editingMemory.date || ''}
-                    onChange={(e) => setEditingMemory({ ...editingMemory, date: e.target.value })}
-                    className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
-                    placeholder="2023 / Autumn 2024"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-                  Caption / Description
-                </label>
-                <textarea
-                  rows={2}
-                  value={editingMemory.description || ''}
-                  onChange={(e) => setEditingMemory({ ...editingMemory, description: e.target.value })}
-                  className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
-                  placeholder="The valley woke up the same way it always had..."
-                />
-              </div>
-
-              <div className="flex items-center gap-3 pt-2">
-                <input
-                  type="checkbox"
-                  id="featured-memory"
-                  checked={editingMemory.is_featured || false}
-                  onChange={(e) =>
-                    setEditingMemory({ ...editingMemory, is_featured: e.target.checked })
-                  }
-                  className="h-4 w-4 rounded border-neutral-700 bg-neutral-950 text-amber-500 focus:ring-amber-500"
-                />
-                <label htmlFor="featured-memory" className="text-xs text-neutral-300 cursor-pointer">
-                  Feature on Homepage (&quot;Life Fragments&quot;)
-                </label>
-              </div>
-
-              <div className="flex justify-end gap-3 pt-4 border-t border-neutral-800">
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  className="rounded-lg border border-neutral-700 bg-neutral-800 px-4 py-2 text-sm font-medium text-neutral-300 hover:bg-neutral-700 cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="flex items-center gap-2 rounded-lg bg-amber-500 px-5 py-2 text-sm font-medium text-neutral-950 hover:bg-amber-400 disabled:opacity-50 cursor-pointer"
-                >
-                  {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-                  <span>Save Fragment</span>
-                </button>
-              </div>
-            </form>
           </div>
-          </div>
-        </div>
+        </EditorDialog>
       )}
     </div>
   )

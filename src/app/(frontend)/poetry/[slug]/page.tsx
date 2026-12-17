@@ -19,12 +19,12 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PoetrySlugPageProps): Promise<Metadata> {
-  const { slug } = await params
+  const slug = decodeURIComponent((await params).slug)
   const [poem, settings] = await Promise.all([getPoemBySlug(slug), getSiteSettings()])
 
   if (!poem) {
     return buildMetadata({
-      title: 'Poem not found | Bikash Baniya',
+      title: 'Poem not found',
       url: `/poetry/${slug}`,
     })
   }
@@ -33,11 +33,9 @@ export async function generateMetadata({ params }: PoetrySlugPageProps): Promise
   const description = poem.first_line || settings?.siteDescription
 
   return buildMetadata({
-    title: `${poem.title} | Bikash Baniya`,
+    title: poem.title,
     description,
-    image: socialImageUrl
-      ? { url: socialImageUrl, width: 1200, height: 630 }
-      : undefined,
+    image: socialImageUrl ? { url: socialImageUrl, width: 1200, height: 630 } : undefined,
     url: `/poetry/${poem.slug}`,
     type: 'article',
     locale: poem.language === 'ne' ? 'ne_NP' : 'en_US',
@@ -47,7 +45,7 @@ export async function generateMetadata({ params }: PoetrySlugPageProps): Promise
 }
 
 export default async function PoetrySlugPage({ params }: PoetrySlugPageProps) {
-  const { slug } = await params
+  const slug = decodeURIComponent((await params).slug)
   const poem = await getPoemBySlug(slug)
 
   if (!poem) {

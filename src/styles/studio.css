@@ -1,0 +1,282 @@
+.studio {
+  color-scheme: dark;
+  font: 500 0.94rem/1.6 var(--body);
+  --color-neutral-950: #151719;
+  --color-neutral-900: #1d2023;
+  --color-neutral-800: #34383b;
+  --color-neutral-700: #51565a;
+  --color-neutral-500: #adb3b8;
+  --color-neutral-600: #a0a7ae;
+  --color-amber-500: #a7d6bf;
+  --color-amber-400: #b8e0cc;
+  --color-amber-300: #cdf3df;
+}
+.studio main {
+  overflow-wrap: anywhere;
+}
+.studio :is(.font-display, h1, h2) {
+  font-family: var(--body);
+}
+.studio :is(.rounded-xl, .rounded-2xl, .rounded-full) {
+  border-radius: 0.35rem;
+}
+.studio [hidden] {
+  display: none;
+}
+.studio h1 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.studio h1 svg {
+  display: none;
+}
+.studio button:focus-visible,
+.studio input:focus-visible,
+.studio textarea:focus-visible,
+.studio select:focus-visible {
+  outline: 2px solid #acf2d4;
+  outline-offset: 2px;
+}
+.studio .publication {
+  font-size: 0.78rem;
+  color: #c1d5ce;
+}
+.studio .publish {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  font-size: 0.88rem;
+}
+.studio input {
+  accent-color: #a7d6bf;
+}
+.studio input[type='checkbox'] {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.editor {
+  max-width: 52rem;
+  margin-inline: auto;
+}
+.editor fieldset,
+.editor section,
+.editor {
+  display: grid;
+  gap: 1.4rem;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.editor section,
+.editor fieldset {
+  border-top: 1px solid #414546;
+  padding-block: 1.5rem;
+}
+.editor legend {
+  padding-right: 1rem;
+}
+.editor label {
+  font-size: 0.9rem;
+  display: grid;
+  gap: 0.55rem;
+}
+.editor h2,
+.editor section > div > a:first-child {
+  font-size: 1.18rem;
+  font-weight: 600;
+}
+.editor small,
+.editor p,
+.tools small {
+  color: #bec4c7;
+}
+.tools,
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+.editor :is(input:not([type='checkbox']), textarea, select),
+.tools :is(input, select) {
+  padding: 0.68rem 0.85rem;
+  background: #202427;
+  color: #f5f6f6;
+  border: 1px solid #53595c;
+  border-radius: 5px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 0.95rem;
+}
+.tools input {
+  flex: 1 1 10rem;
+}
+.editor button,
+.editor .secondary {
+  background: #a7d6bf;
+  padding: 0.64rem 1rem;
+  color: #14231d;
+  font-size: 0.9rem;
+  border-radius: 5px;
+}
+.editor .secondary {
+  background: #303638;
+  color: #f3f3f3;
+}
+.editor .record {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid #424748;
+  padding: 0.7rem 0;
+  background: transparent;
+  color: inherit;
+}
+.editor .record:hover,
+.editor a:hover {
+  text-decoration: underline;
+}
+.editor .actions {
+  position: sticky;
+  bottom: 0;
+  padding: 1rem 0;
+  background: #151719;
+  border-top: 1px solid #414546;
+  z-index: 2;
+}
+.sample {
+  padding: clamp(1.5rem, 5vw, 4rem);
+  overflow: hidden;
+  min-height: 18rem;
+  width: 100%;
+  margin: auto;
+}
+.sample .sky {
+  position: absolute;
+}
+.sample p {
+  color: var(--foreground);
+  font: 500 1.55rem var(--display);
+}
+.sample span {
+  color: var(--foreground-muted);
+  display: block;
+  margin-top: 2rem;
+}
+.sample h2 {
+  font-family: var(--display);
+}
+@media (max-width: 48rem) {
+  .studio button {
+    min-height: 40px;
+  }
+  .studio input,
+  .studio textarea {
+    font-size: 1rem;
+  }
+  .studio .publication {
+    font-size: 0.72rem;
+  }
+  .studio [class*='flex items-center gap-3 rounded-xl'] {
+    flex-wrap: wrap;
+  }
+  .studio .tools > * {
+    max-width: 100%;
+  }
+}
+.studio :is(.fixed, dialog) :is(input, textarea, select, form, .flex > div) {
+  min-width: 0;
+  max-width: 100%;
+}
+.studio form audio {
+  width: 100%;
+  max-width: 100%;
+}
+.studio .sample h2 {
+  font: 500 clamp(2rem, 4vw, 3.2rem)/1.1 var(--display);
+}
+.studio .sample {
+  padding-top: 4rem;
+  container-type: inline-size;
+}
+.studio .sample p {
+  font-size: clamp(1.25rem, 5cqi, 1.65rem);
+}
+.studio .sample span {
+  font-size: 0.82rem;
+}
+.studio .editor .actions {
+  position: static;
+}
+.studio .fixed .flex.gap-2:has(input[type='file']) {
+  flex-wrap: wrap;
+}
+.studio dialog {
+  color: inherit;
+}
+.studio dialog label:focus-within {
+  outline-color: currentColor;
+}
+.studio dialog label:has(input[type='file']:focus-visible) {
+  outline: 2px solid currentColor;
+}
+.studio dialog :is(input, select, textarea) {
+  min-width: 0;
+}
+.studio dialog :is(h2, h3) {
+  line-height: 1.4;
+}
+.studio dialog .flex:has(> input[type='text']) {
+  flex-wrap: wrap;
+}
+.studio .editor .sample {
+  line-height: 1.5;
+}
+.studio .editor details {
+  margin-block: 1rem;
+}
+.studio .editor summary {
+  cursor: pointer;
+  padding-block: 0.7rem;
+  font-weight: 600;
+}
+.studio .editor .sample {
+  padding: 0;
+  container-type: inline-size;
+  pointer-events: none;
+}
+.studio .sample .opening {
+  min-height: 0;
+  padding: 5rem 7% 2rem;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 5%;
+}
+.studio .sample .opening h1 {
+  font: 500 9.5cqw/0.9 var(--display);
+  letter-spacing: -0.04em;
+  margin-bottom: 1.2rem;
+}
+.studio .sample .opening p {
+  font: 500 clamp(1rem, 2.4cqw, 1.6rem)/1.36 var(--display);
+}
+.studio .sample .opening .under {
+  display: none;
+}
+.studio .sample .opening figure {
+  width: 91%;
+  margin: 0;
+}
+.studio .sample > span {
+  margin: 0;
+  padding: 1rem 7%;
+  background: var(--background);
+}
+@container (max-width:510px) {
+  .studio .sample .opening {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  .studio .sample .opening h1 {
+    font-size: 19cqw;
+  }
+}

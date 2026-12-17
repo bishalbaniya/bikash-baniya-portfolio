@@ -25,35 +25,8 @@ export interface Profile {
     school?: string | null
     schoolLocation?: string | null
   }
-  currentChapter?: {
-    label?: string | null
-    description?: string | null
-  }
   socialLinks?: Array<{ platform: string; url: string; label?: string }> | null
   contactEmail?: string | null
-  updatedAt?: string
-  createdAt?: string
-}
-
-export interface JourneyEntries {
-  id: string | number
-  title: string
-  slug: string
-  chapter: string
-  summary?: string | null
-  story?: string | { root: { children: Array<{ text?: string }> } } | null
-  yearLabel?: string | null
-  displayOrder?: number
-  featured?: boolean
-  primaryImage?: MediaLike
-  institution?: string | null
-  location?: string | null
-  academicResult?: {
-    label?: string | null
-    value?: string | null
-  } | null
-  startDate?: string | null
-  endDate?: string | null
   updatedAt?: string
   createdAt?: string
 }

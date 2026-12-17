@@ -19,22 +19,24 @@ export function SmartImage({
   className = '',
   priority = false,
   sizes = '(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw',
-  fallbackSrc = '/images/profile-portrait.webp',
+  fallbackSrc,
   ...rest
 }: SmartImageProps) {
-  const [error, setError] = useState(false)
-  const imageSrc = !src || error ? fallbackSrc : src
+  const [failedSrc, setFailedSrc] = useState<string | null>()
+  const imageSrc = !src || failedSrc === src ? fallbackSrc : src
+  if (!imageSrc)
+    return (
+      <span role="img" aria-label={alt} className="block p-4 text-sm">
+        {alt}
+      </span>
+    )
   const isSvgDataUrl = typeof imageSrc === 'string' && imageSrc.startsWith('data:image/svg+xml')
 
   // If it's an SVG data URL, prevent Next.js 'fill + width' or 'fill' conflict by rendering SVG directly or with explicit width/height
   if (isSvgDataUrl) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={imageSrc}
-        alt={alt}
-        className={`w-full h-full object-cover ${className}`}
-      />
+      <img src={imageSrc} alt={alt} className={`w-full h-full object-cover ${className}`} />
     )
   }
 
@@ -48,7 +50,7 @@ export function SmartImage({
         priority={priority}
         sizes={sizes}
         className={`object-cover ${className}`}
-        onError={() => setError(true)}
+        onError={() => setFailedSrc(src)}
         {...rest}
       />
     )
@@ -64,7 +66,7 @@ export function SmartImage({
       priority={priority}
       sizes={sizes}
       className={`object-cover ${className}`}
-      onError={() => setError(true)}
+      onError={() => setFailedSrc(src)}
       {...rest}
     />
   )

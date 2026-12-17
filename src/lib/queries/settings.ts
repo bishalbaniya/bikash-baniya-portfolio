@@ -3,6 +3,7 @@ import { createPublicClient, createClient, isSupabaseConfigured } from '../supab
 
 export interface SiteSettings {
   id?: number
+  featured_memory_ids?: string[]
   siteName?: string
   siteDescription?: string
   site_title?: string
@@ -13,13 +14,7 @@ export interface SiteSettings {
   background_music_enabled?: boolean
   default_music_volume?: number
   contact_email?: string
-  epilogue_label?: string
-  epilogue_quote?: string
-  epilogue_author?: string
   defaultSocialImage?: string | null
-  featureFlags?: {
-    customCursor?: boolean
-  }
   seoDefaults?: {
     metaTitle?: string
     metaDescription?: string
@@ -34,32 +29,16 @@ export const getSiteSettings = cache(async function getSiteSettings(): Promise<S
 
   try {
     const supabase = createPublicClient()
-    const [settingsRes, profileRes] = await Promise.all([
-      supabase.from('site_settings').select('*').limit(1).maybeSingle(),
-      supabase.from('profile').select('social_links').eq('id', 1).maybeSingle(),
-    ])
-
-    const data = settingsRes.data
-    if (settingsRes.error || !data) {
+    const { data, error } = await supabase.from('site_settings').select('*').eq('id', 1).maybeSingle()
+    if (error || !data) {
       return null
     }
 
-    const meta =
-      profileRes.data?.social_links &&
-      typeof profileRes.data.social_links === 'object' &&
-      !Array.isArray(profileRes.data.social_links)
-        ? (profileRes.data.social_links as Record<string, string>)
-        : {}
-
     return {
       ...data,
+      seoDefaults: data.seo_defaults,
       siteName: data.site_title || data.siteName,
       siteDescription: data.site_description || data.siteDescription,
-      favicon_url: ((data as Record<string, unknown>).favicon_url as string) || meta.favicon_url || meta.logo_url || null,
-      logo_url: ((data as Record<string, unknown>).logo_url as string) || meta.logo_url || null,
-      epilogue_label: meta.epilogue_label || 'Epilogue',
-      epilogue_quote: meta.epilogue_quote || 'Every page turned is a road travelled; every road travelled becomes a verse.',
-      epilogue_author: meta.epilogue_author || 'Bikash Baniya',
     } as SiteSettings
   } catch (error) {
     console.error('[getSiteSettings] Error:', error)
@@ -67,25 +46,18 @@ export const getSiteSettings = cache(async function getSiteSettings(): Promise<S
   }
 })
 
-export async function updateSiteSettings(settings: Partial<SiteSettings>): Promise<{ success: boolean; data?: SiteSettings; error?: string }> {
+export async function updateSiteSettings(
+  settings: Partial<SiteSettings>,
+): Promise<{ success: boolean; data?: SiteSettings; error?: string }> {
   try {
     const supabase = await createClient()
     const { data: existing } = await supabase.from('site_settings').select('id').limit(1).maybeSingle()
 
     let res
     if (existing?.id) {
-      res = await supabase
-        .from('site_settings')
-        .update(settings)
-        .eq('id', existing.id)
-        .select()
-        .single()
+      res = await supabase.from('site_settings').update(settings).eq('id', existing.id).select().single()
     } else {
-      res = await supabase
-        .from('site_settings')
-        .insert([settings])
-        .select()
-        .single()
+      res = await supabase.from('site_settings').insert([settings]).select().single()
     }
 
     if (res.error) return { success: false, error: res.error.message }

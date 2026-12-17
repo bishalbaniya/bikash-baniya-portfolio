@@ -1,21 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { uploadImageToCloudinary, deleteImageFromCloudinary } from '@/lib/cloudinary'
-import { createClient } from '@/lib/supabase/server'
+import { isAdmin } from '@/lib/supabase/server'
 
 export async function POST(request: NextRequest) {
   try {
     // Check authentication
-    const supabase = await createClient()
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
-
-    // Optional: if Supabase is configured and has users, enforce auth
-    const isSupabaseConfigured =
-      process.env.NEXT_PUBLIC_SUPABASE_URL &&
-      !process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder')
-
-    if (isSupabaseConfigured && !user) {
+    if (!(await isAdmin())) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
@@ -23,12 +13,21 @@ export async function POST(request: NextRequest) {
     const file = formData.get('file') as File | null
     const folder = (formData.get('folder') as string) || 'bikash-website/memories'
 
-    if (!file) {
-      return NextResponse.json({ error: 'No file provided' }, { status: 400 })
+    if (
+      !(file instanceof File) ||
+      !file.size ||
+      file.size > 32 * 1024 * 1024 ||
+      !/^bikash[-a-zA-Z0-9_\/]+$/.test(folder)
+    ) {
+      return NextResponse.json({ error: 'Invalid folder or file (32 MB maximum)' }, { status: 400 })
     }
 
     const isImage = file.type.startsWith('image/')
-    const isAudio = file.type.startsWith('audio/') || file.name.endsWith('.mp3') || file.name.endsWith('.wav') || file.name.endsWith('.m4a')
+    const isAudio =
+      file.type.startsWith('audio/') ||
+      file.name.endsWith('.mp3') ||
+      file.name.endsWith('.wav') ||
+      file.name.endsWith('.m4a')
 
     if (!isImage && !isAudio) {
       return NextResponse.json({ error: 'Only image or audio files are allowed' }, { status: 400 })
@@ -62,16 +61,7 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   try {
-    const supabase = await createClient()
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
-
-    const isSupabaseConfigured =
-      process.env.NEXT_PUBLIC_SUPABASE_URL &&
-      !process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder')
-
-    if (isSupabaseConfigured && !user) {
+    if (!(await isAdmin())) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 

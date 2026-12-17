@@ -1,47 +1,22 @@
-import { Header } from '@/components/layout/Header'
+import { connection } from 'next/server'
 import { SiteFooter } from '@/components/layout/SiteFooter'
 import { BackgroundMusicProvider } from '@/components/audio/BackgroundMusicProvider'
-import { MusicControl } from '@/components/audio/MusicControl'
-import { PageTransition } from '@/components/common/PageTransition'
-import { ThemeAtmosphere } from '@/components/common/ThemeAtmosphere'
-import { getSiteSettings } from '@/lib/cms-queries'
-
-export default async function FrontendLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
-  const settings = await getSiteSettings()
-  const siteName = settings?.siteName || 'Bikash Baniya'
-  const musicUrl = settings?.background_music_url
-  const isMusicEnabled =
-    Boolean(musicUrl) &&
-    musicUrl !== 'none' &&
-    musicUrl !== 'disabled' &&
-    musicUrl !== '' &&
-    settings?.background_music_enabled !== false
-
+import { getSiteSettings } from '@/lib/queries/settings'
+import { live } from '@/lib/atmosphere/store'
+import { Atmosphere } from '@/components/atmosphere/Atmosphere'
+export default async function FrontendLayout({ children }: { children: React.ReactNode }) {
+  await connection()
+  const [settings, env] = await Promise.all([getSiteSettings(), live().catch(() => null)])
+  const src = settings?.background_music_url
+  const music = !!src && !['none', 'disabled'].includes(src) && settings?.background_music_enabled !== false
   return (
-    <ThemeAtmosphere>
-      {settings?.favicon_url && (
-        <link rel="icon" href={settings.favicon_url} key="dynamic-favicon" />
-      )}
-      <BackgroundMusicProvider
-        audioSrc={isMusicEnabled ? (musicUrl || 'https://res.cloudinary.com/ereqj4va/video/upload/v1788409709/bikash-audio/calm-journal.mp3') : undefined}
-        enabled={isMusicEnabled}
-      >
-        <Header siteName={siteName} />
-
-        <main id="main-content" className="flex-1 flex flex-col">
-          <PageTransition>
-            {children}
-          </PageTransition>
+    <BackgroundMusicProvider enabled={music} audioSrc={src} initialVolume={settings?.default_music_volume}>
+      <Atmosphere initial={env} now={new Date().getTime()}>
+        <main className="wrap" id="content">
+          {children}
         </main>
-
-        {isMusicEnabled && <MusicControl />}
         <SiteFooter />
-      </BackgroundMusicProvider>
-    </ThemeAtmosphere>
+      </Atmosphere>
+    </BackgroundMusicProvider>
   )
 }
-

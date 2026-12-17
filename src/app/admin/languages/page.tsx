@@ -1,18 +1,10 @@
 'use client'
 
+import { EditorDialog, useEditor } from '@/components/admin/Editing'
 import React, { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { revalidateWebsite } from '@/app/actions/revalidate'
-import {
-  Plus,
-  Edit2,
-  Trash2,
-  Loader2,
-  Check,
-  AlertCircle,
-  X,
-  Languages,
-} from 'lucide-react'
+import { Plus, Edit2, Trash2, Loader2, Check, AlertCircle, X, Languages } from 'lucide-react'
 import type { Language } from '@/lib/types/database'
 
 export default function AdminLanguagesPage() {
@@ -22,6 +14,7 @@ export default function AdminLanguagesPage() {
   const [editingLanguage, setEditingLanguage] = useState<Partial<Language> | null>(null)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+  const editor = useEditor(modalOpen, languages, false)
   const supabase = createClient()
 
   const loadLanguages = useCallback(async () => {
@@ -32,10 +25,15 @@ export default function AdminLanguagesPage() {
         .order('created_at', { ascending: true })
       if (data) setLanguages(data)
       if (error) throw error
-    } catch (err: any) {
+    } catch (reason) {
+      const err = reason instanceof Error ? reason : Error('Could not load languages')
+      setMessage({ type: 'error', text: err.message })
       console.error('Failed to load languages:', err.message)
       if (err.message?.includes('relation "public.languages" does not exist')) {
-         setMessage({ type: 'error', text: 'Languages table does not exist. Please run the SQL migration in Supabase.' })
+        setMessage({
+          type: 'error',
+          text: 'Languages table does not exist. Please run the SQL migration in Supabase.',
+        })
       }
     } finally {
       setLoading(false)
@@ -43,7 +41,7 @@ export default function AdminLanguagesPage() {
   }, [supabase])
 
   useEffect(() => {
-    loadLanguages()
+    queueMicrotask(loadLanguages)
   }, [loadLanguages])
 
   const handleOpenAdd = () => {
@@ -51,11 +49,13 @@ export default function AdminLanguagesPage() {
       code: '',
       name: '',
     })
+    editor.mark(false)
     setModalOpen(true)
   }
 
   const handleOpenEdit = (lang: Language) => {
     setEditingLanguage(lang)
+    editor.mark(false)
     setModalOpen(true)
   }
 
@@ -66,7 +66,7 @@ export default function AdminLanguagesPage() {
       if (error) throw error
       await revalidateWebsite(['/', '/poetry'])
       setMessage({ type: 'success', text: `Deleted "${name}"` })
-      loadLanguages()
+      queueMicrotask(loadLanguages)
       setTimeout(() => setMessage(null), 3000)
     } catch (err: unknown) {
       setMessage({ type: 'error', text: err instanceof Error ? err.message : 'Delete failed' })
@@ -79,6 +79,12 @@ export default function AdminLanguagesPage() {
     setSaving(true)
 
     try {
+      if (
+        !editingLanguage.name?.trim() ||
+        !editingLanguage.code ||
+        !/^[a-z]{2,8}(-[a-z]{2,8})*$/.test(editingLanguage.code)
+      )
+        throw Error('Enter a language name and a valid code.')
       const payload = {
         code: editingLanguage.code,
         name: editingLanguage.name,
@@ -99,7 +105,7 @@ export default function AdminLanguagesPage() {
       setMessage({ type: 'success', text: 'Language saved!' })
       setModalOpen(false)
       setEditingLanguage(null)
-      loadLanguages()
+      queueMicrotask(loadLanguages)
       setTimeout(() => setMessage(null), 3000)
     } catch (err: unknown) {
       setMessage({ type: 'error', text: err instanceof Error ? err.message : 'Failed to save language' })
@@ -132,6 +138,7 @@ export default function AdminLanguagesPage() {
       </div>
 
       {/* Message */}
+      {editor.controls}
       {message && (
         <div
           className={`flex items-center gap-2 rounded-lg p-3 text-sm ${
@@ -168,6 +175,7 @@ export default function AdminLanguagesPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {languages.map((lang) => (
             <div
+              hidden={!editor.matches(lang)}
               key={lang.id}
               className="flex items-center justify-between gap-3 rounded-xl border border-neutral-800 bg-neutral-900/50 p-4 hover:bg-neutral-900 transition-colors"
             >
@@ -200,75 +208,105 @@ export default function AdminLanguagesPage() {
 
       {/* Modal */}
       {modalOpen && editingLanguage && (
-        <div className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-black/80 p-3 sm:p-6 backdrop-blur-sm">
+        <EditorDialog
+          label="Languages editor"
+          close={() => {
+            if (editor.discard()) setModalOpen(false)
+          }}
+        >
           <div className="min-h-full flex items-start justify-center py-4 pb-36 sm:py-8">
             <div className="relative w-full max-w-md rounded-xl border border-neutral-800 bg-neutral-900 shadow-2xl">
-            {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-neutral-800 px-5 py-4">
-              <h2 className="text-base font-semibold text-neutral-100 flex items-center gap-2">
-                <Languages className="h-4 w-4 text-amber-400" />
-                <span>{editingLanguage.id ? 'Edit Language' : 'New Language'}</span>
-              </h2>
-              <button
-                onClick={() => setModalOpen(false)}
-                className="rounded p-1.5 text-neutral-400 hover:text-neutral-200 transition-colors cursor-pointer"
-              >
-                <X className="h-5 w-5" />
-              </button>
+              {/* Modal Header */}
+              <div className="flex items-center justify-between border-b border-neutral-800 px-5 py-4">
+                <h2 className="text-base font-semibold text-neutral-100 flex items-center gap-2">
+                  <Languages className="h-4 w-4 text-amber-400" />
+                  <span>{editingLanguage.id ? 'Edit Language' : 'New Language'}</span>
+                </h2>
+                <button
+                  aria-label="Close editor"
+                  onClick={() => {
+                    if (editor.discard()) setModalOpen(false)
+                  }}
+                  className="rounded p-1.5 text-neutral-400 hover:text-neutral-200 transition-colors cursor-pointer"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <form onChange={() => editor.mark(true)} onSubmit={handleSave} className="px-5 py-5 space-y-4">
+                {message?.type === 'error' && (
+                  <p role="alert" className="text-red-300">
+                    {message.text}
+                  </p>
+                )}
+                <div>
+                  <label
+                    htmlFor="languages-1"
+                    className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5"
+                  >
+                    Language Code
+                  </label>
+                  <input
+                    id="languages-1"
+                    type="text"
+                    required
+                    value={editingLanguage.code || ''}
+                    onChange={(e) =>
+                      setEditingLanguage({
+                        ...editingLanguage,
+                        code: e.target.value.toLowerCase().replace(/[^a-z-]/g, ''),
+                      })
+                    }
+                    className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 font-mono focus:border-amber-500 focus:outline-none"
+                    placeholder="en / ne / hi"
+                  />
+                  <p className="mt-1.5 text-[10px] text-neutral-500">
+                    Lowercase letters only. E.g., en for English.
+                  </p>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="languages-2"
+                    className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5"
+                  >
+                    Language Name
+                  </label>
+                  <input
+                    id="languages-2"
+                    type="text"
+                    required
+                    value={editingLanguage.name || ''}
+                    onChange={(e) => setEditingLanguage({ ...editingLanguage, name: e.target.value })}
+                    className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
+                    placeholder="English / Nepali (नेपाली)"
+                  />
+                </div>
+
+                {/* Actions */}
+                <div className="flex justify-end gap-3 pt-4 border-t border-neutral-800">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (editor.discard()) setModalOpen(false)
+                    }}
+                    className="rounded-lg border border-neutral-700 bg-neutral-800 px-4 py-2 text-sm font-medium text-neutral-300 hover:bg-neutral-700 cursor-pointer transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="flex items-center gap-2 rounded-lg bg-amber-500 px-5 py-2 text-sm font-medium text-neutral-950 hover:bg-amber-400 disabled:opacity-50 cursor-pointer transition-colors"
+                  >
+                    {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+                    <span>Save Language</span>
+                  </button>
+                </div>
+              </form>
             </div>
-
-            <form onSubmit={handleSave} className="px-5 py-5 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-                  Language Code
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={editingLanguage.code || ''}
-                  onChange={(e) => setEditingLanguage({ ...editingLanguage, code: e.target.value.toLowerCase().replace(/[^a-z-]/g, '') })}
-                  className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 font-mono focus:border-amber-500 focus:outline-none"
-                  placeholder="en / ne / hi"
-                />
-                <p className="mt-1.5 text-[10px] text-neutral-500">Lowercase letters only. E.g., 'en' for English.</p>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-                  Language Name
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={editingLanguage.name || ''}
-                  onChange={(e) => setEditingLanguage({ ...editingLanguage, name: e.target.value })}
-                  className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 focus:border-amber-500 focus:outline-none"
-                  placeholder="English / Nepali (नेपाली)"
-                />
-              </div>
-
-              {/* Actions */}
-              <div className="flex justify-end gap-3 pt-4 border-t border-neutral-800">
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  className="rounded-lg border border-neutral-700 bg-neutral-800 px-4 py-2 text-sm font-medium text-neutral-300 hover:bg-neutral-700 cursor-pointer transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="flex items-center gap-2 rounded-lg bg-amber-500 px-5 py-2 text-sm font-medium text-neutral-950 hover:bg-amber-400 disabled:opacity-50 cursor-pointer transition-colors"
-                >
-                  {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-                  <span>Save Language</span>
-                </button>
-              </div>
-            </form>
           </div>
-          </div>
-        </div>
+        </EditorDialog>
       )}
     </div>
   )

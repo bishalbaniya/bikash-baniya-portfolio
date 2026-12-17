@@ -20,12 +20,10 @@ async function seedProfileAndSettings() {
     id: 1,
     full_name: 'Bikash Baniya',
     short_name: 'Bikash',
-    introduction: 'A quiet digital memory archive of poems, journey milestones, photographs, and journal reflections.',
+    introduction: 'A quiet digital memory archive of poems, photographs, and journal reflections.',
     biography: 'A comprehensive digital memoir exploring the thresholds of leaving home, discovering poetry, and chronicling life between Nepal and South Korea.',
     birth_place: 'Manahari, Nepal',
     location: 'South Korea',
-    current_chapter_label: 'South Korea',
-    current_chapter_description: 'Continuing undergraduate studies',
     social_links: [
       { platform: 'Instagram', url: '#' },
       { platform: 'Twitter', url: '#' }

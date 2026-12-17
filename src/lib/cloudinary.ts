@@ -1,3 +1,4 @@
+import 'server-only'
 import { v2 as cloudinary, type UploadApiResponse } from 'cloudinary'
 
 // Configure Cloudinary server-side
@@ -23,13 +24,16 @@ export interface CloudinaryUploadOptions {
  */
 export async function uploadImageToCloudinary(
   fileBuffer: Buffer | string,
-  options: CloudinaryUploadOptions = {}
-): Promise<{ url: string; public_id: string; format: string; width: number; height: number; duration?: number }> {
-  const {
-    folder = 'bikash-website/memories',
-    tags = ['bikash-website'],
-    resourceType = 'auto',
-  } = options
+  options: CloudinaryUploadOptions = {},
+): Promise<{
+  url: string
+  public_id: string
+  format: string
+  width: number
+  height: number
+  duration?: number
+}> {
+  const { folder = 'bikash-website/memories', tags = ['bikash-website'], resourceType = 'auto' } = options
 
   const isAudioOrVideo = resourceType === 'video' || resourceType === 'raw'
 
@@ -64,7 +68,7 @@ export async function uploadImageToCloudinary(
           height: result.height || 0,
           duration: result.duration,
         })
-      }
+      },
     )
 
     if (typeof fileBuffer === 'string') {
@@ -95,16 +99,21 @@ export function extractCloudinaryPublicId(url: string): string | null {
   try {
     const parts = url.split('/upload/')
     if (parts.length < 2) return null
-    
+
     // Grab everything after /upload/
     const afterUpload = parts[1]
     const segments = afterUpload.split('/')
-    
+
     // Filter out version numbers (v1234567) and transformation parameters (containing comma or underscore like c_fill,w_300)
     const filteredSegments = segments.filter(
-      (seg) => !/^v\d+$/.test(seg) && !seg.includes(',') && !seg.startsWith('c_') && !seg.startsWith('f_') && !seg.startsWith('q_')
+      (seg) =>
+        !/^v\d+$/.test(seg) &&
+        !seg.includes(',') &&
+        !seg.startsWith('c_') &&
+        !seg.startsWith('f_') &&
+        !seg.startsWith('q_'),
     )
-    
+
     if (filteredSegments.length === 0) return null
     const fullPathWithExt = filteredSegments.join('/')
     // Remove the file extension
@@ -120,7 +129,7 @@ export function extractCloudinaryPublicId(url: string): string | null {
  */
 export async function deleteImageFromCloudinary(
   publicIdOrUrl: string,
-  resourceType: 'image' | 'video' | 'raw' = 'image'
+  resourceType: 'image' | 'video' | 'raw' = 'image',
 ): Promise<{ success: boolean; result?: unknown; error?: string }> {
   if (!publicIdOrUrl) return { success: false, error: 'Empty identifier provided' }
 

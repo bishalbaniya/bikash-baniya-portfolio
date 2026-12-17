@@ -19,7 +19,7 @@ export function ImageUploader({
   onChange,
   onRemove,
   label = 'Image',
-  folder = 'bikash-journey',
+  folder = 'bikash-website',
   aspectRatio = 'auto',
 }: ImageUploaderProps) {
   const [isUploading, setIsUploading] = useState(false)
@@ -35,7 +35,6 @@ export function ImageUploader({
   const uploadFile = async (file: File) => {
     setIsUploading(true)
     setError(null)
-    const oldUrl = value
 
     try {
       // Automatically compress to WebP format with balanced quality & reduced size
@@ -57,15 +56,6 @@ export function ImageUploader({
       }
 
       onChange(data.url)
-
-      // When replacing an existing image, remove the previous image from Cloudinary
-      if (oldUrl && typeof oldUrl === 'string' && oldUrl !== data.url && oldUrl.includes('cloudinary.com')) {
-        fetch('/api/upload', {
-          method: 'DELETE',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url: oldUrl }),
-        }).catch((err) => console.warn('Old image delete note:', err))
-      }
     } catch (err: unknown) {
       console.error('Image upload failed:', err)
       setError(err instanceof Error ? err.message : 'Upload failed')
@@ -78,18 +68,8 @@ export function ImageUploader({
   }
 
   const handleRemove = () => {
-    const oldUrl = value
     if (onRemove) onRemove()
     else onChange('')
-
-    // When an image is removed, delete it from Cloudinary
-    if (oldUrl && typeof oldUrl === 'string' && oldUrl.includes('cloudinary.com')) {
-      fetch('/api/upload', {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: oldUrl }),
-      }).catch((err) => console.warn('Cloudinary delete note:', err))
-    }
   }
 
   const handleDrop = (e: React.DragEvent) => {
@@ -109,16 +89,17 @@ export function ImageUploader({
 
   return (
     <div className="space-y-2">
-      {label && <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400">{label}</label>}
+      {label && (
+        <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400">
+          {label}
+        </label>
+      )}
 
       {value ? (
-        <div className={`relative overflow-hidden rounded-md border border-neutral-700 bg-neutral-900 ${aspectClasses[aspectRatio]}`}>
-          <SmartImage
-            src={value}
-            alt={label}
-            fill
-            className="h-full w-full object-cover"
-          />
+        <div
+          className={`relative overflow-hidden rounded-md border border-neutral-700 bg-neutral-900 ${aspectClasses[aspectRatio]}`}
+        >
+          <SmartImage src={value} alt={label} fill className="h-full w-full object-cover" />
           <button
             type="button"
             onClick={handleRemove}
@@ -130,6 +111,15 @@ export function ImageUploader({
         </div>
       ) : (
         <div
+          role="button"
+          tabIndex={0}
+          aria-label={'Upload ' + label}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              fileInputRef.current?.click()
+            }
+          }}
           onDragOver={(e) => e.preventDefault()}
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
@@ -144,19 +134,15 @@ export function ImageUploader({
             <div className="flex flex-col items-center gap-2 py-2 text-neutral-400">
               <UploadCloud className="h-6 w-6 text-neutral-300" />
               <div className="text-xs text-neutral-300 font-medium">Click to upload or drag & drop</div>
-              <span className="text-[11px] text-neutral-500">Supports JPG, PNG, WebP (Converted to WebP)</span>
+              <span className="text-[11px] text-neutral-500">
+                Supports JPG, PNG, WebP (Converted to WebP)
+              </span>
             </div>
           )}
         </div>
       )}
 
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/*"
-        onChange={handleFileSelect}
-        className="hidden"
-      />
+      <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileSelect} className="hidden" />
 
       {error && <p className="text-xs text-red-400">{error}</p>}
     </div>

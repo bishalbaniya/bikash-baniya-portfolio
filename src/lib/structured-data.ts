@@ -87,7 +87,7 @@ function buildImageGallerySchema(
 }
 
 export function getStructuredDataScript(json: object): string {
-  return `<script type="application/ld+json">${JSON.stringify(json)}</script>`
+  return JSON.stringify(json)
 }
 
 export async function getHomepageStructuredData(): Promise<string[]> {
@@ -99,17 +99,9 @@ export async function getHomepageStructuredData(): Promise<string[]> {
 
   const scripts: string[] = []
 
-  scripts.push(
-    getStructuredDataScript(
-      buildPersonSchema(name, heroImageUrl || undefined),
-    ),
-  )
+  scripts.push(getStructuredDataScript(buildPersonSchema(name, heroImageUrl || undefined)))
 
-  scripts.push(
-    getStructuredDataScript(
-      buildWebsiteSchema(name, baseUrl, description || undefined),
-    ),
-  )
+  scripts.push(getStructuredDataScript(buildWebsiteSchema(name, baseUrl, description || undefined)))
 
   return scripts
 }
@@ -137,11 +129,7 @@ export async function getPoemStructuredData(
     }
   }
 
-  return [
-    getStructuredDataScript(
-      buildCreativeWorkSchema(title, url, bodyText, writtenAt || undefined),
-    ),
-  ]
+  return [getStructuredDataScript(buildCreativeWorkSchema(title, url, bodyText, writtenAt || undefined))]
 }
 
 export async function getNotebookStructuredData(
@@ -174,35 +162,7 @@ export async function getGalleryStructuredData(
   items: { url: string; caption?: string | null }[],
 ): Promise<string[]> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || ''
-  return [
-    getStructuredDataScript(
-      buildImageGallerySchema(name, `${baseUrl}${url}`, items),
-    ),
-  ]
-}
-
-export async function getJourneyStructuredData(
-  entries: { title: string; slug: string; summary?: string }[],
-): Promise<string[]> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || ''
-
-  return [
-    getStructuredDataScript({
-      '@context': 'https://schema.org',
-      '@type': 'ItemList',
-      name: 'Journey Chapters',
-      description: 'The personal journey of Bikash Baniya from Manahari through school, study, poetry and the chapters still unfolding.',
-      url: `${baseUrl}/journey`,
-      numberOfItems: entries.length,
-      itemListElement: entries.map((entry, index) => ({
-        '@type': 'ListItem',
-        position: index + 1,
-        url: `${baseUrl}/journey#${entry.slug}`,
-        name: entry.title,
-        description: entry.summary || undefined,
-      })),
-    }),
-  ]
+  return [getStructuredDataScript(buildImageGallerySchema(name, `${baseUrl}${url}`, items))]
 }
 
 export async function getPoetryPageStructuredData(
@@ -215,7 +175,7 @@ export async function getPoetryPageStructuredData(
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
       name: 'Poetry by Bikash Baniya',
-      description: 'Poems and ghazals written across different chapters of my journey.',
+      description: 'Poems and ghazals by Bikash Baniya.',
       url: `${baseUrl}/poetry`,
       hasPart: poems.map((poem) => ({
         '@type': 'CreativeWork',

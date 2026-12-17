@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next'
-import { getJourneyEntries, getPoems, getNotebookEntries } from '@/lib/cms-queries'
+import { getPoems, getNotebookEntries } from '@/lib/cms-queries'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
@@ -10,12 +10,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 1,
-    },
-    {
-      url: `${baseUrl}/journey`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
     },
     {
       url: `${baseUrl}/poetry`,
@@ -43,22 +37,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ]
 
-  const [journey, poems, entry] = await Promise.all([
-    getJourneyEntries(),
-    getPoems(),
-    getNotebookEntries(),
-  ])
+  const [poems, entry] = await Promise.all([getPoems(), getNotebookEntries()])
 
   const dynamicRoutes: MetadataRoute.Sitemap = []
-
-  for (const journeyEntry of journey.docs) {
-    dynamicRoutes.push({
-      url: `${baseUrl}/journey#${journeyEntry.slug}`,
-      lastModified: journeyEntry.updatedAt ? new Date(journeyEntry.updatedAt) : new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.6,
-    })
-  }
 
   for (const poem of poems.docs) {
     dynamicRoutes.push({

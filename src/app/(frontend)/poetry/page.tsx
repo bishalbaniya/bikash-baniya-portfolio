@@ -1,68 +1,41 @@
-import type { Metadata } from "next";
-import { Container } from "@/components/ui/Container";
-import { Section } from "@/components/ui/Section";
-import { PoemCard } from "@/components/poetry/PoemCard";
-import { ScrollReveal } from "@/components/common/ScrollReveal";
-import { getPoems } from "@/lib/queries/poems";
-import { getSiteSettings } from "@/lib/queries/settings";
-import { buildMetadata } from "@/lib/seo";
-import { getPoetryPageStructuredData } from "@/lib/structured-data";
-import { StructuredData } from "@/components/seo/StructuredData";
+import { ReadingList } from '@/components/common/ReadingList'
+import type { Metadata } from 'next'
+import { getPoems } from '@/lib/queries/poems'
+import { getSiteSettings } from '@/lib/queries/settings'
+import { buildMetadata } from '@/lib/seo'
+import { getPoetryPageStructuredData } from '@/lib/structured-data'
+import { StructuredData } from '@/components/seo/StructuredData'
 
-export const revalidate = 3600;
+export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
-	const settings = await getSiteSettings();
-	const description =
-		settings?.siteDescription ||
-		"Poems and ghazals written across different chapters of my journey.";
+  const settings = await getSiteSettings()
+  const description = settings?.siteDescription || 'Poems and ghazals by Bikash Baniya.'
 
-	return buildMetadata({
-		title: "Poetry",
-		description,
-		url: "/poetry",
-		type: "website",
-	});
+  return buildMetadata({
+    title: 'Poetry',
+    description,
+    url: '/poetry',
+    type: 'website',
+  })
 }
 
 export default async function PoetryPage() {
-	const { docs: poems } = await getPoems();
+  const { docs: poems } = await getPoems()
 
-	const structuredDataPromise = getPoetryPageStructuredData(
-		poems.map((poem) => ({
-			title: poem.title,
-			slug: poem.slug,
-			excerpt: poem.first_line || undefined,
-		})),
-	);
+  const structuredDataPromise = getPoetryPageStructuredData(
+    poems.map((poem) => ({
+      title: poem.title,
+      slug: poem.slug,
+      excerpt: poem.first_line || undefined,
+    })),
+  )
 
-	return (
-		<div className="bg-poetry-bg text-poetry-text min-h-screen">
-			<StructuredData scripts={structuredDataPromise} />
-
-			<Section className="pt-8 sm:pt-10 pb-12 md:pb-16">
-				<Container width="wide" className="max-w-3xl">
-					{/* Quiet Reading Room Header */}
-					<ScrollReveal className="space-y-1 mb-6 sm:mb-8">
-						<h1 className="font-display text-3xl sm:text-4xl lg:text-5xl text-poetry-text font-normal tracking-tight">
-							Words written along the way.
-						</h1>
-					</ScrollReveal>
-
-					{/* Wide Asymmetric Poetry Archive List */}
-					<div className="space-y-4 w-[90%] mx-auto">
-						{poems.map((poem, index) => (
-							<PoemCard key={poem.id || poem.slug} poem={poem} index={index} />
-						))}
-					</div>
-
-					{poems.length === 0 && (
-						<div className="text-center py-16 text-poetry-muted text-sm font-sans">
-							No poems preserved in this collection yet.
-						</div>
-					)}
-				</Container>
-			</Section>
-		</div>
-	);
+  return (
+    <section className="shelf">
+      <StructuredData scripts={structuredDataPromise} />
+      <h1>Poetry</h1>
+      <ReadingList items={poems} />
+    </section>
+  )
 }

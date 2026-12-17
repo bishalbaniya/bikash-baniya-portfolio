@@ -1,16 +1,16 @@
 /**
- * Supabase Seed Script for Bikash's Digital Journey
- * Run with: npx tsx scripts/seed.ts
+ * Supabase Seed Script for Bikash's Website
+ * Run with: bun scripts/seed.ts
  */
 
 import { createClient } from '@supabase/supabase-js'
 import * as dotenv from 'dotenv'
-import type { JourneyEntry, Poem, NotebookEntry } from '../src/lib/types/database'
+import type { Poem, NotebookEntry } from '../src/lib/types/database'
 
 dotenv.config()
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
 if (!supabaseUrl || !supabaseKey || supabaseUrl.includes('placeholder')) {
   console.log('Skipping Supabase seed (Supabase URL or Key not configured in .env).')
@@ -33,8 +33,6 @@ async function seed() {
       'I am Bikash Baniya, originally from Manahari, Makawanpur, Nepal. My journey has been shaped by classrooms, roads, people, and the quiet spaces in between. I write in both Nepali and English, and I carry a camera to remember ordinary days.',
     birth_place: 'Manahari, Makawanpur, Nepal',
     location: 'South Korea',
-    current_chapter_label: 'South Korea',
-    current_chapter_description: 'A new rhythm, a different language, and another chapter still being written.',
     social_links: [
       { platform: 'email', label: 'Email', url: 'mailto:hello@bikashbaniya.com' },
     ],
@@ -44,95 +42,6 @@ async function seed() {
   if (profileError) console.error('Error seeding profile:', profileError.message)
   else console.log('✓ Profile seeded')
 
-  // 2. Journey Entries
-  const journeyData: Partial<JourneyEntry>[] = [
-    {
-      title: 'Manahari',
-      slug: 'manahari',
-      chapter: 'manahari',
-      short_story: 'The earliest chapters were shaped by familiar roads, classrooms, and the routines of home.',
-      full_story: 'The earliest chapters were shaped by familiar roads, classrooms, and the routines of home.',
-      year: 'Early years',
-      institution: 'Rastriya Rotary School',
-      location: 'Manahari, Nepal',
-      display_order: 1,
-      is_featured: true,
-    },
-    {
-      title: 'School Years',
-      slug: 'school-years',
-      chapter: 'school-years',
-      short_story: 'School years were less about a single milestone and more about learning how curiosity grows.',
-      full_story: 'School years were less about a single milestone and more about learning how curiosity grows.',
-      year: '2065–2072',
-      institution: 'Rastriya Rotary School',
-      location: 'Manahari, Nepal',
-      display_order: 2,
-      is_featured: true,
-    },
-    {
-      title: 'SEE',
-      slug: 'see',
-      chapter: 'growing-years',
-      short_story: 'An important academic transition, but only one part of a much longer journey.',
-      full_story: 'An important academic transition, but only one part of a much longer journey.',
-      year: '2072',
-      institution: 'Rastriya Rotary School',
-      location: 'Manahari, Nepal',
-      display_order: 3,
-      is_featured: true,
-    },
-    {
-      title: '+2',
-      slug: 'plus-two',
-      chapter: 'growing-years',
-      short_story: 'The world began to feel a little wider, and the questions became different.',
-      full_story: 'The world began to feel a little wider, and the questions became different.',
-      year: '2072–2074',
-      institution: 'Kathmandu Model College',
-      location: 'Kathmandu, Nepal',
-      display_order: 4,
-      is_featured: true,
-    },
-    {
-      title: 'Leaving Home',
-      slug: 'leaving-home',
-      chapter: 'leaving-home',
-      short_story: 'Eventually the journey moved beyond the places that had always felt familiar.',
-      full_story: 'Eventually the journey moved beyond the places that had always felt familiar.',
-      year: '2074',
-      location: 'Kathmandu, Nepal',
-      display_order: 5,
-      is_featured: true,
-    },
-    {
-      title: 'South Korea',
-      slug: 'south-korea',
-      chapter: 'south-korea',
-      short_story: 'A different language, pace, and environment became part of everyday life.',
-      full_story: 'A different language, pace, and environment became part of everyday life.',
-      year: '2075–Present',
-      location: 'South Korea',
-      display_order: 6,
-      is_featured: true,
-    },
-    {
-      title: 'Current Studies',
-      slug: 'current-studies',
-      chapter: 'still-writing',
-      short_story: 'The chapter is still unfolding.',
-      full_story: 'The chapter is still unfolding.',
-      year: 'Current',
-      location: 'South Korea',
-      display_order: 7,
-      is_featured: true,
-    },
-  ]
-
-  for (const item of journeyData) {
-    await supabase.from('journey').upsert(item, { onConflict: 'slug' })
-  }
-  console.log('✓ Journey entries seeded')
 
   // 3. Poems
   const poemsData: Partial<Poem>[] = [
@@ -280,7 +189,7 @@ async function seed() {
   await supabase.from('site_settings').upsert({
     id: 1,
     site_title: 'Bikash Baniya',
-    site_description: 'The personal website, journey, poetry, and memories of Bikash Baniya.',
+    site_description: 'The personal website, poetry, and memories of Bikash Baniya.',
     author_name: 'Bikash Baniya',
     background_music_url: 'https://res.cloudinary.com/ereqj4va/video/upload/v1788409709/bikash-audio/calm-journal.mp3',
     background_music_enabled: true,

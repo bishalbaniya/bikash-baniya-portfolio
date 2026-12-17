@@ -1,7 +1,5 @@
 import type { Metadata } from 'next'
-import { GalleryIntro } from '@/features/gallery/GalleryIntro'
 import { GalleryGrid } from '@/features/gallery/GalleryGrid'
-import { GalleryViewerClient } from '@/features/gallery/GalleryViewerClient'
 import type { GalleryItem } from '@/features/gallery/GalleryItem'
 import { getGalleryItems, getSiteSettings } from '@/lib/cms-queries'
 import { getMediaUrl, getMediaAlt, type MediaLike } from '@/lib/media'
@@ -14,7 +12,8 @@ export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings()
-  const description = settings?.siteDescription || 'A collection of places, faces, and moments from Bikash Baniya.'
+  const description =
+    settings?.siteDescription || 'A collection of places, faces, and moments from Bikash Baniya.'
 
   return buildMetadata({
     title: 'Memories',
@@ -48,10 +47,7 @@ export default async function MemoriesPage() {
   const featured = galleryItems.find((item) => item.featured)
 
   const orderedGalleryItems = featured
-    ? [
-        featured,
-        ...galleryItems.filter((item) => item.id !== featured.id),
-      ]
+    ? [featured, ...galleryItems.filter((item) => item.id !== featured.id)]
     : galleryItems
 
   const structuredDataPromise = getGalleryStructuredData(
@@ -64,11 +60,10 @@ export default async function MemoriesPage() {
   )
 
   return (
-    <div className="bg-gallery-bg text-gallery-text min-h-screen pb-16">
+    <div className="shelf wide">
+      <h1>Memories</h1>
       <StructuredData scripts={structuredDataPromise} />
-      <GalleryIntro />
       <GalleryGrid items={orderedGalleryItems} />
-      <GalleryViewerClient items={orderedGalleryItems} />
     </div>
   )
 }

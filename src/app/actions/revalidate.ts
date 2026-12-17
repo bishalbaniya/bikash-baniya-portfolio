@@ -1,8 +1,10 @@
 'use server'
 
+import { isAdmin } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 
 export async function revalidateWebsite(paths?: string[]) {
+  if (!(await isAdmin())) return { success: false, error: 'Unauthorized' }
   try {
     if (paths && paths.length > 0) {
       for (const p of paths) {

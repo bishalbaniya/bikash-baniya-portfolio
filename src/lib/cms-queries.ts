@@ -1,16 +1,19 @@
-import type {
-  Poems,
-  JourneyEntries,
-  GalleryItems,
-  NotebookEntries,
-  Profile,
-  SiteSettings,
-} from './cms-types'
+import type { Poems, GalleryItems, NotebookEntries, Profile, SiteSettings } from './cms-types'
 import { getProfile as fetchProfile } from './queries/profile'
-import { getJourneyEntries as fetchJourney } from './queries/journey'
-import { getPoems as fetchPoems, getFeaturedPoems as fetchFeaturedPoems, getPoemBySlug as fetchPoemBySlug, getJourneyFeaturedPoem as fetchJourneyFeaturedPoem } from './queries/poems'
-import { getMemories as fetchMemories, getFeaturedMemories as fetchFeaturedMemories } from './queries/memories'
-import { getNotebookEntries as fetchNotebook, getNotebookEntryBySlug as fetchNotebookBySlug, getFeaturedNotebookEntries as fetchFeaturedNotebook } from './queries/notebook'
+import {
+  getPoems as fetchPoems,
+  getFeaturedPoems as fetchFeaturedPoems,
+  getPoemBySlug as fetchPoemBySlug,
+} from './queries/poems'
+import {
+  getMemories as fetchMemories,
+  getFeaturedMemories as fetchFeaturedMemories,
+} from './queries/memories'
+import {
+  getNotebookEntries as fetchNotebook,
+  getNotebookEntryBySlug as fetchNotebookBySlug,
+  getFeaturedNotebookEntries as fetchFeaturedNotebook,
+} from './queries/notebook'
 import { getSiteSettings as fetchSettings } from './queries/settings'
 
 export async function getSiteProfile(): Promise<Profile | null> {
@@ -30,43 +33,12 @@ export async function getSiteProfile(): Promise<Profile | null> {
       school: 'Rastriya Rotary School',
       schoolLocation: 'Manahari-7, Makawanpur',
     },
-    currentChapter: {
-      label: profile.current_chapter_label || 'South Korea',
-      description: profile.current_chapter_description || 'A new place, a different rhythm, and another chapter still being written.',
-    },
     socialLinks: Array.isArray(profile.social_links)
       ? (profile.social_links as unknown as Array<{ platform: string; url: string; label?: string }>)
       : [],
     contactEmail: profile.contact_email || undefined,
     updatedAt: profile.updated_at,
     createdAt: profile.created_at,
-  }
-}
-
-export async function getJourneyEntries(): Promise<{ docs: JourneyEntries[]; totalDocs: number }> {
-  const { docs, totalDocs } = await fetchJourney()
-  return {
-    docs: docs.map((e) => ({
-      id: e.id,
-      title: e.title,
-      slug: e.slug,
-      chapter: e.chapter,
-      summary: e.short_story,
-      story: e.full_story,
-      yearLabel: e.year,
-      displayOrder: e.display_order,
-      featured: e.is_featured,
-      primaryImage: e.cover_image || undefined,
-      institution: e.institution || undefined,
-      location: e.location || undefined,
-      academicResult: e.academic_result_label && e.academic_result_value ? {
-        label: e.academic_result_label,
-        value: e.academic_result_value,
-      } : undefined,
-      updatedAt: e.updated_at,
-      createdAt: e.created_at,
-    })),
-    totalDocs,
   }
 }
 
@@ -118,29 +90,6 @@ export async function getFeaturedPoems(): Promise<{ docs: Poems[]; totalDocs: nu
   }
 }
 
-export async function getJourneyFeaturedPoem(): Promise<Poems | null> {
-  const p = await fetchJourneyFeaturedPoem()
-  if (!p) return null
-
-  return {
-    id: p.id,
-    title: p.title,
-    slug: p.slug,
-    language: p.language,
-    poemType: 'poem',
-    excerpt: p.first_line,
-    body: p.full_poem,
-    coverImage: p.cover_image || undefined,
-    audioReading: p.audio_url || undefined,
-    writtenAt: p.written_at || undefined,
-    writtenLocation: p.written_location || undefined,
-    featured: p.homepage_featured,
-    featuredOrder: p.display_order,
-    updatedAt: p.updated_at,
-    createdAt: p.created_at,
-  }
-}
-
 export async function getPoemBySlug(slug: string): Promise<Poems | null> {
   const p = await fetchPoemBySlug(slug)
   if (!p) return null
@@ -170,7 +119,7 @@ export async function getGalleryItems(): Promise<{ docs: GalleryItems[]; totalDo
     docs: docs.map((m) => ({
       id: m.id,
       title: m.title || undefined,
-      category: (m as any).category || 'general',
+      category: (m as { category?: string }).category || '',
       location: m.location || undefined,
       capturedAt: m.date || undefined,
       caption: m.description || undefined,
@@ -191,7 +140,7 @@ export async function getFeaturedGalleryItems(): Promise<{ docs: GalleryItems[];
     docs: docs.map((m) => ({
       id: m.id,
       title: m.title || undefined,
-      category: (m as any).category || 'general',
+      category: (m as { category?: string }).category || '',
       location: m.location || undefined,
       capturedAt: m.date || undefined,
       caption: m.description || undefined,
@@ -207,7 +156,10 @@ export async function getFeaturedGalleryItems(): Promise<{ docs: GalleryItems[];
 }
 
 export async function getNotebookEntries(): Promise<{ docs: NotebookEntries[]; totalDocs: number }> {
-  const { docs, totalDocs } = await fetchNotebook()
+  const { docs: records, totalDocs } = await fetchNotebook()
+  const docs = [...records].sort((a, b) =>
+    (b.date || b.created_at || '').localeCompare(a.date || a.created_at || ''),
+  )
   return {
     docs: docs.map((n) => ({
       id: n.id,
