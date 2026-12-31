@@ -8,12 +8,13 @@ import { buildMetadata } from '@/lib/seo'
 export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [profile, settings] = await Promise.all([getProfile(), getSiteSettings()])
-  const description = profile?.introduction || settings?.siteDescription || 'A little about Bikash Baniya.'
+  const profile = await getProfile()
+  const description = profile?.introduction || 'Meet Bikash Baniya, a poet from Manahari, Nepal, who writes in Nepali and English.'
   const portrait = profile?.secondary_image || profile?.profile_image || undefined
 
   return buildMetadata({
-    title: 'About',
+    title: 'About Bikash Baniya | Nepali Poet and Writer',
+    absoluteTitle: true,
     description,
     url: '/about',
     image: portrait

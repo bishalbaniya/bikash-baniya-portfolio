@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { getSiteUrl } from "./src/lib/seo";
 
 const nextConfig: NextConfig = {
 	allowedDevOrigins: ["192.168.1.71"],
@@ -19,7 +20,7 @@ const nextConfig: NextConfig = {
 	},
 
 	async headers() {
-		const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+		const siteUrl = getSiteUrl();
 
 		const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 

@@ -2,25 +2,17 @@ import type { Metadata } from 'next'
 import { GalleryGrid } from '@/features/gallery/GalleryGrid'
 import type { GalleryItem } from '@/features/gallery/GalleryItem'
 import { getMemories } from '@/lib/queries/memories'
-import { getSiteSettings } from '@/lib/queries/settings'
 import { buildMetadata } from '@/lib/seo'
 import { getGalleryStructuredData } from '@/lib/structured-data'
 import { StructuredData } from '@/components/seo/StructuredData'
 
 export const revalidate = 3600
 
-export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getSiteSettings()
-  const description =
-    settings?.siteDescription || 'A collection of places, faces, and moments from Bikash Baniya.'
-
-  return buildMetadata({
-    title: 'Memories',
-    description,
-    url: '/memories',
-    type: 'website',
-  })
-}
+export const metadata: Metadata = buildMetadata({
+  title: 'Memories',
+  description: 'Browse photographs by Bikash Baniya, with captions and locations from the places he has lived and visited.',
+  url: '/memories',
+})
 
 export default async function MemoriesPage() {
   const { docs } = await getMemories()

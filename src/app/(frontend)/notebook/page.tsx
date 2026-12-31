@@ -1,23 +1,17 @@
 import { ReadingList } from '@/components/common/ReadingList'
 import type { Metadata } from 'next'
-import { getNotebookEntries, getSiteSettings } from '@/lib/cms-queries'
+import { getNotebookEntries } from '@/lib/cms-queries'
 import { buildMetadata } from '@/lib/seo'
 import { getNotebookPageStructuredData } from '@/lib/structured-data'
 import { StructuredData } from '@/components/seo/StructuredData'
 
 export const revalidate = 3600
 
-export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getSiteSettings()
-  const description = settings?.siteDescription || 'Small thoughts and observations collected along the way.'
-
-  return buildMetadata({
-    title: 'Notebook',
-    description,
-    url: '/notebook',
-    type: 'website',
-  })
-}
+export const metadata: Metadata = buildMetadata({
+  title: 'Notebook',
+  description: 'Read personal essays, short reflections and everyday observations from the notebook of Bikash Baniya.',
+  url: '/notebook',
+})
 
 export default async function NotebookPage() {
   const { docs } = await getNotebookEntries()

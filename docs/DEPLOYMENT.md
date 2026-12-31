@@ -3,7 +3,6 @@
 Use Bun with the checked-in lockfile. Configure the same environment for the build and server.
 
 ```dotenv
-NEXT_PUBLIC_SITE_URL=https://example.org
 NEXT_PUBLIC_SUPABASE_URL=https://PROJECT.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
@@ -42,3 +41,7 @@ Sign out and back in to refresh the token. The check is on app_metadata.role, ne
 Build with `bun run build`, then serve with `bun run start`. In Atmosphere select the city and publish. The site uses a neutral palette until publication. Allow enough function time for a cold climate lookup, including one retry. The published city coordinates are public. Use city-level locations only.
 
 The adapter uses the [Open-Meteo free API](https://open-meteo.com/en/terms) for non-commercial use. Review quotas and obtain the appropriate provider plan before commercial use or higher traffic. Retain attribution and the CC BY 4.0 link for transformed weather and historical data. Geocoding uses GeoNames through Open-Meteo. No API key is required for the configured free endpoints.
+
+## Search indexing
+
+The canonical origin is `https://bikashbaniya.com.np`. After deploying, check that `/robots.txt` points to the public `/sitemap.xml` and that the poem URLs use the same domain. Submit the sitemap in Google Search Console for the verified domain. Inspect the homepage and a published poem to confirm Google can read their canonical URLs and text.

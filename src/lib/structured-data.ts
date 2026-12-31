@@ -1,28 +1,16 @@
 import { getSiteProfile, getSiteSettings } from '@/lib/cms-queries'
 import { getMediaUrl } from '@/lib/media'
 
-function buildPersonSchema(name: string, image?: string) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Person',
-    name,
-    ...(image ? { image } : {}),
-    url: process.env.NEXT_PUBLIC_SITE_URL || '',
-    sameAs: [],
-  }
-}
+import { getSiteUrl, homeDescription } from '@/lib/seo'
 
-function buildWebsiteSchema(title: string, url: string, description?: string) {
-  const site: Record<string, unknown> = {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: title,
-    url,
+function poet() {
+  return {
+    '@type': 'Person',
+    '@id': `${getSiteUrl()}/#poet`,
+    name: 'Bikash Baniya',
+    jobTitle: 'Poet',
+    url: `${getSiteUrl()}/about`,
   }
-  if (description) {
-    site.description = description
-  }
-  return site
 }
 
 function buildArticleSchema(
@@ -32,7 +20,6 @@ function buildArticleSchema(
   image?: string | null,
   datePublished?: string | null,
   dateModified?: string | null,
-  authorName?: string,
 ) {
   return {
     '@context': 'https://schema.org',
@@ -43,26 +30,7 @@ function buildArticleSchema(
     ...(image ? { image } : {}),
     ...(datePublished ? { datePublished } : {}),
     ...(dateModified ? { dateModified } : {}),
-    author: authorName
-      ? { '@type': 'Person', name: authorName }
-      : { '@type': 'Person', name: 'Bikash Baniya' },
-  }
-}
-
-function buildCreativeWorkSchema(
-  name: string,
-  url: string,
-  text?: string | null,
-  dateCreated?: string | null,
-) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'CreativeWork',
-    name,
-    url,
-    ...(text ? { text } : {}),
-    ...(dateCreated ? { dateCreated } : {}),
-    creator: { '@type': 'Person', name: 'Bikash Baniya' },
+    author: poet(),
   }
 }
 
@@ -92,44 +60,44 @@ export function getStructuredDataScript(json: object): string {
 
 export async function getHomepageStructuredData(): Promise<string[]> {
   const [profile, settings] = await Promise.all([getSiteProfile(), getSiteSettings()])
-  const name = profile?.fullName || settings?.siteName || 'Bikash Baniya'
-  const description = settings?.seoDefaults?.metaDescription
-  const heroImageUrl = profile?.heroPortrait ? getMediaUrl(profile.heroPortrait) : undefined
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || ''
-
-  const scripts: string[] = []
-
-  scripts.push(getStructuredDataScript(buildPersonSchema(name, heroImageUrl || undefined)))
-
-  scripts.push(getStructuredDataScript(buildWebsiteSchema(name, baseUrl, description || undefined)))
-
-  return scripts
+  const url = `${getSiteUrl()}/`
+  const image = profile?.heroPortrait && getMediaUrl(profile.heroPortrait)
+  const sameAs = profile?.socialLinks?.map((link) => link.url).filter((url) => /^https?:\/\//i.test(url))
+  return [getStructuredDataScript({
+    '@context': 'https://schema.org',
+    '@graph': [
+      { ...poet(), image: image || undefined, sameAs: sameAs?.length ? sameAs : undefined },
+      {
+        '@type': 'WebSite',
+        '@id': `${url}#website`,
+        name: 'Bikash Baniya',
+        url,
+        author: { '@id': poet()['@id'] },
+        description: homeDescription(settings?.seoDefaults?.metaDescription || settings?.siteDescription),
+        inLanguage: ['ne', 'en'],
+      },
+    ],
+  })]
 }
 
 export async function getPoemStructuredData(
   title: string,
   slug: string,
-  excerpt: string | null | undefined,
-  body: unknown,
+  language: string,
+  body: string,
   writtenAt?: string | null,
 ): Promise<string[]> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || ''
-  const url = `${baseUrl}/poetry/${slug}`
-
-  let bodyText = ''
-  if (typeof body === 'string') {
-    bodyText = body
-  } else if (body && typeof body === 'object') {
-    const root = (body as { root?: { children?: Array<{ text?: string }> } }).root
-    if (root?.children) {
-      bodyText = root.children
-        .map((child) => child.text || '')
-        .filter(Boolean)
-        .join('\n')
-    }
-  }
-
-  return [getStructuredDataScript(buildCreativeWorkSchema(title, url, bodyText, writtenAt || undefined))]
+  return [getStructuredDataScript({
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    genre: 'Poetry',
+    name: title,
+    url: `${getSiteUrl()}/poetry/${encodeURIComponent(slug)}`,
+    inLanguage: language === 'mixed' ? undefined : language,
+    text: body,
+    dateCreated: writtenAt || undefined,
+    author: poet(),
+  })]
 }
 
 export async function getNotebookStructuredData(
@@ -138,8 +106,8 @@ export async function getNotebookStructuredData(
   content: string,
   entryDate?: string | null,
 ): Promise<string[]> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || ''
-  const url = `${baseUrl}/notebook/${slug}`
+  const baseUrl = getSiteUrl()
+  const url = `${baseUrl}/notebook/${encodeURIComponent(slug)}`
 
   return [
     getStructuredDataScript(
@@ -150,7 +118,6 @@ export async function getNotebookStructuredData(
         null,
         entryDate || undefined,
         entryDate || undefined,
-        'Bikash Baniya',
       ),
     ),
   ]
@@ -161,14 +128,14 @@ export async function getGalleryStructuredData(
   url: string,
   items: { url: string; caption?: string | null }[],
 ): Promise<string[]> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || ''
+  const baseUrl = getSiteUrl()
   return [getStructuredDataScript(buildImageGallerySchema(name, `${baseUrl}${url}`, items))]
 }
 
 export async function getPoetryPageStructuredData(
   poems: { title: string; slug: string; excerpt?: string }[],
 ): Promise<string[]> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || ''
+  const baseUrl = getSiteUrl()
 
   return [
     getStructuredDataScript({
@@ -180,9 +147,9 @@ export async function getPoetryPageStructuredData(
       hasPart: poems.map((poem) => ({
         '@type': 'CreativeWork',
         name: poem.title,
-        url: `${baseUrl}/poetry/${poem.slug}`,
+        url: `${baseUrl}/poetry/${encodeURIComponent(poem.slug)}`,
         description: poem.excerpt || undefined,
-        creator: { '@type': 'Person', name: 'Bikash Baniya' },
+        creator: poet(),
       })),
     }),
   ]
@@ -191,7 +158,7 @@ export async function getPoetryPageStructuredData(
 export async function getNotebookPageStructuredData(
   entries: { title: string; slug: string; content: string; entryDate?: string }[],
 ): Promise<string[]> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || ''
+  const baseUrl = getSiteUrl()
 
   return [
     getStructuredDataScript({
@@ -203,10 +170,10 @@ export async function getNotebookPageStructuredData(
       hasPart: entries.map((entry) => ({
         '@type': 'Article',
         headline: entry.title || 'Notebook Entry',
-        url: `${baseUrl}/notebook/${entry.slug}`,
+        url: `${baseUrl}/notebook/${encodeURIComponent(entry.slug)}`,
         description: entry.content,
         datePublished: entry.entryDate || undefined,
-        author: { '@type': 'Person', name: 'Bikash Baniya' },
+        author: poet(),
       })),
     }),
   ]

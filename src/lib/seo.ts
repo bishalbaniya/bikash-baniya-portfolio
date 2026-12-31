@@ -36,11 +36,9 @@ export function buildMetadata(options: SeoOptions): Metadata {
     twitterHandle,
   } = options
 
-  const metadataBase = process.env.NEXT_PUBLIC_SITE_URL
-    ? new URL(process.env.NEXT_PUBLIC_SITE_URL)
-    : undefined
-
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || ''
+  const metadataBase = new URL(getSiteUrl())
+  const canonical = url ? new URL(url, metadataBase).href : undefined
+  const socialTitle = options.absoluteTitle ? title : `${title} | Bikash Baniya`
 
   const ogImage = image
     ? {
@@ -61,12 +59,13 @@ export function buildMetadata(options: SeoOptions): Metadata {
   const normalizedDescription = description ?? undefined
 
   const openGraph: Metadata['openGraph'] = {
-    title,
+    title: socialTitle,
+    siteName: 'Bikash Baniya',
     ...(normalizedDescription ? { description: normalizedDescription } : {}),
     ...(ogImage ? { images: [ogImage] } : {}),
     type,
     locale,
-    ...(url ? { url: `${siteUrl}${url}` } : {}),
+    url: canonical,
     ...(publishedTime ? { publishedTime } : {}),
     ...(modifiedTime ? { modifiedTime } : {}),
     ...(authorName ? { authors: [authorName] } : {}),
@@ -75,30 +74,27 @@ export function buildMetadata(options: SeoOptions): Metadata {
   return {
     title: options.absoluteTitle ? { absolute: title.trim() } : title.trim(),
     description: normalizedDescription,
-    ...(metadataBase
-      ? {
-          metadataBase,
-          alternates: {
-            canonical: url,
-          },
-        }
-      : {}),
+    metadataBase,
+    alternates: canonical ? { canonical } : undefined,
+    authors: [{ name: authorName || 'Bikash Baniya', url: '/about' }],
     openGraph,
-    ...(twitterImage || twitterHandle
-      ? {
-          twitter: {
-            card: 'summary_large_image',
-            title,
-            ...(normalizedDescription ? { description: normalizedDescription } : {}),
-            ...(twitterImage ? { images: [twitterImage] } : {}),
-            ...(twitterHandle ? { creator: `@${twitterHandle}` } : {}),
-          },
-        }
-      : {}),
+    twitter: {
+      card: twitterImage ? 'summary_large_image' : 'summary',
+      title: socialTitle,
+      description: normalizedDescription,
+      images: twitterImage ? [twitterImage] : undefined,
+      creator: twitterHandle ? `@${twitterHandle}` : undefined,
+    },
     ...(noindex ? { robots: { index: false, follow: false } } : {}),
   }
 }
 
-export function getSiteUrl(): string | undefined {
-  return process.env.NEXT_PUBLIC_SITE_URL || undefined
+export function getSiteUrl(): string {
+  return 'https://bikashbaniya.com.np'
+}
+
+export function homeDescription(description?: string | null) {
+  const custom = description?.trim()
+  if (custom && custom !== 'Poetry, memories and notes by Bikash Baniya.') return custom
+  return 'Bikash Baniya is a poet from Manahari, Nepal. Read his poems in Nepali and English, explore his notebook and browse photographs from his life.'
 }

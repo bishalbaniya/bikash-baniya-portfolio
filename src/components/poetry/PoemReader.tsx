@@ -93,6 +93,9 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
           ))}
         </div>
       </div>
+      <p className="mt-8">
+        — <Link className="under" href="/about" rel="author">Bikash Baniya</Link>
+      </p>
       <nav className="adjacent">
         {previous && <Link href={'/poetry/' + previous.slug}>Previous · {previous.title}</Link>}
         {next && <Link href={'/poetry/' + next.slug}>Next · {next.title}</Link>}

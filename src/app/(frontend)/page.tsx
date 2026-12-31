@@ -6,7 +6,7 @@ import { getSelections } from '@/lib/queries/home'
 import { HomeHero } from '@/components/home/HomeHero'
 import { getProfile } from '@/lib/queries/profile'
 import { getSiteSettings } from '@/lib/queries/settings'
-import { buildMetadata } from '@/lib/seo'
+import { buildMetadata, homeDescription } from '@/lib/seo'
 import { getHomepageStructuredData } from '@/lib/structured-data'
 import { StructuredData } from '@/components/seo/StructuredData'
 import type { Metadata } from 'next'
@@ -16,14 +16,14 @@ export const revalidate = 3600
 export async function generateMetadata(): Promise<Metadata> {
   const [profile, settings] = await Promise.all([getProfile(), getSiteSettings()])
   const heroImage = profile?.profile_image
-  const description =
-    profile?.introduction ||
-    settings?.siteDescription ||
-    settings?.seoDefaults?.metaDescription ||
-    'Poems, memories and notes by Bikash Baniya.'
+  const customTitle = settings?.seoDefaults?.metaTitle?.trim() || settings?.site_title?.trim()
+  const title = !customTitle || customTitle === 'Bikash Baniya'
+    ? 'Bikash Baniya | Nepali Poet and Writer'
+    : customTitle
+  const description = homeDescription(settings?.seoDefaults?.metaDescription || settings?.siteDescription)
 
   return buildMetadata({
-    title: settings?.site_title || profile?.full_name?.trim() || 'Bikash Baniya',
+    title,
     absoluteTitle: true,
     description,
     url: '/',
@@ -36,7 +36,6 @@ export async function generateMetadata(): Promise<Metadata> {
       : undefined,
     type: 'website',
     authorName: profile?.full_name || 'Bikash Baniya',
-    twitterHandle: 'bikashbaniya',
   })
 }
 

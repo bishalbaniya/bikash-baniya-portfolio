@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: NotebookSlugPageProps): Promi
   return buildMetadata({
     title: entry.title || 'Notebook',
     description,
-    url: `/notebook/${entry.slug}`,
+    url: `/notebook/${encodeURIComponent(entry.slug)}`,
     type: 'article',
     image: imageUrl ? { url: imageUrl, width: 800, height: 500 } : undefined,
     publishedTime: entry.entryDate || undefined,
