@@ -1,5 +1,4 @@
 import type { NextConfig } from "next";
-import { getSiteUrl } from "./src/lib/seo";
 
 const nextConfig: NextConfig = {
 	allowedDevOrigins: ["192.168.1.71"],
@@ -20,8 +19,6 @@ const nextConfig: NextConfig = {
 	},
 
 	async headers() {
-		const siteUrl = getSiteUrl();
-
 		const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 
 		return [
@@ -54,7 +51,7 @@ const nextConfig: NextConfig = {
 						value: [
 							"default-src 'self'",
 
-							`script-src 'self' 'unsafe-inline' 'unsafe-eval' ${siteUrl}`,
+							"script-src 'self' 'unsafe-inline' 'unsafe-eval'",
 
 							"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
 
@@ -64,7 +61,7 @@ const nextConfig: NextConfig = {
 
 							"media-src 'self' data: blob: https: res.cloudinary.com https://res.cloudinary.com",
 
-							`connect-src 'self' ${siteUrl} ${supabaseUrl} https://*.supabase.co https://api.cloudinary.com https://res.cloudinary.com`,
+							`connect-src 'self' ${supabaseUrl} https://*.supabase.co https://api.cloudinary.com https://res.cloudinary.com`,
 
 							"frame-ancestors 'none'",
 

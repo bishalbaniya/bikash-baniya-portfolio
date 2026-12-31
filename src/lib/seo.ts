@@ -90,7 +90,18 @@ export function buildMetadata(options: SeoOptions): Metadata {
 }
 
 export function getSiteUrl(): string {
-  return 'https://bikashbaniya.com.np'
+  const productionOrigin = 'https://bikashbaniya.com.np'
+  const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim()
+  if (!configuredUrl) return productionOrigin
+
+  try {
+    const url = new URL(configuredUrl)
+    // Local builds and Vercel previews should also point crawlers to the public domain.
+    if (url.origin !== productionOrigin) return productionOrigin
+    return url.origin
+  } catch {
+    return productionOrigin
+  }
 }
 
 export function homeDescription(description?: string | null) {

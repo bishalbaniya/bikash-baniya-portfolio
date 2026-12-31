@@ -44,4 +44,4 @@ The adapter uses the [Open-Meteo free API](https://open-meteo.com/en/terms) for 
 
 ## Search indexing
 
-The canonical origin is `https://bikashbaniya.com.np`. After deploying, check that `/robots.txt` points to the public `/sitemap.xml` and that the poem URLs use the same domain. Submit the sitemap in Google Search Console for the verified domain. Inspect the homepage and a published poem to confirm Google can read their canonical URLs and text.
+Set `NEXT_PUBLIC_SITE_URL=https://bikashbaniya.com.np` in Vercel. The site uses this canonical origin when the setting is absent or points to another host. After deploying, check that `/robots.txt` points to the public `/sitemap.xml` and that the poem URLs use the same domain. Submit the sitemap in Google Search Console for the verified domain. Inspect the homepage and a published poem to confirm Google can read their canonical URLs and text.
