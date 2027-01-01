@@ -72,6 +72,8 @@ html {
   top: 0;
   z-index: 30;
   background: color-mix(in srgb, var(--background) 94%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   padding-inline: max(1.5rem, (100% - 68rem)/2);
   padding-block: 0.84rem;
   row-gap: 0.15rem;
