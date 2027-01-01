@@ -7,6 +7,7 @@ import type { Poem } from '@/lib/types/database'
 
 interface PoemReaderProps {
   poem: Poem
+  narrationVolume?: number
   previous?: Poem | null
   next?: Poem | null
 }
@@ -24,7 +25,7 @@ function getLanguageLabel(code: string): string {
   return LANGUAGE_LABELS[code] || code.toUpperCase()
 }
 
-export function PoemReader({ poem, previous, next }: PoemReaderProps) {
+export function PoemReader({ poem, previous, next, narrationVolume }: PoemReaderProps) {
   const [selectedLanguage, setSelectedLanguage] = useState<string>(poem.language || 'en')
 
   const translations = poem.translations
@@ -84,7 +85,12 @@ export function PoemReader({ poem, previous, next }: PoemReaderProps) {
         </p>
         {currentAudioUrl && (
           <div lang="en">
-            <PoemAudioPlayer key={currentAudioUrl} title={currentTitle} audioUrl={currentAudioUrl} />
+            <PoemAudioPlayer
+              key={currentAudioUrl}
+              title={currentTitle}
+              audioUrl={currentAudioUrl}
+              initialVolume={narrationVolume}
+            />
           </div>
         )}
         <div className="verse">

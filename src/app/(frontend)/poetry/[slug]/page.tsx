@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { PoemReader } from '@/components/poetry/PoemReader'
 import { getPoemBySlug, getPoems } from '@/lib/queries/poems'
+import { getSiteSettings } from '@/lib/queries/settings'
 import { buildMetadata } from '@/lib/seo'
 import { getPoemStructuredData } from '@/lib/structured-data'
 import { StructuredData } from '@/components/seo/StructuredData'
@@ -48,7 +49,11 @@ export async function generateMetadata({ params }: PoetrySlugPageProps): Promise
 
 export default async function PoetrySlugPage({ params }: PoetrySlugPageProps) {
   const slug = decodeURIComponent((await params).slug)
-  const [poem, { docs: allPoems }] = await Promise.all([getPoemBySlug(slug), getPoems()])
+  const [poem, { docs: allPoems }, settings] = await Promise.all([
+    getPoemBySlug(slug),
+    getPoems(),
+    getSiteSettings(),
+  ])
 
   if (!poem) {
     notFound()
@@ -69,7 +74,7 @@ export default async function PoetrySlugPage({ params }: PoetrySlugPageProps) {
   return (
     <>
       <StructuredData scripts={structuredDataPromise} />
-      <PoemReader poem={poem} previous={previous} next={next} />
+      <PoemReader poem={poem} previous={previous} next={next} narrationVolume={settings?.narration_volume} />
     </>
   )
 }

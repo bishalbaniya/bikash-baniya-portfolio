@@ -23,9 +23,17 @@ const fields = {
     favicon_url: 'Favicon',
     background_music_url: 'Music URL',
     background_music_enabled: 'Enable background music',
-    default_music_volume: 'Default volume',
+    default_music_volume: 'Default music volume',
+    poetry_music_volume: 'Background during poetry (% of listener volume)',
+    narration_volume: 'Poetry voice volume',
   },
 }
+const volumeDefaults = new Map([
+  ['default_music_volume', 0.25],
+  ['poetry_music_volume', 0.18],
+  ['narration_volume', 1],
+])
+
 type Values = Record<string, string | boolean | number | null>
 export function Details({ table }: { table: keyof typeof fields }) {
   const [source, load] = useState<Values>(),
@@ -98,6 +106,24 @@ export function Details({ table }: { table: keyof typeof fields }) {
           {Object.entries(fields[table]).map(([key, label]) => {
             const value = key in changes ? changes[key] : source[key]
             const text = String(value ?? '')
+            const defaultLevel = volumeDefaults.get(key)
+            if (defaultLevel !== undefined) {
+              const level = Number(value ?? defaultLevel)
+              return (
+                <label key={key}>
+                  <span>{label} · {Math.round(level * 100)}%</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={level}
+                    aria-valuetext={Math.round(level * 100) + '%'}
+                    onChange={(e) => patch(key, e.target.valueAsNumber)}
+                  />
+                </label>
+              )
+            }
             if (key.endsWith('_image') || key === 'favicon_url')
               return (
                 <ImageUploader
@@ -114,15 +140,6 @@ export function Details({ table }: { table: keyof typeof fields }) {
                 {label}
                 {key === 'background_music_enabled' ? (
                   <input type="checkbox" checked={!!value} onChange={(e) => patch(key, e.target.checked)} />
-                ) : key === 'default_music_volume' ? (
-                  <input
-                    type="range"
-                    min={0}
-                    max={1}
-                    step={0.05}
-                    value={Number(value ?? 0.25)}
-                    onChange={(e) => patch(key, e.target.valueAsNumber)}
-                  />
                 ) : ['biography', 'introduction', 'site_description'].includes(key) ? (
                   <textarea
                     rows={key === 'biography' ? 8 : 3}

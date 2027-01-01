@@ -42,14 +42,14 @@ export function Header({ clock }: { clock?: string }) {
         {open ? 'Close' : 'Menu'}
       </button>
       <nav id="pages" aria-label="Main" data-open={open}>
-        {['Poetry', 'Memories', 'Notebook', 'About'].map((label) => {
-          const url = '/' + label.toLowerCase()
+        {['Overview', 'Poetry', 'Memories', 'Notebook', 'About'].map((label) => {
+          const url = label === 'Overview' ? '/' : '/' + label.toLowerCase()
+          const current = path === url || path.startsWith(url + '/')
           return (
             <IntentLink
               key={url}
-
               href={url}
-              aria-current={path.startsWith(url) ? 'page' : undefined}
+              aria-current={current ? 'page' : undefined}
               onClick={() => set(false)}
             >
               {label}

@@ -20,6 +20,10 @@ export function compose(env: Environment, at: Date, previewPhase?: number) {
   const sun = solar(city, at),
     moon = lunar(city, at, sun)
   if (previewPhase !== undefined) {
+    // A Studio phase selection must be visible even during local moonset.
+    moon.x = 78
+    moon.y = 22
+    moon.altitude = 45
     moon.phase = previewPhase
     moon.fraction = (1 - Math.cos(previewPhase * rad)) / 2
     moon.angle = previewPhase < 180 ? 90 : -90
@@ -122,7 +126,9 @@ export function compose(env: Environment, at: Date, previewPhase?: number) {
     stale: !!observation && at.getTime() - observation.time > 1800000,
     strength,
     sunAlpha: opacity * clamp(height / 2),
-    moonAlpha: opacity * clamp(moon.altitude / 6) * crescent * (1 - day * 0.69),
+    moonAlpha: previewPhase === undefined
+      ? opacity * clamp(moon.altitude / 6) * crescent * (1 - day * 0.69)
+      : crescent,
   }
 }
 export type Scene = ReturnType<typeof compose>

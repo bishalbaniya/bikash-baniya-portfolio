@@ -8,7 +8,6 @@ interface MusicState {
   volume: number
   failed: boolean
   togglePlay: () => void
-  toggleMute: () => void
   setVolume: (volume: number) => void
 }
 const BackgroundMusicContext = createContext<MusicState | null>(null)
@@ -16,24 +15,18 @@ export function useBackgroundMusic() {
   return useContext(BackgroundMusicContext)
 }
 
-const preferenceKey = 'journal-music'
-function remember(volume: number, muted: boolean, paused: boolean) {
-  try {
-    localStorage.setItem(preferenceKey, JSON.stringify({ volume, muted, paused }))
-  } catch {
-    // Playback also works in browsers with storage disabled.
-  }
-}
 export function BackgroundMusicProvider({
   children,
   audioSrc,
   enabled,
   initialVolume = 0.25,
+  poetryVolume = 0.18,
 }: {
   children: ReactNode
   audioSrc?: string
   enabled: boolean
   initialVolume?: number
+  poetryVolume?: number
 }) {
   const audioRef = useRef<HTMLAudioElement>(null)
   const [isPlaying, setPlaying] = useState(false)
@@ -48,23 +41,14 @@ export function BackgroundMusicProvider({
     const audio = audioRef.current
     if (!audio) return
     let active = true
-    let muted = false
-    let startVolume = initialVolume
+    const muted = initialVolume === 0
     paused.current = false
-    try {
-      const saved = JSON.parse(localStorage.getItem(preferenceKey) ?? 'null')
-      if (Number.isFinite(saved?.volume) && saved.volume > 0 && saved.volume <= 1) startVolume = saved.volume
-      muted = saved?.muted === true
-      paused.current = saved?.paused === true
-    } catch {
-      /* Use site preferences. */
-    }
-    level.current = startVolume
-    audio.volume = startVolume
+    level.current = initialVolume
+    audio.volume = ducked.current ? initialVolume * poetryVolume : initialVolume
     audio.muted = muted
     queueMicrotask(() => {
       if (!active) return
-      setLevel(startVolume)
+      setLevel(initialVolume)
       setMuted(muted)
     })
 
@@ -96,7 +80,7 @@ export function BackgroundMusicProvider({
     }
     function lower() {
       ducked.current = true
-      if (audio) audio.volume = level.current * 0.18
+      if (audio) audio.volume = level.current * poetryVolume
     }
     function restore() {
       ducked.current = false
@@ -112,13 +96,22 @@ export function BackgroundMusicProvider({
       window.removeEventListener('poem-audio-play', lower)
       window.removeEventListener('poem-audio-stop', restore)
     }
-  }, [audioSrc, enabled, initialVolume])
+  }, [audioSrc, enabled, initialVolume, poetryVolume])
 
   function togglePlay() {
     const audio = audioRef.current
     if (!audio) return
-    paused.current = !audio.paused
-    remember(volume, audio.muted, paused.current)
+    if (audio.muted) {
+      const restored = level.current || initialVolume || 0.25
+      level.current = restored
+      setLevel(restored)
+      audio.volume = ducked.current ? restored * poetryVolume : restored
+      audio.muted = false
+      setMuted(false)
+      paused.current = false
+    } else {
+      paused.current = !audio.paused
+    }
     if (paused.current) {
       audio.pause()
       return
@@ -135,12 +128,11 @@ export function BackgroundMusicProvider({
     if (!muted) {
       level.current = value
       setLevel(value)
-      audio.volume = ducked.current ? value * 0.18 : value
+      audio.volume = ducked.current ? value * poetryVolume : value
     }
     audio.muted = muted
     setMuted(muted)
-    remember(level.current, muted, paused.current)
-    if (!muted && audio.paused && !paused.current) togglePlay()
+    if (!muted && audio.paused) togglePlay()
   }
   if (!enabled || !audioSrc) return children
   return (
@@ -151,7 +143,6 @@ export function BackgroundMusicProvider({
         volume,
         failed,
         togglePlay,
-        toggleMute: () => setVolume(isMuted ? volume || 0.25 : 0),
         setVolume,
       }}
     >

@@ -1,6 +1,6 @@
 import { test, expect } from 'bun:test'
 import { classify, generateCalendar, seasonAt, config, defaults } from '../src/lib/atmosphere/climate'
-import { normalize, usable } from '../src/lib/atmosphere/weather'
+import { normalize, usable, particleDensity } from '../src/lib/atmosphere/weather'
 import { forecast, aggregate, search } from '../src/lib/atmosphere/provider'
 import { compose } from '../src/lib/atmosphere/compose'
 import { localTime, instant, events } from '../src/lib/atmosphere/sky'
@@ -209,4 +209,24 @@ test('near-new moons leave no disk or halo even high above the horizon', () => {
   expect(full.moon.scale).toBeGreaterThan(0.9)
   expect(full.moon.scale).toBeLessThan(1.12)
   expect(compose(env, new Date('2024-04-23T06:15Z')).moonAlpha).toBe(0)
+})
+
+test('snow responds to accumulation and interval independently of rain and wind', () => {
+  const snowfall = (snow, interval = 900, precip = 0) =>
+    particleDensity(normalize({ ...raw, weather_code: 73, snowfall: snow, interval, precipitation: precip }))
+  expect(snowfall(0.01)).toBeLessThan(snowfall(0.2))
+  expect(snowfall(0.2)).toBeLessThan(snowfall(1))
+  expect(snowfall(0.2)).toBeCloseTo(snowfall(0.8, 3600))
+  expect(snowfall(0.2)).toBe(snowfall(0.2, 900, 2))
+  expect(particleDensity(normalize(raw))).toBe(0)
+})
+
+test('Studio previews both crescents and both gibbous phases at local moonset', () => {
+  const at = new Date('2024-04-23T06:15Z')
+  for (const angle of [45, 135, 225, 315]) {
+    const scene = compose(env, at, angle)
+    expect(scene.moonAlpha).toBeGreaterThan(0)
+    expect(scene.moon.fraction).toBeCloseTo(angle === 45 || angle === 315 ? 0.1464 : 0.8536)
+    expect(scene.moon.angle).toBe(angle < 180 ? 90 : -90)
+  }
 })

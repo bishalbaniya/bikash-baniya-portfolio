@@ -25,7 +25,7 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 .literary {
-  min-height: 100dvh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
 }
@@ -165,7 +165,7 @@ html {
 .opening figure {
   position: relative;
   aspect-ratio: 4/5;
-  width: min(100%, 44vh, 23rem);
+  width: min(100%, 44svh, 23rem);
   justify-self: center;
   background: var(--surface);
 }
@@ -814,27 +814,87 @@ html {
   content: '←';
 }
 .recitation {
+  position: relative;
   display: flex;
-  gap: 1rem;
   align-items: center;
-  padding-block: 0.85rem;
-  border-block: 1px solid var(--border);
-  font-size: 0.88rem;
+  border: 1.5px solid currentColor;
+  border-radius: 2rem;
+  padding: 0 0.85rem 0 0.15rem;
+  max-width: 34rem;
 }
 .recitation button {
-  display: flex;
-  gap: 0.65rem;
-  align-items: center;
-  color: var(--accent);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
 }
-.recitation input {
-  min-width: 0;
+.voice-play svg {
+  box-sizing: content-box;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--foreground);
+  color: var(--background);
+}
+.voice-seek {
+  position: relative;
   flex: 1;
-  accent-color: var(--accent);
-  height: 36px;
+  min-width: 0;
 }
-.recitation time {
-  font-variant-numeric: tabular-nums;
+.voice-seek input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.voice-seek:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.waveform {
+  height: 44px;
+  padding-block: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.waveform i {
+  background: currentColor;
+  width: 0.65%;
+  border-radius: 2px;
+  display: block;
+}
+.wave-track {
+  width: 100%;
+  height: 3px;
+  background: var(--border);
+}
+.wave-track i {
+  height: 100%;
+}
+.voice-volume {
+  display: flex;
+  align-items: center;
+}
+.voice-volume input {
+  width: clamp(3.5rem, 12vw, 5rem);
+  accent-color: var(--foreground);
+  height: 44px;
+}
+.recitation [role='status'] {
+  position: absolute;
+  top: 100%;
+  font-size: 0.85rem;
+}
+@media (max-width: 34rem) {
+  .waveform > i:not(:nth-child(3n + 1)) {
+    display: none;
+  }
+  .waveform > i {
+    width: 1.85%;
+  }
 }
 .colophon {
   border: 0;
@@ -848,7 +908,7 @@ html {
     gap: 2.6rem;
   }
   .opening figure {
-    width: min(90%, 44vh);
+    width: min(90%, 44svh);
   }
   .mast .local-clock {
     font-size: 0.73rem;
@@ -975,7 +1035,7 @@ html {
     padding-bottom: 0;
   }
   .opening .author-cutout {
-    width: min(100%, 44vh);
+    width: min(100%, 44svh);
   }
   .opening:has(.author-cutout) {
     gap: 1rem;
@@ -994,49 +1054,30 @@ html {
 .music-control {
   position: relative;
 }
-.music-control summary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.music-control > button {
+  display: grid;
+  place-items: center;
   cursor: pointer;
-  list-style: none;
-  width: 44px;
-  height: 44px;
 }
-.music-control summary::-webkit-details-marker {
-  display: none;
-}
-.music-control summary:hover {
+.music-control > button:hover {
   color: var(--accent);
 }
 .music-panel {
   position: absolute;
   right: 0;
   top: 100%;
-  width: min(14rem, 70vw);
-  padding: 0.12rem 0.25rem;
+  width: min(11.5rem, 64vw);
+  padding: 0 0.8rem;
+  border-radius: 0.5rem;
   background: var(--surface);
   color: var(--foreground);
   border: 1px solid var(--border);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
 }
 .music-panel input {
-  flex: 1;
-  min-width: 0;
+  display: block;
+  width: 100%;
   height: 44px;
   accent-color: var(--accent);
-}
-.music-panel button {
-  display: grid;
-  place-items: center;
-}
-.music-panel [role='status'] {
-  width: 100%;
-  text-align: center;
-  font-size: 0.82rem;
 }
 @media (max-width: 43.99rem) {
   .mast {
@@ -1059,6 +1100,9 @@ html {
     gap: 1rem;
   }
   .mast:has(.music-control) .local-clock {
-    max-width: 8.2rem;
+    width: 100%;
+    max-width: none;
+    order: 5;
+    text-align: center;
   }
 }

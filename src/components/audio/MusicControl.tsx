@@ -1,55 +1,68 @@
 'use client'
 
-import { useRef } from 'react'
-import { Music, VolumeX, Volume2, Play, Pause, RotateCw } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { RotateCw, Volume2, VolumeX } from 'lucide-react'
 import { useBackgroundMusic } from './BackgroundMusicProvider'
 
 export function MusicControl() {
   const music = useBackgroundMusic()
-  const summary = useRef<HTMLElement>(null)
+  const button = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
   if (!music) return null
-  const { isPlaying, isMuted, volume, togglePlay, toggleMute, setVolume, failed } = music
-  const Icon = isMuted ? VolumeX : isPlaying ? Volume2 : Music
-  const PlayIcon = failed ? RotateCw : isPlaying ? Pause : Play
-  const MuteIcon = isMuted ? VolumeX : Volume2
-  const playLabel = failed ? 'Retry music' : isPlaying ? 'Pause music' : 'Play music'
-  const muteLabel = isMuted ? 'Unmute music' : 'Mute music'
+  const { isPlaying, isMuted, volume, togglePlay, setVolume, failed } = music
+  const audible = isPlaying && !isMuted
+  const Icon = failed ? RotateCw : audible ? Volume2 : VolumeX
+  const percent = Math.round((isMuted ? 0 : volume) * 100) + '%'
   return (
-    <details
+    <div
       className="music-control"
+      onPointerEnter={(event) => {
+        if (event.pointerType === 'mouse') setOpen(true)
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === 'mouse' && !event.currentTarget.querySelector(':focus-visible')) setOpen(false)
+      }}
+      onFocus={(event) => {
+        if (event.target.matches(':focus-visible')) setOpen(true)
+      }}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
       }}
       onKeyDown={(event) => {
-        if (event.key === 'Escape') {
+        if (event.key === 'Escape' && open) {
           event.stopPropagation()
-          event.currentTarget.open = false
-          summary.current?.focus()
+          button.current?.focus()
+          setOpen(false)
         }
       }}
     >
-      <summary ref={summary} aria-label="Background music" title="Background music">
+      <button
+        ref={button}
+        type="button"
+        aria-label={failed ? 'Retry background music' : 'Background music'}
+        aria-pressed={audible}
+        onClick={(event) => {
+          event.currentTarget.focus({ preventScroll: true })
+          setOpen(true)
+          togglePlay()
+        }}
+      >
         <Icon size={18} aria-hidden="true" />
-      </summary>
-      <div className="music-panel">
-        <button type="button" onClick={togglePlay} aria-label={playLabel} title={playLabel}>
-          <PlayIcon size={16} aria-hidden="true" />
-        </button>
-        <input
-          aria-label="Music volume"
-          type="range"
-          min={0}
-          max={1}
-          step={0.01}
-          value={isMuted ? 0 : volume}
-          onChange={(event) => setVolume(event.target.valueAsNumber)}
-          aria-valuetext={Math.round((isMuted ? 0 : volume) * 100) + '%'}
-        />
-        <button type="button" onClick={toggleMute} aria-label={muteLabel} title={muteLabel}>
-          <MuteIcon size={17} aria-hidden="true" />
-        </button>
-        {failed && <span role="status">Music unavailable</span>}
-      </div>
-    </details>
+      </button>
+      {open && (
+        <div className="music-panel">
+          <input
+            aria-label="Music volume"
+            type="range"
+            min={0}
+            max={1}
+            step={0.01}
+            value={isMuted ? 0 : volume}
+            onChange={(event) => setVolume(event.target.valueAsNumber)}
+            aria-valuetext={percent}
+          />
+        </div>
+      )}
+    </div>
   )
 }

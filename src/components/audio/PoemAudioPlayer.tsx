@@ -1,110 +1,127 @@
 'use client'
 
-import React, { useState, useRef, useEffect } from 'react'
-import { Play, Pause } from 'lucide-react'
+import { useState, useRef, useEffect } from 'react'
+import { Play, Pause, Volume2, VolumeX } from 'lucide-react'
+import { Waveform } from './Waveform'
 
 interface PoemAudioPlayerProps {
   audioUrl: string
-  title?: string
-  className?: string
+  title: string
+  initialVolume?: number
 }
 
-export function PoemAudioPlayer({ audioUrl, title, className = '' }: PoemAudioPlayerProps) {
-  const audioRef = useRef<HTMLAudioElement | null>(null)
-  const [isPlaying, setIsPlaying] = useState(false)
+function timestamp(seconds: number) {
+  return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0')
+}
+
+export function PoemAudioPlayer({ audioUrl, title, initialVolume = 1 }: PoemAudioPlayerProps) {
+  const audioRef = useRef<HTMLAudioElement>(null)
+  const [isPlaying, setPlaying] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [failed, setFailed] = useState(false)
   const [duration, setDuration] = useState(0)
+  const [volume, setVolume] = useState(initialVolume)
+  const [muted, setMuted] = useState(false)
 
   useEffect(() => {
-    // Create audio instance completely independent of DOM
-    const audio = new Audio(audioUrl)
-    audio.preload = 'metadata'
-    audioRef.current = audio
+    const audio = audioRef.current
+    if (!audio) return
+    audio.volume = volume
+    audio.muted = muted || volume === 0
+  }, [volume, muted])
 
-    const handleLoadedMetadata = () => {
-      setDuration(audio.duration || 0)
-    }
-
-    const handleTimeUpdate = () => {
-      setCurrentTime(audio.currentTime || 0)
-    }
-
-    const handleEnded = () => {
-      setIsPlaying(false)
-      setCurrentTime(0)
-      window.dispatchEvent(new CustomEvent('poem-audio-stop'))
-    }
-
-    function fail() {
-      handleEnded()
-      setFailed(true)
-    }
-    audio.addEventListener('error', fail)
-    audio.addEventListener('loadedmetadata', handleLoadedMetadata)
-    audio.addEventListener('timeupdate', handleTimeUpdate)
-    audio.addEventListener('ended', handleEnded)
-
+  useEffect(() => {
+    if (!isPlaying) return
+    window.dispatchEvent(new Event('poem-audio-play'))
     return () => {
-      audio.pause()
-      window.dispatchEvent(new CustomEvent('poem-audio-stop'))
-      audio.removeEventListener('error', fail)
-      audio.removeEventListener('loadedmetadata', handleLoadedMetadata)
-      audio.removeEventListener('timeupdate', handleTimeUpdate)
-      audio.removeEventListener('ended', handleEnded)
+      window.dispatchEvent(new Event('poem-audio-stop'))
     }
-  }, [audioUrl])
+  }, [isPlaying])
 
-  const togglePlay = () => {
+  function togglePlay() {
     const audio = audioRef.current
     if (!audio) return
     if (!audio.paused) {
       audio.pause()
-      setIsPlaying(false)
-      window.dispatchEvent(new CustomEvent('poem-audio-stop'))
       return
     }
-    audio
-      .play()
-      .then(() => {
-        if (audioRef.current === audio && !audio.paused) {
-          setIsPlaying(true)
-          window.dispatchEvent(new CustomEvent('poem-audio-play'))
-        }
-      })
-      .catch((error) => {
-        if (error.name !== 'AbortError') setFailed(true)
-      })
+    if (audio.error) audio.load()
+    audio.play().catch((error) => {
+      if (error.name !== 'AbortError') setFailed(true)
+    })
   }
 
-  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const audio = audioRef.current
-    if (!audio) return
-    const newTime = Number(e.target.value)
-    audio.currentTime = newTime
-    setCurrentTime(newTime)
-  }
-
-  if (failed) return null
-  const elapsed = Math.floor(currentTime)
+  const silent = muted || volume === 0
   return (
-    <div className={'recitation ' + className}>
-      <button type="button" onClick={togglePlay}>
-        {isPlaying ? <Pause size={16} /> : <Play size={16} />}
-        {isPlaying ? 'Pause' : 'Listen'}
-      </button>
-      <input
-        type="range"
-        min={0}
-        max={duration || 100}
-        disabled={!duration}
-        value={currentTime}
-        onChange={handleSeek}
-        aria-label={title + ' progress'}
+    <div className="recitation">
+      <audio
+        ref={audioRef}
+        src={audioUrl}
+        preload="metadata"
+        onLoadedMetadata={(event) => setDuration(event.currentTarget.duration || 0)}
+        onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
+        onPlaying={() => {
+          setPlaying(true)
+          setFailed(false)
+        }}
+        onPause={() => setPlaying(false)}
+        onEnded={() => setCurrentTime(0)}
+        onError={() => {
+          setFailed(true)
+          setPlaying(false)
+        }}
       />
-      <time>
-        {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, '0')}
-      </time>
+      <button
+        type="button"
+        className="voice-play"
+        onClick={togglePlay}
+        aria-label={(isPlaying ? 'Pause ' : 'Listen to ') + title}
+      >
+        {isPlaying ? <Pause size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" />}
+      </button>
+      <div className="voice-seek">
+        <Waveform url={audioUrl} progress={duration ? currentTime / duration : 0} />
+        <input
+          type="range"
+          min={0}
+          max={duration || 1}
+          step={0.1}
+          disabled={!duration}
+          value={currentTime}
+          onChange={(event) => {
+            if (audioRef.current) audioRef.current.currentTime = event.target.valueAsNumber
+            setCurrentTime(event.target.valueAsNumber)
+          }}
+          aria-label={title + ' progress'}
+          aria-valuetext={timestamp(currentTime) + ' of ' + timestamp(duration)}
+        />
+      </div>
+      <div className="voice-volume">
+        <button
+          type="button"
+          aria-label={silent ? 'Unmute narration' : 'Mute narration'}
+          onClick={() => {
+            if (volume === 0) setVolume(initialVolume || 1)
+            setMuted(!silent)
+          }}
+        >
+          {silent ? <VolumeX size={17} /> : <Volume2 size={17} />}
+        </button>
+        <input
+          type="range"
+          aria-label="Narration volume"
+          min={0}
+          max={1}
+          step={0.01}
+          value={silent ? 0 : volume}
+          aria-valuetext={Math.round((silent ? 0 : volume) * 100) + '%'}
+          onChange={(event) => {
+            setVolume(event.target.valueAsNumber)
+            setMuted(false)
+          }}
+        />
+      </div>
+      {failed && <span role="status">Audio unavailable</span>}
     </div>
   )
 }

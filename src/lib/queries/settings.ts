@@ -13,6 +13,8 @@ export interface SiteSettings {
   background_music_url?: string
   background_music_enabled?: boolean
   default_music_volume?: number
+  poetry_music_volume?: number
+  narration_volume?: number
   contact_email?: string
   defaultSocialImage?: string | null
   seoDefaults?: {

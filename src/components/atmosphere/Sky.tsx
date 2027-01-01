@@ -1,5 +1,6 @@
 'use client'
-import { useEffect, useRef, type CSSProperties } from 'react'
+import { useEffect, useId, useRef, type CSSProperties } from 'react'
+import { particleDensity } from '@/lib/atmosphere/weather'
 import { createSnowfall } from './snow'
 import { StarField } from './StarField'
 import type { Scene } from '@/lib/atmosphere/compose'
@@ -16,7 +17,7 @@ function Particles({ scene }: { scene: Scene }) {
   const kind = w?.condition,
     wind = w?.wind ?? 0,
     direction = w?.direction ?? 0,
-    rate = (w?.precip ?? 0) + (w?.snow ?? 0)
+    density = w ? particleDensity(w) : 0
   useEffect(() => {
     const canvas = ref.current,
       ctx = canvas?.getContext('2d')
@@ -54,12 +55,8 @@ function Particles({ scene }: { scene: Scene }) {
         canvas.height = height
       }
       ctx.clearRect(0, 0, width, height)
-      const count = Math.min(
-        240,
-        (width < 600 ? 94 : 230) *
-          strength *
-          (mist ? 0.46 : Math.min(1.85, 0.65 + rate * 0.62 + wind / 110 + (kind === 'thunderstorm' ? 1 : 0))),
-      )
+      const capacity = width < 600 ? 105 : 240
+      const count = Math.ceil(capacity * Math.sqrt(strength) * density)
       if (snowfall) {
         snowfall(width, height, count, dt)
         return
@@ -71,7 +68,7 @@ function Particles({ scene }: { scene: Scene }) {
       for (let i = 0; i < count; i++) {
         const p = drops[i]
         const dx = dry ? (drift >= 0 ? 1 : -1) * wind * 3 : drift * 4
-        const dy = dry ? 0 : mist ? 152 : 348 + Math.min(rate, 4) * 74
+        const dy = dry ? 0 : mist ? 152 : 348 + density * 300
         p.x = (p.x + (dt * dx * p.speed) / width + 1) % 1
         p.y = (p.y + (dt * dy * p.speed) / height) % 1
         const x = p.x * width,
@@ -95,12 +92,17 @@ function Particles({ scene }: { scene: Scene }) {
       reduced.removeEventListener('change', resume)
       ctx.clearRect(0, 0, canvas.width, canvas.height)
     }
-  }, [kind, strength, rate, wind, direction])
+  }, [kind, strength, density, wind, direction])
   return <canvas className="weather-particles" aria-hidden="true" ref={ref} />
 }
 function Bodies({ scene }: { scene: Scene }) {
   const { moon, sun, moonAlpha, sunAlpha } = scene
-  const k = 1 - 2 * moon.fraction
+  const phaseId = useId()
+  // The terminator is a projected semicircle. Its signed radius passes
+  // continuously through zero at quarter phase and reverses for gibbous moons.
+  const radius = 1 - 2 * moon.fraction
+  const terminator = Math.abs(radius).toFixed(5)
+  const lit = `M-1 0 A1 1 0 0 1 1 0 A1 ${terminator} 0 0 ${radius > 0 ? 0 : 1} -1 0Z`
   return (
     <>
       {sunAlpha > 0 && <i style={placement(sun, sunAlpha)} />}
@@ -111,13 +113,24 @@ function Bodies({ scene }: { scene: Scene }) {
           style={{
             ...placement(moon, moonAlpha),
             scale: moon.scale.toFixed(4),
-            transform: 'rotate(' + moon.angle.toFixed(3) + 'deg)',
           }}
         >
-          <path
-            fill="#fff9df"
-            d={'M -1 0 A 1 1 0 0 1 1 0 A 1 ' + Math.abs(k).toFixed(4) + ' 0 0 ' + (k > 0 ? 0 : 1) + ' -1 0Z'}
-          />
+          <defs>
+            <clipPath id={phaseId}>
+              <path d={lit} transform={`rotate(${moon.angle.toFixed(3)})`} />
+            </clipPath>
+            <radialGradient id={phaseId + '-rim'}>
+              <stop offset="55%" stopColor="#fffae8" stopOpacity="0" />
+              <stop offset="100%" stopColor="#433f42" stopOpacity=".3" />
+            </radialGradient>
+          </defs>
+          <circle r="1" fill="#697586" opacity=".14" />
+          <g clipPath={`url(#${phaseId})`}>
+            <circle r="1" fill="#fff9df" />
+            {/* NASA Lunar Reconnaissance Orbiter near-side mosaic, via Wikimedia Commons. */}
+            <image href="/lunar-surface.webp" x="-1" y="-1" width="2" height="2" opacity=".36" />
+            <circle r="1" fill={`url(#${phaseId}-rim)`} />
+          </g>
         </svg>
       )}
     </>

@@ -10,7 +10,12 @@ export default async function FrontendLayout({ children }: { children: React.Rea
   const src = settings?.background_music_url
   const music = !!src && !['none', 'disabled'].includes(src) && settings?.background_music_enabled !== false
   return (
-    <BackgroundMusicProvider enabled={music} audioSrc={src} initialVolume={settings?.default_music_volume}>
+    <BackgroundMusicProvider
+      enabled={music}
+      audioSrc={src}
+      initialVolume={settings?.default_music_volume}
+      poetryVolume={settings?.poetry_music_volume}
+    >
       <Atmosphere
         initial={snapshot?.scene ?? null}
         now={new Date().getTime()}

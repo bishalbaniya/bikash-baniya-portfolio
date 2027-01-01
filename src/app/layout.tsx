@@ -30,7 +30,7 @@ import { getSiteSettings } from '@/lib/queries/settings'
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings()
-  const iconUrl = settings?.favicon_url || '/icon'
+  const iconUrl = settings?.favicon_url || '/bikash-icon.png'
 
   return {
     title: {

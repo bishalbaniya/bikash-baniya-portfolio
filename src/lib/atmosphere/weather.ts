@@ -11,6 +11,8 @@ export const conditions = [
 export type Condition = (typeof conditions)[number]
 export type Weather = {
   condition: Condition
+  code?: number
+  interval?: number
   temp: number
   cloud: number
   precip: number
@@ -66,7 +68,20 @@ export function normalize(d: Record<string, number>): Weather {
                 : cloud > 35 || code >= 2
                   ? 'clouds'
                   : 'clear'
-  return { condition, temp, cloud, precip, snow, humidity, visibility, wind, direction, time: time * 1000 }
+  return {
+    condition,
+    code,
+    temp,
+    cloud,
+    precip,
+    snow,
+    humidity,
+    visibility,
+    wind,
+    direction,
+    time: time * 1000,
+    interval: Number.isFinite(d.interval) && d.interval > 0 ? d.interval : 900,
+  }
 }
 export function usable(w: Weather | null, now: number) {
   if (
@@ -78,4 +93,24 @@ export function usable(w: Weather | null, now: number) {
   )
     return null
   return now - w.time < 90 * 60000 && w.time <= now + 900000 ? w : null
+}
+
+// Open-Meteo reports snow depth in cm and total precipitation in mm per interval.
+// Use one measurement per effect, with WMO severity for amounts rounded to zero.
+export function particleDensity(weather: Weather) {
+  const { condition, code, precip, snow, wind } = weather
+  const hourly = 3600 / (weather.interval || 900)
+  if (condition === 'wind') return Math.min(1, wind / 90)
+  if (condition === 'snow') {
+    if (snow > 0) return 1 - Math.exp(-snow * hourly / 1.5)
+    if (code === 75 || code === 86) return 0.9
+    return code === 73 ? 0.45 : 0.08
+  }
+  if (condition === 'drizzle') return Math.min(0.42, 0.05 + precip * hourly * 0.3)
+  if (condition === 'rain' || condition === 'thunderstorm') {
+    if (precip > 0) return 1 - Math.exp(-precip * hourly / 5)
+    if (code === 65 || code === 82 || condition === 'thunderstorm') return 0.85
+    return code === 63 || code === 81 ? 0.4 : 0.08
+  }
+  return 0
 }

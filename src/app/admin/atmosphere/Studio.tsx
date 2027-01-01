@@ -19,7 +19,7 @@ const six: Config['calendar'] = [
   { name: 'हेमन्त', start: '11-15', palette: 'dry' },
   { name: 'शिशिर', start: '01-15', palette: 'winter' },
 ]
-function simulation(condition: Condition, time: number) {
+function simulation(condition: Condition, time: number, amount: number) {
   return {
     condition,
     time,
@@ -28,8 +28,8 @@ function simulation(condition: Condition, time: number) {
     humidity: 80,
     visibility: condition === 'fog' ? 400 : 20000,
     cloud: condition === 'clear' ? 0 : condition === 'wind' ? 25 : 90,
-    snow: condition === 'snow' ? 0.4 : 0,
-    precip: condition === 'rain' || condition === 'thunderstorm' ? 1 : 0,
+    snow: condition === 'snow' ? amount : 0,
+    precip: condition === 'rain' || condition === 'thunderstorm' || condition === 'drizzle' ? amount : 0,
     temp: 0,
   }
 }
@@ -54,6 +54,7 @@ export function Studio({
     [season, palette] = useState(''),
     [phase, setPhase] = useState(''),
     [weather, condition] = useState(''),
+    [amount, setAmount] = useState(0.4),
     [mobile, resize] = useState(false)
   useProtection(dirty)
   useEffect(() => {
@@ -109,7 +110,7 @@ export function Studio({
                 : valid.calendar,
             },
             weather: weather
-              ? simulation(weather as Condition, +at)
+              ? simulation(weather as Condition, +at, amount)
               : env.weather && time - env.weather.time < 5400000
                 ? { ...env.weather, time: +at }
                 : null,
@@ -262,13 +263,29 @@ export function Studio({
               <select
                 aria-label="Simulated weather"
                 value={weather}
-                onChange={(e) => condition(e.target.value)}
+                onChange={(e) => {
+                  condition(e.target.value)
+                  setAmount(0.4)
+                }}
               >
                 <option value="">Current weather</option>
                 {conditions.map((c) => (
                   <option key={c}>{c}</option>
                 ))}
               </select>
+              {['rain', 'drizzle', 'snow', 'thunderstorm'].includes(weather) && (
+                <label>
+                  {weather === 'snow' ? 'Snowfall' : 'Precipitation'} · {amount} {weather === 'snow' ? 'cm' : 'mm'} per 15 min
+                  <input
+                    type="range"
+                    min={0.01}
+                    max={weather === 'snow' ? 1.5 : 4}
+                    step={0.01}
+                    value={amount}
+                    onChange={(event) => setAmount(event.target.valueAsNumber)}
+                  />
+                </label>
+              )}
               <select
                 aria-label="Simulated lunar phase"
                 value={phase}
@@ -276,9 +293,13 @@ export function Studio({
               >
                 <option value="">Actual moon</option>
                 <option value="0">New moon</option>
+                <option value="45">Waxing crescent</option>
                 <option value="90">First quarter</option>
+                <option value="135">Waxing gibbous</option>
                 <option value="180">Full moon</option>
+                <option value="225">Waning gibbous</option>
                 <option value="270">Last quarter</option>
+                <option value="315">Waning crescent</option>
               </select>
               <button
                 className="secondary"
